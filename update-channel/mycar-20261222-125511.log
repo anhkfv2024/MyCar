@@ -1,0 +1,29 @@
+12:55:11.804 I APP   log file: /storage/emulated/0/Android/data/io.github.sirionero.mycar.dev/files/mycar-20261222-125511.log (process 7263)
+12:55:11.815 I APP   last exit: stopped on request at 2026-12-22 12:55:10 (io.github.sirionero.mycar.dev, status 0, importance 100, pss 0 MB, rss 0 MB): [FORCE STOP] stop io.github.sirionero.mycar.dev due to from pid 7212
+12:55:11.881 I APP   preview: Compose's composition stack traces on
+12:55:11.932 I APP   projecting 800x480 @ 160dpi
+12:55:11.933 I APP   preview: displayId=5
+12:55:11.936 I APP   preview: script of 5 steps, seed 7
+12:55:12.301 I APP   prefetch done in 204ms
+12:55:12.955 I APP   weather: loaded
+12:55:14.419 E APP   preview: no frame yet for step 0
+12:55:15.372 I APP   assistant: speech engine com.google.android.tts (Speech Services by Google; installed: com.google.android.tts), voice en-US-language - en_US: available (1)
+12:55:15.379 I APP   location keep-alive: running (phone locked: false, myCar's accessibility: off)
+12:55:15.399 I APP   host: binding to app.vela/.car.VelaCarAppService
+12:55:15.513 I APP   host: bound; requesting app info
+12:55:15.522 I APP   host: app api 1..8 (library 1.8.0-rc01), host 8 -> 8
+12:55:15.525 I APP   host: handshake accepted; creating the app
+12:55:15.568 I APP   host: created; starting
+12:55:15.601 I APP   host: app asked for a surface (callback=true)
+12:55:15.608 I APP   ============================================================
+12:55:15.609 I APP   VERDICT: app.vela accepted myCar as a template host
+12:55:15.609 I APP   Handshake completed at car API level 8.
+12:55:15.609 I APP   ============================================================
+12:55:15.697 I APP   stage: surface ready at 704x480
+12:55:15.724 I APP   host: lent the app a 704x480 @160dpi surface
+12:55:15.811 I APP   host: template = NavigationTemplate
+12:55:15.849 I APP   host: map start: NavigationTemplate counts as other
+12:55:18.117 I APP   preview: step 2: wrote 13-experimental-car-whats-new.png
+12:55:18.286 I APP   preview: step 3: tap on 'Got it' at (655,416)
+12:55:20.461 I APP   preview: step 5: wrote 14-experimental-car-after.png
+12:55:20.462 I APP   preview: script done after 5 steps

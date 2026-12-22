@@ -1,0 +1,2 @@
+12-22 12:53:30.177  5049  6097 I myCar   : update: nothing newer than 0.8.3-alpha (on experimental, the newest there is 0.8.2-alpha)
+12-22 12:53:44.317  5049  6245 I myCar   : update: nothing newer than 0.8.3-alpha (on stable, the newest there is 0.8.2-alpha)

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="version_name">0.8.3-alpha</string>
+    <int name="version_code" value="59" />
+</map>
+car_whats_new_seen_code">59

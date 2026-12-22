@@ -1,0 +1,2 @@
+12-22 12:54:41.386  6750  7041 I myCar   : update: 0.8.2-alpha is out (this is 0.8.2-test1, on experimental)
+12-22 12:54:54.567  6750  7101 I myCar   : update: 0.8.2-alpha is out (this is 0.8.2-test1, on stable)
