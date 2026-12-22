@@ -1,0 +1,12 @@
+What myCar's voice assistant can't do itself goes to the voice assistant set up in Home Assistant (Settings > Voice assistants there): Claude, Gemini, ChatGPT, a model at home, or Home Assistant's own, which also runs the house. With the phone locked, it answers in place of the phone's assistant. Only those words go to your Home Assistant, as text.
+http://10.0.2.2:8123
+Address at home
+Address away (optional)
+•••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+Long-lived access token
+Save and test
+Remove
+At home: Home Assistant 2026.12.3, 18 entities
+Your Home Assistant dashboards in the car, ready the moment you open them: from the app grid, on a page next to the map's, or in the panel beside the map. Make the token in Home Assistant: your profile, Security, Long-lived access tokens.
+Back
+Plancia

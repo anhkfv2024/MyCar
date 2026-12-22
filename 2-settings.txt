@@ -1,0 +1,19 @@
+Car preview
+See the car screen on your phone
+General
+Language, theme, updates
+Car screen
+Home, pages, look, wallpaper, warnings
+My cars
+Settings of their own for each car
+Music
+Xonos, Spotify and more music in the car
+Connection
+Wireless, car audio, certificate
+Voice
+Voice assistant and speech models
+Plancia
+Home Assistant in the car
+Cinema
+Back
+Settings

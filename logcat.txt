@@ -1,0 +1,400 @@
+12-22 17:49:37.906   427  4188 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-22 17:49:37.907   427  4187 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb211f10
+12-22 17:49:37.907   427  4187 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-22 17:49:38.068   427  4196 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:38.801   427  4239 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:38.802   427  4240 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:38.802   427  4241 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:38.818   427  4241 I resolv  : res_nsend: used send_dg 324 terrno: 0
+12-22 17:49:38.818   427  4241 I resolv  : doQuery: rcode=0, ancount=17, return value=324
+12-22 17:49:38.830   427  4240 I resolv  : res_nsend: used send_dg 118 terrno: 0
+12-22 17:49:38.830   427  4240 I resolv  : doQuery: rcode=0, ancount=1, return value=118
+12-22 17:49:39.526   427  4250 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10112 0}
+12-22 17:49:39.527   427  4251 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:39.527   427  4251 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:49:39.527   427  4251 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:49:39.528   427  4252 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:39.528   427  4252 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:49:39.528   427  4252 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:49:40.059  4038  4267 D ProfileInstaller: Installing profile for it.plancia.ha
+12-22 17:49:40.940  4286  4286 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:49:40.949  4286  4286 I AndroidRuntime: Using default boot image
+12-22 17:49:40.953  4286  4286 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:49:41.116  1514  2156 D LT_OkHttpChannelBuilder: Using Spatula header keyless authentication.
+12-22 17:49:41.173  4286  4286 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:49:41.751   427  4322 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10112 0}
+12-22 17:49:41.752   427  4324 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:41.752   427  4323 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:41.752   427  4323 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:49:41.752   427  4323 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:49:41.752   427  4324 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:49:41.752   427  4324 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:49:42.287  4286  4286 D AndroidRuntime: Shutting down VM
+12-22 17:49:42.701  1801  2039 I LPRequestState: [ManagerRequests] #resolveUnusedLanguagePacks
+12-22 17:49:42.701  1801  2039 I LPRequestState: [ManagerRequests] #resolveDesiredLanguagePacks
+12-22 17:49:42.702  1801  2039 I LPRequestState: [ManagerRequests] #resolveUnusedLanguagePacks
+12-22 17:49:42.702  1801  2039 I LPRequestState: [ManagerRequests] #resolveDesiredLanguagePacks
+12-22 17:49:43.302  4038  4038 I ImeTracker: it.plancia.ha:5881acd0: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+12-22 17:49:43.305   427  4349 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:43.313  4038  4038 I ImeTracker: it.plancia.ha:5881acd0: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-22 17:49:44.300  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.wellbeing
+12-22 17:49:44.300  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.wellbeing, users=[UserHandle{0}]
+12-22 17:49:44.300  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.wellbeing, users=[UserHandle{0}]
+12-22 17:49:44.327  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:49:44.327  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:44.328  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:44.388  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.settings.intelligence
+12-22 17:49:44.388  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:49:44.391  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:49:44.850   427  4389 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:44.850   427  4391 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:44.850   427  4390 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:44.871   427  4391 I resolv  : res_nsend: used send_dg 161 terrno: 0
+12-22 17:49:44.871   427  4390 I resolv  : res_nsend: used send_dg 177 terrno: 0
+12-22 17:49:44.872   427  4391 I resolv  : doQuery: rcode=0, ancount=7, return value=161
+12-22 17:49:44.872   427  4390 I resolv  : doQuery: rcode=0, ancount=5, return value=177
+12-22 17:49:45.016   427  4400 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:45.016   427  4402 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:45.016   427  4401 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:45.016   427  4402 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb207c10
+12-22 17:49:45.016   427  4402 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-22 17:49:45.016   427  4401 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20efd0
+12-22 17:49:45.016   427  4401 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-22 17:49:45.396  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:49:45.398  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:45.405  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:45.565   427  4420 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:45.565   427  4421 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:45.565   427  4421 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:49:45.565   427  4421 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:49:45.565   427  4422 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:45.565   427  4422 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:49:45.565   427  4422 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:49:46.053   427  4430 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:46.054   427  4432 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:46.054   427  4431 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:46.064   427  4432 I resolv  : res_nsend: used send_dg 175 terrno: 0
+12-22 17:49:46.064   427  4432 I resolv  : doQuery: rcode=0, ancount=8, return value=175
+12-22 17:49:46.071   427  4431 I resolv  : res_nsend: used send_dg 271 terrno: 0
+12-22 17:49:46.071   427  4431 I resolv  : doQuery: rcode=0, ancount=8, return value=271
+12-22 17:49:46.604  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.youtube
+12-22 17:49:46.604  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.youtube, users=[UserHandle{0}]
+12-22 17:49:46.604  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.youtube, users=[UserHandle{0}]
+12-22 17:49:46.759  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.android.vending
+12-22 17:49:46.759  1217  1472 V ImsResolver: searchForImsServices: package=com.android.vending, users=[UserHandle{0}]
+12-22 17:49:46.759  1217  1472 V ImsResolver: searchForImsServices: package=com.android.vending, users=[UserHandle{0}]
+12-22 17:49:46.799  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.bard
+12-22 17:49:46.799  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.bard, users=[UserHandle{0}]
+12-22 17:49:46.800  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.bard, users=[UserHandle{0}]
+12-22 17:49:46.835  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.maps
+12-22 17:49:46.835  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.maps, users=[UserHandle{0}]
+12-22 17:49:46.835  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.apps.maps, users=[UserHandle{0}]
+12-22 17:49:46.858  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:49:46.859  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:46.859  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:47.741   427  4475 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:47.808  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:47.808  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:47.941   427  4477 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10232 0}
+12-22 17:49:47.941   427  4478 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:47.941   427  4479 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:47.948  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:47.948  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:47.952   427  4478 I resolv  : res_nsend: used send_dg 91 terrno: 0
+12-22 17:49:47.952   427  4478 I resolv  : doQuery: rcode=0, ancount=2, return value=91
+12-22 17:49:47.965   427  4479 I resolv  : res_nsend: used send_dg 79 terrno: 0
+12-22 17:49:47.966   427  4479 I resolv  : doQuery: rcode=0, ancount=2, return value=79
+12-22 17:49:48.023  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:48.023  1326  1326 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-22 17:49:48.172   427  4480 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:48.172   427  4482 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:48.172   427  4482 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb206350
+12-22 17:49:48.172   427  4482 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+12-22 17:49:48.172   427  4481 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:48.172   427  4481 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb210bd0
+12-22 17:49:48.172   427  4481 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+12-22 17:49:48.300  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.as
+12-22 17:49:48.300  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.as, users=[UserHandle{0}]
+12-22 17:49:48.300  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.as, users=[UserHandle{0}]
+12-22 17:49:48.563   427  4491 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:48.563   427  4492 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:48.563   427  4492 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20efd0
+12-22 17:49:48.563   427  4492 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-22 17:49:48.563   427  4493 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:48.563   427  4493 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb207c10
+12-22 17:49:48.563   427  4493 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-22 17:49:49.650   427  4511 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10162 0}
+12-22 17:49:49.650   427  4513 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:49.650   427  4513 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb205c70
+12-22 17:49:49.650   427  4513 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-22 17:49:49.651   427  4512 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:49.651   427  4512 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb211f10
+12-22 17:49:49.651   427  4512 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-22 17:49:49.778  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:49:49.778  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:49.778  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:50.002  2073  2288 I LPRequestState: (REDACTED) [%s] #resolveDesiredLanguagePacks
+12-22 17:49:50.051  2073  2344 I LPRequestState: (REDACTED) [%s] #resolveUnusedLanguagePacks
+12-22 17:49:50.051  2073  2344 I LPRequestState: (REDACTED) [%s] #resolveDesiredLanguagePacks
+12-22 17:49:50.335  2073  2344 I LPRequestState: (REDACTED) [%s] #resolveDesiredLanguagePacks
+12-22 17:49:50.339  2073  2344 I LPRequestState: (REDACTED) [%s] #resolveUnusedLanguagePacks
+12-22 17:49:50.339  2073  2344 I LPRequestState: (REDACTED) [%s] #resolveDesiredLanguagePacks
+12-22 17:49:50.785   427  4530 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10179 0}
+12-22 17:49:50.786   427  4531 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:50.786   427  4531 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:49:50.786   427  4531 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:49:50.787   427  4532 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:50.787   427  4532 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:49:50.787   427  4532 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:49:50.884   427  4535 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10179 0}
+12-22 17:49:50.884   427  4537 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:50.884   427  4537 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:49:50.884   427  4537 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:49:50.884   427  4536 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:50.884   427  4536 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:49:50.884   427  4536 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:49:51.157   427  4545 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10162 0}
+12-22 17:49:51.157   427  4547 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:51.157   427  4546 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:51.157   427  4547 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb205c70
+12-22 17:49:51.157   427  4547 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-22 17:49:51.157   427  4546 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb211f10
+12-22 17:49:51.157   427  4546 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-22 17:49:51.222   427  4554 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10179 0}
+12-22 17:49:51.222   427  4555 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:49:51.222   427  4556 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:49:51.227   427  4555 I resolv  : res_nsend: used send_dg 64 terrno: 0
+12-22 17:49:51.227   427  4555 I resolv  : doQuery: rcode=0, ancount=1, return value=64
+12-22 17:49:51.236   427  4556 I resolv  : res_nsend: used send_dg 52 terrno: 0
+12-22 17:49:51.237   427  4556 I resolv  : doQuery: rcode=0, ancount=1, return value=52
+12-22 17:49:51.734  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:49:51.734  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:51.736  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:49:51.891   427  4563 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:49:54.206  2708  2708 I native  : I0000 00:00:1797961794.206097    2708 android_resource_loader.cc:100] Built resource token_resolver_algo
+12-22 17:49:54.206  2708  2708 I native  : I0000 00:00:1797961794.206144    2708 android_resource_loader.cc:116] Loaded resource:token_resolver_algo
+12-22 17:49:54.253  2708  2708 I native  : I0000 00:00:1797961794.253526    2708 android_resource_loader.cc:100] Built resource word_resolver_algo
+12-22 17:49:54.253  2708  2708 I native  : I0000 00:00:1797961794.253565    2708 android_resource_loader.cc:116] Loaded resource:word_resolver_algo
+12-22 17:49:54.275  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.providers.media.module
+12-22 17:49:54.275  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.providers.media.module, users=[UserHandle{0}]
+12-22 17:49:54.275  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.providers.media.module, users=[UserHandle{0}]
+12-22 17:49:54.348  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.as
+12-22 17:49:54.348  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.as, users=[UserHandle{0}]
+12-22 17:49:54.389  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.as, users=[UserHandle{0}]
+12-22 17:49:54.390  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.photopicker
+12-22 17:49:54.391  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.photopicker, users=[UserHandle{0}]
+12-22 17:49:54.394  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.photopicker, users=[UserHandle{0}]
+12-22 17:50:03.673  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:50:03.673  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:50:03.677  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:50:03.719  4666  4666 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:03.724  4666  4666 I AndroidRuntime: Using default boot image
+12-22 17:50:03.724  4666  4666 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:03.927  4666  4666 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:04.920  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-22 17:50:04.920  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:50:04.922  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.gms, users=[UserHandle{0}]
+12-22 17:50:04.988  4666  4666 D AndroidRuntime: Shutting down VM
+12-22 17:50:05.846  1804  1804 I adbd    : adbd service requested 'shell,v2,raw:am force-stop it.plancia.ha'
+12-22 17:50:05.869   640  1992 I ActivityManager: Force stopping it.plancia.ha appid=10235 user=0: from pid 4690
+12-22 17:50:05.873   640  1992 I ActivityManager: Killing 4038:it.plancia.ha/u0a235 (adj 0): stop it.plancia.ha due to from pid 4690
+12-22 17:50:05.878   640  1992 W ActivityTaskManager: Force removing ActivityRecord{169789515 u0 it.plancia.ha/.phone.SettingsActivity t12 f}}: app died, no saved state
+12-22 17:50:05.882  1068  1159 V WindowManagerShell: Transition requested (#40): android.os.BinderProxy@1c92d15 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10235 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=it.plancia.ha/.phone.SettingsActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{it.plancia.ha/it.plancia.ha.phone.SettingsActivity} realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=78561 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@c10ab98} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 40 }
+12-22 17:50:05.892   640   769 W InputDispatcher: channel '580eb0d it.plancia.ha/it.plancia.ha.phone.SettingsActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-22 17:50:05.892   640   769 E InputDispatcher: channel '580eb0d it.plancia.ha/it.plancia.ha.phone.SettingsActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-22 17:50:05.894   640  1989 I ImeTracker: it.plancia.ha:3098ac64: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false userId 0 displayId 0
+12-22 17:50:05.894   640  1989 I ImeTracker: it.plancia.ha:3098ac64: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-22 17:50:05.900   640   769 I WindowManager: WINDOW DIED Window{580eb0d u0 it.plancia.ha/it.plancia.ha.phone.SettingsActivity}
+12-22 17:50:05.902   640  1988 I WindowManager: WIN DEATH: Window{580eb0d u0 it.plancia.ha/it.plancia.ha.phone.SettingsActivity EXITING}
+12-22 17:50:05.916   640  1992 I AppsFilter: interaction: PackageSetting{9ab90d0 com.android.microdroid.empty_payload/10227} -> PackageSetting{15cfb55 it.plancia.ha/10235} BLOCKED
+12-22 17:50:05.921   640   656 V ActivityManager: Got obituary of 4038:it.plancia.ha
+12-22 17:50:05.934  1804  1804 I adbd    : adbd service requested 'shell,v2,raw:am start -n io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity'
+12-22 17:50:05.946   640   666 W ActivityTaskManager: Unable to send transaction to client proc it.plancia.ha: no app thread
+12-22 17:50:05.988   640  1006 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10235 package it.plancia.ha isStopped true
+12-22 17:50:05.991  1217  1217 D CarrierSvcBindHelper: onHandleForceStop: [it.plancia.ha]
+12-22 17:50:06.077   640   662 V WindowManager: Sent Transition (#40) createdAt=12-22 17:50:05.879 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10235 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=it.plancia.ha/.phone.SettingsActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{it.plancia.ha/it.plancia.ha.phone.SettingsActivity} realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=78561 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c79dbda Task{1956a7d #12 type=standard A=10235:it.plancia.ha}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 40 }
+12-22 17:50:06.102   640   662 V WindowManager:         {WCT{RemoteToken{c79dbda Task{1956a7d #12 type=standard A=10235:it.plancia.ha}}} m=CLOSE f=FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=12#142)/@0xdfa2993 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) epz=Point(1080, 1920) d=0 taskParent=-1 winMode=1 userId=0},
+12-22 17:50:06.263   640  1165 V ActivityTaskManager: TaskLaunchParamsModifier: phase=3 task=Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar} activity=ActivityRecord{234033587 u0 io.github.sirionero.mycar/.MyCarActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@6167729 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@6167729 skip-bounds-fullscreen
+12-22 17:50:06.270   640  1165 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=io.github.sirionero.mycar/.MyCarActivity} with LAUNCH_SINGLE_TOP from uid 0 (com.android.shell) (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-22 17:50:06.293   640   656 W WindowManager: Exception thrown during dispatchAppVisibility Window{580eb0d u0 it.plancia.ha/it.plancia.ha.phone.SettingsActivity EXITING}
+12-22 17:50:06.303  1068  1159 V WindowManagerShell: Transition requested (#41): android.os.BinderProxy@e852fef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10234 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.sirionero.mycar/.MyCarActivity } baseActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} topActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=109943 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@52a6afc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{a908585 io.github.sirionero.mycar.MyCarActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 1920) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 41 }
+12-22 17:50:06.308   640  1996 I AppsFilter: interaction: PackageSetting{9ab90d0 com.android.microdroid.empty_payload/10227} -> PackageSetting{b4eb0f7 io.github.sirionero.mycar/10234} BLOCKED
+12-22 17:50:06.323   640   656 E WindowOrganizerController: Attempting to externally change a non-organized container: Task{1956a7d #12 type=standard A=10235:it.plancia.ha}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@c8b56c8
+12-22 17:50:06.338   640  1006 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10234 package io.github.sirionero.mycar isStopped false
+12-22 17:50:06.338   640  1996 D WindowManager: setClientSurface Surface(name=VRI-Splash Screen io.github.sirionero.mycar#168)/@0xe04b700 for 98739d0 Splash Screen io.github.sirionero.mycar
+12-22 17:50:06.350  1068  1265 I Surface : Creating surface for consumer VRI[mycar]#7(BLAST Consumer)7 with slotExpansion=1 for 64 slots
+12-22 17:50:06.380   640   672 I ActivityManager: Start proc 4705:io.github.sirionero.mycar/u0a234 for next-top-activity {io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity}
+12-22 17:50:06.401  4705  4705 I Zygote  : Process 4705 created for io.github.sirionero.mycar
+12-22 17:50:06.401  4705  4705 I sirionero.mycar: Using generational CollectorTypeCMC GC.
+12-22 17:50:06.417  4705  4705 W sirionero.mycar: Unexpected CPU variant for x86: x86_64.
+12-22 17:50:06.417  4705  4705 W sirionero.mycar: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-22 17:50:06.530   640   662 V WindowManager: Sent Transition (#41) createdAt=12-22 17:50:06.193 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10234 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.sirionero.mycar/.MyCarActivity } baseActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} topActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=109943 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{81b3792 Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{b715563 io.github.sirionero.mycar.MyCarActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 1920) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 41 }
+12-22 17:50:06.531   640   662 V WindowManager:         {WCT{RemoteToken{81b3792 Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar}}} m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=13#163)/@0x4c4e9cf sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) epz=Point(1080, 1920) d=0 taskParent=-1 winMode=1 userId=0},
+12-22 17:50:06.701  4705  4705 D nativeloader: Configuring clns-9 for other apk /data/app/~~L4GHWHf8N7YZHMRFNKSoeg==/io.github.sirionero.mycar-9B5L9hWgKhFh79UZYsLvtQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~L4GHWHf8N7YZHMRFNKSoeg==/io.github.sirionero.mycar-9B5L9hWgKhFh79UZYsLvtQ==/lib/arm64:/data/app/~~L4GHWHf8N7YZHMRFNKSoeg==/io.github.sirionero.mycar-9B5L9hWgKhFh79UZYsLvtQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.mycar
+12-22 17:50:06.738  4705  4705 V GraphicsEnvironment: io.github.sirionero.mycar is not listed in per-application setting
+12-22 17:50:06.760  4705  4705 I myCar   : log file: /storage/emulated/0/Android/data/io.github.sirionero.mycar/files/mycar-20261222-175006.log (process 4705)
+12-22 17:50:06.761  4705  4705 I myCar   : myCar ready
+12-22 17:50:06.763  4705  4705 I myCar   : auto-connect: 0 car(s) allowed to connect by themselves
+12-22 17:50:06.764  4705  4732 I myCar   : last exit: stopped on request at 2026-12-22 17:49:31 (io.github.sirionero.mycar, status 0, importance 400, pss 0 MB, rss 0 MB): [FORCE STOP] stop io.github.sirionero.mycar due to from pid 3865
+12-22 17:50:06.770   640   656 I AppsFilter: interaction: PackageSetting{9ab90d0 com.android.microdroid.empty_payload/10227} -> PackageSetting{bbd4143 it.plancia.ha/10235} BLOCKED
+12-22 17:50:06.772   640  1006 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10235 package it.plancia.ha isStopped false
+12-22 17:50:06.781   640   672 I ActivityManager: Start proc 4738:it.plancia.ha/u0a235 for content provider {it.plancia.ha/it.plancia.ha.data.AccountProvider}
+12-22 17:50:06.796  4738  4738 I Zygote  : Process 4738 created for it.plancia.ha
+12-22 17:50:06.796  4738  4738 I it.plancia.ha: Using generational CollectorTypeCMC GC.
+12-22 17:50:06.797  4738  4738 W it.plancia.ha: Unexpected CPU variant for x86: x86_64.
+12-22 17:50:06.797  4738  4738 W it.plancia.ha: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-22 17:50:06.831   640  1739 D CoreBackPreview: Window{f59c25 u0 io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e08d5a1, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-22 17:50:06.839  4738  4738 D nativeloader: Configuring clns-9 for other apk /data/app/~~6jRuV9epDWyrslIGlD9x0A==/it.plancia.ha-fUtRxMSk2BRLvVKpfCQ6Xg==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~6jRuV9epDWyrslIGlD9x0A==/it.plancia.ha-fUtRxMSk2BRLvVKpfCQ6Xg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/it.plancia.ha
+12-22 17:50:06.844   640  1739 D CoreBackPreview: Window{f59c25 u0 io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7e08f87, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-22 17:50:06.846  4738  4738 V GraphicsEnvironment: it.plancia.ha is not listed in per-application setting
+12-22 17:50:06.857  4705  4705 D VRI[MyCarActivity]: WindowInsets changed: 1080x1920 statusBars:[0,63,0,0] mandatorySystemGestures:[0,63,0,0] 
+12-22 17:50:06.875  4738  4751 I Plancia : Account passato a io.github.sirionero.mycar
+12-22 17:50:06.876  4705  4734 I myCar   : plancia: took the Plancia app's Home Assistant account
+12-22 17:50:06.891   640  1165 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10234, TargetPkg: io.github.sirionero.mycar
+12-22 17:50:06.891   640   671 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10234, TargetPkg: io.github.sirionero.mycar
+12-22 17:50:06.903   640  1165 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity#173)/@0xc3dcdaa for f59c25 io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity
+12-22 17:50:06.907  4705  4705 I Surface : Creating surface for consumer VRI[MyCarActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+12-22 17:50:07.070  4705  4739 I myCar   : prefetch done in 284ms
+12-22 17:50:07.475   640   662 I ActivityTaskManager: Displayed io.github.sirionero.mycar/.MyCarActivity for user 0: +1s350ms
+12-22 17:50:07.477   640  1165 I AppsFilter: interaction: PackageSetting{9ab90d0 com.android.microdroid.empty_payload/10227} -> PackageSetting{968dc68 it.xonos.ma/10236} BLOCKED
+12-22 17:50:07.488   640  1006 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10236 package it.xonos.ma isStopped false
+12-22 17:50:07.502   640   656 V ActivityTaskManager: TaskLaunchParamsModifier: phase=3 task=Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar} activity=ActivityRecord{239508222 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t-1} display-area-from-source=DefaultTaskDisplayArea@6167729 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@6167729 inherit-from-source=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@6167729 skip-bounds-fullscreen
+12-22 17:50:07.502   640   656 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS xflg=0x4 pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} with LAUNCH_MULTIPLE from uid 10234 (io.github.sirionero.mycar) (rr=234033587) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-22 17:50:07.502  1068  1159 V WindowManagerShell: Transition requested (#42): android.os.BinderProxy@a657d60 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10234 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.sirionero.mycar/.MyCarActivity } baseActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} realActivityIsAppLockEnabled=false numActivities=2 lastActiveTime=111186 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@52a6afc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{1a9d219 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 1920) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 42 }
+12-22 17:50:07.514   640   672 I ActivityManager: Start proc 4759:it.xonos.ma/u0a236 for content provider {it.xonos.ma/it.xonos.ma.data.AccountProvider}
+12-22 17:50:07.524  4759  4759 I Zygote  : Process 4759 created for it.xonos.ma
+12-22 17:50:07.525  4759  4759 I it.xonos.ma: Using generational CollectorTypeCMC GC.
+12-22 17:50:07.525  4759  4759 W it.xonos.ma: Unexpected CPU variant for x86: x86_64.
+12-22 17:50:07.525  4759  4759 W it.xonos.ma: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-22 17:50:07.551  1402  2615 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]
+12-22 17:50:07.567   640   779 I ImeTracker: io.github.sirionero.mycar:b5a1f18e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-22 17:50:07.595  4705  4705 I ImeTracker: io.github.sirionero.mycar:b5a1f18e: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-22 17:50:07.605  4759  4759 D nativeloader: Configuring clns-9 for other apk /data/app/~~jXmIME9RvtBn9YokSa0sYg==/it.xonos.ma-HpKBFNr9wKXGtpQa_-IHXA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~jXmIME9RvtBn9YokSa0sYg==/it.xonos.ma-HpKBFNr9wKXGtpQa_-IHXA==/lib/x86_64:/data/app/~~jXmIME9RvtBn9YokSa0sYg==/it.xonos.ma-HpKBFNr9wKXGtpQa_-IHXA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/it.xonos.ma
+12-22 17:50:07.607   640   665 W ProcessStats: Tracking association SourceState{a91512 io.github.sirionero.mycar/10234 BTop #5455} whose proc state 2 is better than process ProcessState{2b43bc7 com.android.providers.calendar/10110 pkg=com.android.providers.calendar} proc state 14 (13 skipped)
+12-22 17:50:07.609  4759  4759 V GraphicsEnvironment: it.xonos.ma is not listed in per-application setting
+12-22 17:50:07.663  4759  4773 I Xonos   : Account passato a io.github.sirionero.mycar
+12-22 17:50:07.663  4705  4734 I myCar   : xonos: took the Xonos app's Music Assistant account
+12-22 17:50:07.701  1632  1632 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=io.github.sirionero.mycar, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-22 17:50:07.726   640  1988 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.sirionero.mycar and userId: 0
+12-22 17:50:08.038   640   662 V WindowManager: Sent Transition (#42) createdAt=12-22 17:50:07.491 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10234 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.sirionero.mycar/.MyCarActivity } baseActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.mycar/io.github.sirionero.mycar.MyCarActivity} realActivityIsAppLockEnabled=false numActivities=2 lastActiveTime=111186 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{81b3792 Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{62c6ca3 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 1920) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 42 }
+12-22 17:50:08.040   640   662 V WindowManager:         {m=OPEN f=TRANSLUCENT|FILLS_TASK p=WCT{RemoteToken{81b3792 Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar}}} leash=Surface(name=ActivityRecord{239508222 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t13}#176)/@0xacc3034 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 1920) epz=Point(1080, 1920) d=-1->0 r=-1->0:-1 bc=ffeeedf6 activity=ActivityTransitionInfo { component = ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}, taskId = 13, appCompatTransitionInfo = null }},
+12-22 17:50:08.040   640   662 V WindowManager:         {WCT{RemoteToken{81b3792 Task{d6328a5 #13 type=standard A=10234:io.github.sirionero.mycar}}} m=CHANGE f=NONE leash=Surface(name=Task=13#163)/@0x4c4e9cf sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) epz=Point(1080, 1920) d=0 taskParent=-1 winMode=1 userId=0}
+12-22 17:50:08.054   427  4784 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:50:08.091  1069  1069 I GrantPermissionsViewModel: Permission grant result requestId=5580262202357914057 callingUid=10234 callingPackage=io.github.sirionero.mycar permission=android.permission.ACCESS_LOCAL_NETWORK isImplicit=false result=5 isPermissionRationaleShown=falseisPackageRestrictedByEnhancedConfirmation=false
+12-22 17:50:08.108  4705  4705 I myCar   : local network: allowed
+12-22 17:50:08.139   640   779 I ImeTracker: io.github.sirionero.mycar:cad0bb5e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-22 17:50:08.139  4705  4705 I ImeTracker: io.github.sirionero.mycar:cad0bb5e: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-22 17:50:08.145  1632  1632 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=io.github.sirionero.mycar, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-22 17:50:08.150   640  1996 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.sirionero.mycar and userId: 0
+12-22 17:50:08.204   427  4785 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:50:08.205   427  4787 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:50:08.205   427  4786 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:50:08.205   427  4786 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20efd0
+12-22 17:50:08.205   427  4786 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-22 17:50:08.205   427  4787 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb207c10
+12-22 17:50:08.206   427  4787 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-22 17:50:08.808   427  4789 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10232 0}
+12-22 17:50:08.809   427  4790 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:50:08.809   427  4791 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:50:08.820   427  4791 I resolv  : res_nsend: used send_dg 177 terrno: 0
+12-22 17:50:08.820   427  4791 I resolv  : doQuery: rcode=0, ancount=8, return value=177
+12-22 17:50:08.841   427  4790 I resolv  : res_nsend: used send_dg 273 terrno: 0
+12-22 17:50:08.841   427  4790 I resolv  : doQuery: rcode=0, ancount=8, return value=273
+12-22 17:50:12.191  4705  4792 D ProfileInstaller: Skipping profile installation for io.github.sirionero.mycar
+12-22 17:50:12.210  4738  4793 D ProfileInstaller: Installing profile for it.plancia.ha
+12-22 17:50:13.471  4759  4794 D ProfileInstaller: Skipping profile installation for it.xonos.ma
+12-22 17:50:18.619  4801  4801 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:18.626  4801  4801 I AndroidRuntime: Using default boot image
+12-22 17:50:18.626  4801  4801 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:18.784  4801  4801 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:18.957   427  4818 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10112 0}
+12-22 17:50:18.958   427  4820 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-22 17:50:18.958   427  4820 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757bbb20e550
+12-22 17:50:18.958   427  4821 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-22 17:50:18.958   427  4820 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-22 17:50:18.958   427  4821 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x757cdb2073d0
+12-22 17:50:18.958   427  4821 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-22 17:50:19.838  4705  4718 W sirionero.mycar: Cleared Reference was only reachable from finalizer (only reported once)
+12-22 17:50:19.882  4801  4801 D AndroidRuntime: Shutting down VM
+12-22 17:50:20.753  1804  1804 I adbd    : adbd service requested 'shell,v2,raw:dumpsys package io.github.sirionero.mycar'
+12-22 17:50:20.834  4836  4838 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~L4GHWHf8N7YZHMRFNKSoeg==/io.github.sirionero.mycar-9B5L9hWgKhFh79UZYsLvtQ==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-22 17:50:20.924  4839  4839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:20.928  4839  4839 I AndroidRuntime: Using default boot image
+12-22 17:50:20.928  4839  4839 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:21.070  4839  4839 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:22.104  4839  4839 D AndroidRuntime: Shutting down VM
+12-22 17:50:26.288  4864  4864 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:26.292  4864  4864 I AndroidRuntime: Using default boot image
+12-22 17:50:26.292  4864  4864 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:26.448  4864  4864 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:27.491  4864  4864 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@979d; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(210, 1966 - 602, 1997); boundsInWindow: Rect(210, 1966 - 602, 1997); packageName: io.github.sirionero.mycar; className: android.widget.TextView; text: Video sites and TV lists; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-22 17:50:27.498  4864  4864 D AndroidRuntime: Shutting down VM
+12-22 17:50:28.468  4880  4880 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:28.472  4880  4880 I AndroidRuntime: Using default boot image
+12-22 17:50:28.472  4880  4880 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:28.599  4880  4880 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:29.623  4880  4880 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@97a5; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(210, 1966 - 602, 1997); boundsInWindow: Rect(210, 1966 - 602, 1997); packageName: io.github.sirionero.mycar; className: android.widget.TextView; text: Video sites and TV lists; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-22 17:50:29.629  4880  4880 D AndroidRuntime: Shutting down VM
+12-22 17:50:31.480   427  2432 I resolv  :  SSL_connect returned -1 with mark 0xf0064
+12-22 17:50:31.480   427  2432 W resolv  : SSL_connect ssl error =5, mark 0xf0064: Connection refused
+12-22 17:50:31.480   427  2432 W resolv  : TLS Handshake failed
+12-22 17:50:31.480   427  2432 W resolv  : query failed
+12-22 17:50:31.480   427  2432 W resolv  : validateDnsTlsServer returned 0 for {10.0.2.3/}
+12-22 17:50:31.480   427  2432 W resolv  : Validation failed
+12-22 17:50:33.594  4901  4901 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:33.598  4901  4901 I AndroidRuntime: Using default boot image
+12-22 17:50:33.598  4901  4901 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:33.712  4901  4901 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:34.751  4901  4901 D AndroidRuntime: Shutting down VM
+12-22 17:50:37.223  4923  4923 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:37.226  4923  4923 I AndroidRuntime: Using default boot image
+12-22 17:50:37.226  4923  4923 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:37.337  4923  4923 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:50:38.369  4923  4923 D AndroidRuntime: Shutting down VM
+12-22 17:50:42.886   640   755 D ActivityManager: freezing 4738 it.plancia.ha
+12-22 17:50:43.890   640   755 D ActivityManager: freezing 4759 it.xonos.ma
+12-22 17:50:51.138  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.settings.intelligence
+12-22 17:50:51.138  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:50:51.138  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:50:52.859  1217  1472 D ImsResolver: maybeAddedImsService, packageName: com.google.android.settings.intelligence
+12-22 17:50:52.859  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:50:52.860  1217  1472 V ImsResolver: searchForImsServices: package=com.google.android.settings.intelligence, users=[UserHandle{0}]
+12-22 17:50:59.594  5025  5025 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:50:59.598  5025  5025 I AndroidRuntime: Using default boot image
+12-22 17:50:59.598  5025  5025 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:50:59.753  5025  5025 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:00.822  5025  5025 D AndroidRuntime: Shutting down VM
+12-22 17:51:03.787  5046  5046 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:51:03.790  5046  5046 I AndroidRuntime: Using default boot image
+12-22 17:51:03.790  5046  5046 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:51:03.922  5046  5046 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:04.953  5046  5046 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@aba3; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(210, 1966 - 602, 1997); boundsInWindow: Rect(210, 1966 - 602, 1997); packageName: io.github.sirionero.mycar; className: android.widget.TextView; text: Video sites and TV lists; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-22 17:51:04.962  5046  5046 D AndroidRuntime: Shutting down VM
+12-22 17:51:05.895  5060  5060 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:51:05.898  5060  5060 I AndroidRuntime: Using default boot image
+12-22 17:51:05.898  5060  5060 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:51:06.021  5060  5060 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:07.051  5060  5060 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@abaa; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(210, 1966 - 602, 1997); boundsInWindow: Rect(210, 1966 - 602, 1997); packageName: io.github.sirionero.mycar; className: android.widget.TextView; text: Video sites and TV lists; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-22 17:51:07.055  5060  5060 D AndroidRuntime: Shutting down VM
+12-22 17:51:07.988  5074  5074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:51:07.992  5074  5074 I AndroidRuntime: Using default boot image
+12-22 17:51:07.992  5074  5074 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:51:08.088  5074  5074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:09.114  5074  5074 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@abb1; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(210, 1966 - 602, 1997); boundsInWindow: Rect(210, 1966 - 602, 1997); packageName: io.github.sirionero.mycar; className: android.widget.TextView; text: Video sites and TV lists; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-22 17:51:09.119  5074  5074 D AndroidRuntime: Shutting down VM
+12-22 17:51:13.119  5094  5094 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:51:13.122  5094  5094 I AndroidRuntime: Using default boot image
+12-22 17:51:13.122  5094  5094 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:51:13.213  5094  5094 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:14.251  5094  5094 D AndroidRuntime: Shutting down VM
+12-22 17:51:15.138   640  1145 D ActivityManager: sync unfroze 4759 it.xonos.ma for 7
+12-22 17:51:15.153  4759  4772 I Xonos   : Account passato a io.github.sirionero.mycar
+12-22 17:51:15.154  4705  4734 I myCar   : xonos: took the Xonos app's Music Assistant account
+12-22 17:51:35.445  5121  5121 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 17:51:35.449  5121  5121 I AndroidRuntime: Using default boot image
+12-22 17:51:35.449  5121  5121 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:51:35.599  5121  5121 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 17:51:36.641  5121  5121 D AndroidRuntime: Shutting down VM
+12-22 17:51:37.499  1804  1804 I adbd    : adbd service requested 'shell,v2,raw:cat /data/data/io.github.sirionero.mycar/shared_prefs/mycar_settings.xml'
+12-22 17:51:37.521  1804  1804 I adbd    : adbd service requested 'shell,v2,raw:cat /data/data/io.github.sirionero.mycar/shared_prefs/xonos.xml'
+12-22 17:51:37.542  1804  1804 I adbd    : adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'myCar' 'Xonos' 'Plancia''

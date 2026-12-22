@@ -1,0 +1,17 @@
+Xonos
+In the car
+Music Assistant on the car's screen, as one of its music apps
+Use the Xonos app's account
+Its addresses and sign-in, with nothing to type
+Signed in as mycar. Sign in again to change it.
+http://10.0.2.2:8095
+Music Assistant address
+Address away (optional)
+mycar
+Username
+Password
+Sign in
+Remove
+At home: Music Assistant 2.10.8, playing as myCar
+Back
+Music
