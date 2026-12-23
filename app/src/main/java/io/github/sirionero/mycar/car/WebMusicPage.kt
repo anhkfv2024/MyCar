@@ -524,6 +524,7 @@ internal class WebMusicPage(
         s.displayZoomControls = false
         s.userAgentString = userAgentFor(webView, desktop = true)
         CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.webViewClient = Client()
         // Full screen when its player asks (camera and microphone never; protected audio, which most
         // of these need, yes), and the site's own icon kept for its tile: as Cinema's sites.

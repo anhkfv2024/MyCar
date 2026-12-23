@@ -152,6 +152,7 @@ object WebMusic {
             "youtube-music", "YouTube Music", "https://music.youtube.com/",
             appPackage = "com.google.android.apps.youtube.music",
             signIn = "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F",
+            signInAsPhone = true,
             origins = listOf("https://music.youtube.com"),
             domains = listOf("youtube.com", "google.com"),
             needs = R.string.music_needs_google,

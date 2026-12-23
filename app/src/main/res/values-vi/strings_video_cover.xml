@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_player_video_cover_on">Bật bìa video</string>
+    <string name="car_player_video_cover_off">Tắt bìa video</string>
+    <string name="car_player_video_cover_now_on">Đã bật bìa video cho bài hát có hỗ trợ</string>
+    <string name="car_player_video_cover_now_off">Ảnh bìa tĩnh</string>
+    <string name="car_settings_cover">Ảnh bìa trình phát</string>
+    <string name="car_settings_cover_still">Tĩnh</string>
+    <string name="car_settings_cover_video">Video</string>
+    <string name="car_settings_cover_note">Một số bài hát có video lặp ngắn (như Spotify Canvas). Khi chọn Video, khung phát cạnh bản đồ sẽ hiển thị video thay cho ảnh bìa.</string>
+    <string name="music_video_cover">Bìa video</string>
+    <string name="music_video_cover_detail">Hiển thị video lặp ngắn (Spotify Canvas) thay cho ảnh bìa trong trình phát cạnh bản đồ. Mỗi video tốn vài MB dữ liệu.</string>
+</resources>

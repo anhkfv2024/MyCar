@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_map_suggestions">Gợi ý bản đồ khi mở</string>
+    <string name="car_settings_map_suggestions_detail">Khi tắt, ứng dụng bản đồ chỉ hiện bản đồ trống: danh sách gợi ý sẽ nằm sau một nút bấm trên màn hình.</string>
+    <string name="car_map_suggestions_open">Gợi ý</string>
+</resources>

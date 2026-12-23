@@ -33,6 +33,12 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.car.CarServices
 import io.github.sirionero.mycar.car.VideoCoverSetting
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import io.github.sirionero.mycar.webmusic.CookieImporter
 import io.github.sirionero.mycar.webmusic.WebMusic
 import io.github.sirionero.mycar.webmusic.WebMusicAccounts
 import io.github.sirionero.mycar.webmusic.WebMusicService
@@ -84,6 +90,7 @@ private fun WebMusicPart(service: WebMusicService) {
     val on by WebMusic.on.collectAsState()
     val isOn = service.id in on
     var signOutAsk by remember { mutableStateOf(false) }
+    var importCookiesAsk by remember { mutableStateOf(false) }
     SettingsSection(
         service.name,
         footer = if (isOn && service.needs != 0) stringResource(service.needs) else null,
@@ -105,11 +112,21 @@ private fun WebMusicPart(service: WebMusicService) {
             )
             SettingsDivider()
             SettingsRow(
+                stringResource(R.string.music_import_cookies),
+                Modifier.clickable { importCookiesAsk = true },
+                subtitle = stringResource(R.string.music_import_cookies_detail),
+                trailing = { Arrow() },
+            )
+            SettingsDivider()
+            SettingsRow(
                 stringResource(R.string.music_sign_out),
                 Modifier.clickable { signOutAsk = true },
                 subtitle = stringResource(R.string.music_sign_out_detail),
             )
         }
+    }
+    if (importCookiesAsk) {
+        ImportCookiesDialog(service = service, onDismiss = { importCookiesAsk = false })
     }
     if (signOutAsk) {
         ConfirmDialog(
@@ -120,6 +137,76 @@ private fun WebMusicPart(service: WebMusicService) {
             onDismiss = { signOutAsk = false },
         )
     }
+}
+
+/** Dialog to paste browser cookies (Netscape cookies.txt, JSON, or Cookie header) into WebView. */
+@Composable
+internal fun ImportCookiesDialog(service: WebMusicService, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var raw by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.music_import_cookies_title, service.name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.music_import_cookies_hint, service.name),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = raw,
+                    onValueChange = {
+                        raw = it
+                        error = false
+                    },
+                    placeholder = { Text("SID=...; HSID=...") },
+                    minLines = 4,
+                    maxLines = 8,
+                    isError = error,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (error) {
+                    Text(
+                        stringResource(R.string.music_import_cookies_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                TextButton(
+                    onClick = {
+                        val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        val text = clip?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                        if (text.isNotEmpty()) {
+                            raw = text
+                            error = false
+                        }
+                    },
+                ) { Text(stringResource(R.string.music_import_cookies_paste)) }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val count = CookieImporter.importForService(raw, service)
+                    if (count > 0) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.music_import_cookies_done, count, service.name),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        onDismiss()
+                    } else {
+                        error = true
+                    }
+                },
+                enabled = raw.isNotBlank(),
+            ) { Text(stringResource(R.string.music_import_cookies_button)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
 }
 
 /**

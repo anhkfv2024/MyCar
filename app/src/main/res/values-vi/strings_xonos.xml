@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xonos_cat_recent">Nghe gần đây</string>
+    <string name="xonos_cat_foryou">Dành cho bạn</string>
+    <string name="xonos_cat_playlists">Danh sách phát</string>
+    <string name="xonos_cat_albums">Album</string>
+    <string name="xonos_cat_artists">Nghệ sĩ</string>
+    <string name="xonos_cat_tracks">Bài hát</string>
+    <string name="xonos_cat_favorites">Bài hát yêu thích</string>
+    <string name="xonos_cat_genres">Thể loại</string>
+    <string name="xonos_cat_radios">Radio</string>
+    <string name="xonos_cat_podcasts">Podcast</string>
+    <string name="xonos_cat_audiobooks">Sách nói</string>
+    <string name="xonos_cat_browse">Duyệt dịch vụ</string>
+    <string name="xonos_top_tracks">Nghe nhiều nhất</string>
+    <string name="xonos_all_tracks">Tất cả bài hát</string>
+    <string name="xonos_error_unknown">lỗi không xác định</string>
+    <string name="xonos_problem_bad_address">Địa chỉ không hợp lệ: %s</string>
+    <string name="xonos_problem_no_answer_from">Không có phản hồi từ %s</string>
+    <string name="xonos_problem_no_answer">Music Assistant không phản hồi</string>
+    <string name="xonos_problem_not_ma">Không tìm thấy Music Assistant tại địa chỉ này</string>
+    <string name="xonos_problem_too_old">Music Assistant %s quá cũ: cần phiên bản 2.7 trở lên</string>
+    <string name="xonos_problem_bad_token">Token không hợp lệ: hãy đăng nhập lại trong myCar trên điện thoại</string>
+    <string name="xonos_problem_denied">Từ chối truy cập</string>
+    <string name="xonos_problem_http">Lỗi HTTP %s</string>
+    <string name="xonos_problem_network">Lỗi mạng: %s</string>
+    <string name="xonos_problem_unreachable">Không thể kết nối Music Assistant</string>
+    <string name="xonos_problem_lost">Mất kết nối, đang kết nối lại</string>
+    <string name="xonos_problem_not_connected">Chưa kết nối Music Assistant</string>
+    <string name="xonos_problem_bad_login">Sai tên đăng nhập hoặc mật khẩu</string>
+    <string name="xonos_problem_setup_required">Music Assistant chưa có tài khoản: hãy tạo tài khoản đầu tiên</string>
+    <string name="xonos_problem_refused">Music Assistant: %s</string>
+    <string name="xonos_problem_not_configured">Hãy thiết lập Xonos trong myCar trên điện thoại</string>
+    <plurals name="xonos_results">
+        <item quantity="other">%d kết quả</item>
+    </plurals>
+    <plurals name="xonos_count_tracks">
+        <item quantity="other">%d bài hát</item>
+    </plurals>
+    <plurals name="xonos_count_albums">
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="xonos_count_artists">
+        <item quantity="other">%d nghệ sĩ</item>
+    </plurals>
+    <plurals name="xonos_count_playlists">
+        <item quantity="other">%d danh sách phát</item>
+    </plurals>
+    <plurals name="xonos_count_radio">
+        <item quantity="other">%d đài</item>
+    </plurals>
+    <plurals name="xonos_count_podcasts">
+        <item quantity="other">%d podcast</item>
+    </plurals>
+    <plurals name="xonos_count_audiobooks">
+        <item quantity="other">%d sách nói</item>
+    </plurals>
+    <plurals name="xonos_count_genres">
+        <item quantity="other">%d thể loại</item>
+    </plurals>
+</resources>

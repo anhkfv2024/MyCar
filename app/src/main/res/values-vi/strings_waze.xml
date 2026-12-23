@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_host_modified_refused">Bản %1$s này đã chỉnh sửa nhưng không chấp nhận myCar. Trong Morphe, hãy vá \"Allow Gearslip\", tuỳ chọn \"Accepted hosts\": thêm \";\" và %2$s vào cuối rồi vá lại %1$s.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_location_ask">Trang này muốn sử dụng vị trí của điện thoại</string>
+    <string name="web_location_allowed">Được phép dùng vị trí điện thoại trên xe</string>
+    <string name="web_location_forget">Ngừng cấp vị trí cho %1$s</string>
+</resources>

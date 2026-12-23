@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_title">Ngôn ngữ</string>
+    <string name="language_phone">Ngôn ngữ của điện thoại (%1$s)</string>
+    <string name="language_footer">myCar trên điện thoại, trên màn hình xe và trợ lý giọng nói sẽ dùng ngôn ngữ này.</string>
+    <string name="language_close">Đóng</string>
+    <string name="language_pirate">Giọng cướp biển</string>
+    <string name="language_pirate_detail">Mọi văn bản của myCar theo phong cách cướp biển, bằng ngôn ngữ ở trên. Tự vẽ hải trình của chúng ta, arrr.</string>
+</resources>

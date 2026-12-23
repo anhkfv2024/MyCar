@@ -1,5 +1,6 @@
 package io.github.sirionero.mycar.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
@@ -83,6 +85,26 @@ internal fun CinemaSection() {
         sites.forEach { site ->
             SettingsDivider()
             SiteRow(site)
+        }
+        val ytService = remember { io.github.sirionero.mycar.webmusic.WebMusic.byId("youtube-music") }
+        if (ytService != null && sites.any { it.host == "youtube.com" || it.host.endsWith(".youtube.com") }) {
+            var importCookiesAsk by remember { mutableStateOf(false) }
+            SettingsDivider()
+            SettingsRow(
+                stringResource(R.string.cinema_youtube_account),
+                Modifier.clickable { importCookiesAsk = true },
+                subtitle = stringResource(R.string.cinema_youtube_account_detail),
+                trailing = {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+            if (importCookiesAsk) {
+                ImportCookiesDialog(service = ytService, onDismiss = { importCookiesAsk = false })
+            }
         }
         // The sites allowed the phone's location in the car, to take it back.
         WebLocationRows()

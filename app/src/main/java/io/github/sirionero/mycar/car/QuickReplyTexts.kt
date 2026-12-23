@@ -66,6 +66,11 @@ internal object QuickReplyTexts {
             "正在开车，稍后回复。", "我在路上了。",
             hour = "小时", minute = "分钟", gap = "",
         ),
+        "vi" to Texts(
+            "Mình đang lái xe, khoảng %s sẽ tới.", "Mình đang lái xe, khoảng %s nữa sẽ tới.",
+            "Mình đang lái xe, sẽ trả lời sau nhé.", "Mình đang trên đường tới.",
+            hour = "giờ", minute = "phút",
+        ),
     )
 
     fun forPhone(locale: Locale = Locale.getDefault()): Texts = BY_LANGUAGE[locale.language] ?: ENGLISH

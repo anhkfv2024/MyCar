@@ -454,4 +454,14 @@
     <string name="music_needs_amazon">Needs Amazon Prime or Amazon Music Unlimited.</string>
     <string name="music_needs_tidal">Needs a TIDAL subscription.</string>
     <string name="music_needs_qobuz">Needs a Qobuz subscription.</string>
+    <string name="music_import_cookies">Import cookies</string>
+    <string name="music_import_cookies_detail">Paste cookies from your browser (Netscape cookies.txt, JSON, or Cookie header)</string>
+    <string name="music_import_cookies_title">%1$s: import cookies</string>
+    <string name="music_import_cookies_hint">Sign in to %1$s in a browser, export its cookies (cookies.txt, JSON from Cookie-Editor, or Cookie: header), and paste them below.</string>
+    <string name="music_import_cookies_paste">Paste</string>
+    <string name="music_import_cookies_button">Import</string>
+    <string name="music_import_cookies_done">Imported %1$d cookies for %2$s.</string>
+    <string name="music_import_cookies_empty">No matching cookies found. Check the format and try again.</string>
+    <string name="cinema_youtube_account">YouTube account</string>
+    <string name="cinema_youtube_account_detail">Shared with YouTube Music: import cookies if Google blocks in-app sign-in</string>
 </resources>

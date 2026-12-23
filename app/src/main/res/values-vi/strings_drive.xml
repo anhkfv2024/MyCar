@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_voice_small_model">Điện thoại thiếu bộ nhớ: trợ lý chỉ dùng mô hình giọng nói nhỏ và có thể nghe nhầm tên.</string>
+    <string name="car_voice_silent">Giọng đọc trên điện thoại không hoạt động: câu trả lời chỉ hiển thị bằng chữ. Xem mục Giọng nói trong cài đặt myCar.</string>
+    <string name="phone_voice_missing_title">Điện thoại chưa có giọng đọc cho %1$s</string>
+    <string name="phone_voice_missing_detail">Công cụ chuyển văn bản thành giọng nói %1$s chưa có giọng đọc cho %2$s: trên xe trợ lý chỉ hiện chữ. Hãy thêm giọng đọc đó hoặc cài công cụ khác rồi chọn trong cài đặt TTS của Android.</string>
+    <string name="phone_voice_silent_detail">Trên xe, công cụ giọng nói %1$s không phát tiếng: trợ lý chỉ hiện chữ. Hãy kiểm tra giọng đọc %2$s trong cài đặt TTS của Android hoặc chọn công cụ khác.</string>
+    <string name="phone_voice_no_engine_detail">Điện thoại chưa có công cụ chuyển văn bản thành giọng nói: trên xe trợ lý chỉ hiện chữ. Hãy cài một công cụ hỗ trợ %1$s rồi chọn trong cài đặt TTS của Android.</string>
+    <string name="phone_voice_open_settings">Cài đặt chuyển văn bản thành giọng nói</string>
+</resources>

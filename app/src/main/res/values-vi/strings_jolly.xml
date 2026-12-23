@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jolly_name">Jolly</string>
+    <string name="jolly_does">%1$s: %2$s</string>
+    <string name="jolly_choose_intro">Chạm phím để thực hiện tác vụ bạn chọn; nhấn giữ để quay lại đây. Trên điện thoại: Cài đặt &gt; Màn hình xe &gt; %1$s.</string>
+    <string name="jolly_now">Hiện tại: %1$s</string>
+
+    <string name="jolly_kind_call">Gọi liên hệ</string>
+    <string name="jolly_kind_ai">Nói với AI</string>
+    <string name="jolly_kind_home">Home Assistant</string>
+    <string name="jolly_kind_navigate">Đi tới địa điểm</string>
+    <string name="jolly_kind_say">Lệnh trợ lý</string>
+    <string name="jolly_kind_app">Mở ứng dụng</string>
+
+    <string name="jolly_title_call">Gọi %1$s</string>
+    <string name="jolly_title_ai">Nói với %1$s</string>
+    <string name="jolly_title_ai_phone">Nói với trợ lý điện thoại</string>
+    <string name="jolly_title_run">Chạy %1$s</string>
+    <string name="jolly_title_press">Nhấn %1$s</string>
+    <string name="jolly_title_toggle">Bật/tắt %1$s</string>
+    <string name="jolly_title_open_close">Mở/đóng %1$s</string>
+    <string name="jolly_title_lock">Khoá %1$s</string>
+    <string name="jolly_title_unlock">Mở khoá %1$s</string>
+    <string name="jolly_title_navigate">Đi tới %1$s</string>
+    <string name="jolly_title_say">“%1$s”</string>
+    <string name="jolly_title_app">Mở %1$s</string>
+
+    <string name="jolly_unlock_then_touch">Mở khoá điện thoại rồi chạm lại phím %1$s</string>
+    <plurals name="jolly_numbers">
+        <item quantity="other">%1$d số điện thoại</item>
+    </plurals>
+    <string name="jolly_ai_note">AI nghe và trả lời trên điện thoại, âm thanh ra xe qua Bluetooth. Khi khoá màn hình, nó mở sau khi bạn mở khoá máy.</string>
+    <string name="jolly_home_not_set">Hãy thiết lập Plancia trên điện thoại trước: Cài đặt &gt; Plancia.</string>
+    <string name="jolly_home_offline">Hiện chưa kết nối được Home Assistant.</string>
+    <string name="jolly_home_loading">Đang hỏi Home Assistant…</string>
+    <string name="jolly_home_none">Home Assistant chưa có thiết bị nào phím này chạy được.</string>
+    <string name="jolly_home_unlock_note">Để mở khoá, phím sẽ chờ chạm lần hai trong 3 giây.</string>
+    <string name="jolly_navigate_on_phone">Địa điểm được nhập trên điện thoại: Cài đặt &gt; Màn hình xe &gt; %1$s.</string>
+    <string name="jolly_say_on_phone">Lệnh khác: nhập trên điện thoại tại Cài đặt &gt; Màn hình xe &gt; %1$s.</string>
+
+    <string name="jolly_say_messages">Read my messages</string>
+    <string name="jolly_say_arrival">When do I arrive?</string>
+    <string name="jolly_say_call_back">Call back</string>
+    <string name="jolly_say_weather">What\'s the weather?</string>
+
+    <string name="jolly_home_done">%1$s: xong</string>
+    <string name="jolly_home_failed">%1$s lỗi: %2$s</string>
+    <string name="jolly_home_missing">Không tìm thấy %1$s trong Home Assistant. Nhấn giữ phím để chọn lại.</string>
+    <string name="jolly_home_unavailable">%1$s hiện không khả dụng trong Home Assistant.</string>
+    <string name="jolly_lock_jammed">%1$s: khoá bị kẹt.</string>
+    <string name="jolly_lock_still_locked">%1$s vẫn đang khoá.</string>
+    <string name="jolly_lock_still_unlocked">%1$s vẫn đang mở khoá.</string>
+    <string name="jolly_lock_no_news">%1$s chưa phản hồi trạng thái.</string>
+    <string name="jolly_confirm_unlock">Mở khoá %1$s? Chạm lại trong 3 giây.</string>
+    <string name="jolly_navigating">Đang đi tới %1$s bằng %2$s</string>
+    <string name="jolly_no_map">Điện thoại chưa có ứng dụng bản đồ.</string>
+    <string name="jolly_app_gone">%1$s không còn trên điện thoại. Nhấn giữ phím để chọn lại.</string>
+    <string name="jolly_call_gone">%1$s không còn số đó trong danh bạ: hãy chọn lại.</string>
+    <string name="jolly_preview_only">Trên xe, phím này sẽ: %1$s</string>
+    <string name="jolly_after_call">Cần chờ cuộc gọi kết thúc.</string>
+
+    <string name="car_settings_jolly_key">Phím %1$s</string>
+    <string name="car_settings_jolly_choose">Chọn tác vụ</string>
+    <string name="car_settings_jolly_none">Chưa chọn: chạm phím trên xe để chọn.</string>
+
+    <string name="settings_jolly_key_detail">Trên thanh dock phía trên micrô: chạm một lần để chạy tác vụ</string>
+    <string name="settings_jolly_action">Tác vụ</string>
+    <string name="settings_jolly_none">Chưa chọn: trên xe chạm phím để chọn</string>
+    <string name="settings_jolly_kind">Phím này nên làm gì?</string>
+    <string name="settings_jolly_footer">Gọi điện, mở AI, điều khiển Home Assistant, chỉ đường, lệnh giọng nói hoặc mở ứng dụng chỉ với 1 chạm.</string>
+    <string name="settings_jolly_contacts_permission">Để hiển thị và gọi danh bạ từ xe, myCar cần quyền Danh bạ và Điện thoại.</string>
+    <string name="settings_jolly_place">Địa chỉ hoặc địa điểm</string>
+    <string name="settings_jolly_place_name">Tên hiện trên xe (tuỳ chọn)</string>
+    <string name="settings_jolly_place_note">Sẽ gửi thẳng cho ứng dụng bản đồ trên xe giống như khi bạn nói với trợ lý.</string>
+    <string name="settings_jolly_phrase">Câu lệnh</string>
+    <string name="settings_jolly_phrase_note">Viết như khi nói với trợ lý myCar.</string>
+    <string name="settings_jolly_home_failed">Home Assistant không phản hồi: %1$s</string>
+    <string name="jolly_look">Màu sắc và biểu tượng</string>
+    <string name="jolly_look_color">Màu sắc</string>
+    <string name="jolly_look_icon">Biểu tượng</string>
+    <string name="settings_jolly_look_detail">Giao diện phím %1$s trên thanh dock</string>
+</resources>

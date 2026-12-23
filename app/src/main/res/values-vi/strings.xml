@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="touch_relay_description">Cho phép myCar phát lại thao tác chạm từ màn hình xe sang điện thoại khi phản chiếu. myCar không đọc nội dung màn hình.</string>
+</resources>

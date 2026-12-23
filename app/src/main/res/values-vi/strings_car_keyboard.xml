@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_keyboard_title">Bàn phím</string>
+    <string name="car_keyboard_auto">Tự động</string>
+    <string name="car_keyboard_note">Bố cục chữ cái trên màn hình xe. Tự động sẽ theo ngôn ngữ của myCar. Tiếng Trung sẽ nhập chữ Latin không kèm gợi ý ký tự.</string>
+</resources>

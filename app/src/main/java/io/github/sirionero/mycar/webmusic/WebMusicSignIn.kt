@@ -160,6 +160,7 @@ private fun signInWebView(context: Context, service: WebMusicService, onGone: ()
         settings.userAgentString = userAgentFor(this, desktop = true)
     }
     CookieManager.getInstance().setAcceptCookie(true)
+    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
     webViewClient = object : WebViewClient() {
         // Pages only: a link into an app (the service's own) stays here.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =

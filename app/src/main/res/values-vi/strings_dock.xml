@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_dock_place">Vị trí thanh dock</string>
+    <string name="car_dock_place_left">Trái</string>
+    <string name="car_dock_place_right">Phải</string>
+    <string name="car_dock_place_top">Trên</string>
+    <string name="car_dock_place_bottom">Dưới</string>
+    <string name="car_dock_place_bubbles">Roger</string>
+    <string name="car_dock_bubbles_note">Không dùng thanh bar: mỗi nút trên dock là một bong bóng nổi trên màn hình. Nhấn giữ rồi kéo đến vị trí bạn muốn; nhấn giữ và thả để dùng thao tác phụ. Khi rời khỏi trang chính, các bong bóng gom lại thành một bong bóng lớn ở cạnh dưới.</string>
+    <string name="car_dock_bubbles_reset">Đặt lại vị trí bong bóng</string>
+    <string name="car_dock_place_detail">Thanh dock gồm đồng hồ, ứng dụng, trợ lý giọng nói và lưới ứng dụng: đặt ở cạnh trái/phải, trên/dưới hoặc dạng bong bóng nổi. Xe có cài đặt riêng sẽ giữ thiết lập riêng.</string>
+    <string name="car_roger_motto_top">Mọi lựa chọn đều là của bạn:</string>
+    <string name="car_roger_motto_bottom">xe của bạn, hành trình của bạn.</string>
+</resources>

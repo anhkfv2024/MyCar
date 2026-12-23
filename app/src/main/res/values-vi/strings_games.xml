@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_apps_games">Trò chơi</string>
+    <string name="games_playing_now">Đang chơi</string>
+    <string name="games_free_games">Trò chơi miễn phí</string>
+    <string name="games_empty">Chưa có trò chơi nào. Nhấn Trò chơi miễn phí, hoặc tự thêm trên điện thoại tại Cài đặt &gt; Trò chơi.</string>
+    <string name="games_catalog_credit">Trò chơi miễn phí từ Homebrew Hub (gbdev), do các tác giả chia sẻ theo giấy phép riêng.</string>
+    <string name="games_download_failed">Không tải được %1$s. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="games_continue">Tiếp tục</string>
+    <string name="games_pause">Tạm dừng</string>
+    <string name="games_restart">Chơi lại</string>
+    <string name="games_restart_confirm">Nhấn lại lần nữa để bắt đầu lại</string>
+    <string name="games_open_failed">Không mở được trò chơi: %1$s</string>
+    <string name="games_paused">Đã tạm dừng</string>
+    <string name="games_sound_busy">Âm thanh điện thoại đang bận, có thể do cuộc gọi. Nhấn để thử lại.</string>
+    <string name="games_tap_to_continue">Nhấn để tiếp tục</string>
+    <string name="games_parked_title">Chỉ chơi khi đỗ xe</string>
+    <string name="games_parked_text">Trò chơi tạm dừng khi xe di chuyển. Hành khách có thể chơi trên điện thoại.</string>
+    <string name="games_also_on_car">Cả trên màn hình xe</string>
+    <string name="games_licence">Giấy phép: %1$s</string>
+    <string name="games_play">Chơi</string>
+    <string name="games_get">Tải</string>
+    <string name="games_size">Dung lượng: %1$s</string>
+    <string name="games_project_page">Trang dự án</string>
+    <string name="settings_group_games_detail">Trò chơi Game Boy và Game Boy Advance, có sẵn bản miễn phí</string>
+    <string name="settings_games_footer">Trò chơi chạy trong myCar bằng trình giả lập mGBA. Chỉ thêm những trò chơi bạn có quyền chơi.</string>
+    <string name="settings_games_add_files">Thêm trò chơi từ điện thoại</string>
+    <string name="settings_games_add_files_detail">Tệp .gb, .gbc, .gba hoặc .zip chứa trò chơi bên trong</string>
+    <string name="settings_games_parked_only">Chỉ chơi khi đỗ xe</string>
+    <string name="settings_games_parked_only_on">Trên xe trò chơi sẽ chờ khi xe chạy. Trên điện thoại luôn chơi được</string>
+    <string name="settings_games_parked_only_off">Đang tắt: trò chơi vẫn hiện trên màn hình xe khi đang di chuyển</string>
+    <string name="settings_games_yours">Trò chơi của bạn</string>
+    <string name="settings_games_none">Chưa có trò chơi nào</string>
+    <string name="settings_games_none_detail">Tải trò chơi miễn phí hoặc thêm tệp của riêng bạn</string>
+    <string name="settings_games_warning_title">Chơi game khi đang lái xe?</string>
+    <string name="settings_games_warning_text">myCar khuyến cáo không nên làm vậy. Chơi khi lái xe rất nguy hiểm cho bạn và người khác, và ở nhiều quốc gia là trái pháp luật.\n\nKhi tắt bảo vệ, trò chơi sẽ hiện trên màn hình xe ngay cả khi xe di chuyển và tài xế hoàn toàn tự chịu trách nhiệm.</string>
+    <string name="settings_games_play_here">Chơi trên điện thoại</string>
+    <string name="settings_games_play_on_car">Chơi trên màn hình xe</string>
+    <string name="settings_games_forget">Chơi lại từ đầu</string>
+    <string name="settings_games_forget_text">Dữ liệu lưu và tiến trình sẽ bị xoá. Trò chơi vẫn ở trên điện thoại.</string>
+    <string name="settings_games_remove_text">Trò chơi, dữ liệu lưu và tiến trình sẽ bị xoá khỏi điện thoại.</string>
+    <string name="games_phone_keys">Điều khiển trên điện thoại</string>
+    <string name="games_keys_on_phone">Dùng phím trên điện thoại để điều khiển</string>
+    <string name="games_keys_show_here">Hiện phím ở đây nữa</string>
+    <string name="games_phone_keys_look">Nhìn xuống điện thoại: dùng phím trên đó để chơi</string>
+    <string name="games_music_goes_on">Nhạc vẫn phát, trò chơi tắt tiếng</string>
+    <string name="games_sound_on">Bật âm thanh trò chơi</string>
+    <string name="games_sound_off">Tắt âm thanh trò chơi</string>
+    <string name="games_pick">Chọn trò chơi</string>
+    <string name="games_full_screen">Toàn màn hình</string>
+    <string name="games_part_empty">Chưa có trò chơi nào trên điện thoại.</string>
+    <string name="games_controller_title">%1$s · tay cầm</string>
+    <string name="games_play_here">Chơi tại đây</string>
+    <string name="games_controller_no_car">Trò chơi chưa mở trên màn hình xe</string>
+    <string name="games_controller_no_car_text">Mở trên màn hình xe hoặc chơi ngay trên điện thoại.</string>
+    <string name="games_on_car_title">Đang có trò chơi trên màn hình xe</string>
+    <plurals name="settings_games_catalog_detail">
+        <item quantity="other">%d trò chơi miễn phí từ Homebrew Hub</item>
+    </plurals>
+    <plurals name="games_added">
+        <item quantity="other">Đã thêm %d trò chơi</item>
+    </plurals>
+    <plurals name="games_already">
+        <item quantity="other">%d trò chơi đã có sẵn</item>
+    </plurals>
+    <plurals name="games_not_games">
+        <item quantity="other">%d tệp không phải trò chơi Game Boy</item>
+    </plurals>
+    <string name="about_games_credits">Ghi công trò chơi</string>
+    <string name="about_games_credits_detail">Giả lập Game Boy và Game Boy Advance bởi mGBA (MPL-2.0), kèm blip_buf (LGPL-2.1) và inih (BSD-3-Clause). Trò chơi miễn phí từ Homebrew Hub của gbdev theo giấy phép riêng từng trò chơi</string>
+</resources>

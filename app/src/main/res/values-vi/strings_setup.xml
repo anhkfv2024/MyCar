@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Thiết lập myCar</string>
+    <string name="setup_subtitle_first_run">Chỉ vài chạm trước chuyến đi đầu tiên.</string>
+    <string name="setup_subtitle_return">Những mục còn lại. Các thiết lập cũ không bị thay đổi.</string>
+    <string name="setup_unofficial">myCar là ứng dụng không chính thức: hãy thiết lập khi đang đỗ xe và luôn tập trung lái xe.</string>
+    <string name="setup_section_connect">Để kết nối</string>
+    <string name="setup_section_drive">Cho chuyến đi</string>
+    <string name="setup_status_done">Xong</string>
+    <string name="setup_status_blocked">Bị chặn</string>
+
+    <string name="setup_cert_title">Chứng chỉ xe</string>
+    <string name="setup_cert_body">Xe chỉ giao tiếp với điện thoại có chứng chỉ tin cậy. myCar tải các chứng chỉ công khai từ GitHub (khoảng 10 KB mỗi tệp). Nếu xe từ chối một chứng chỉ, myCar sẽ thử chứng chỉ tiếp theo.</string>
+    <string name="setup_cert_get">Tải chứng chỉ</string>
+    <string name="setup_cert_getting">Đang tải chứng chỉ…</string>
+    <string name="setup_cert_own_file">Dùng tệp riêng</string>
+    <string name="setup_cert_wrong_file">Một tệp tải về không đúng định dạng chứng chỉ nên đã bị bỏ qua. Hãy thử lại sau.</string>
+    <string name="setup_cert_no_download">Không tải được chứng chỉ. Hãy kiểm tra mạng rồi thử lại.</string>
+    <string name="setup_cert_some_ready">Đã tải %1$d / %2$d. %3$s đã sẵn sàng; bạn có thể tải phần còn lại trong Cài đặt.</string>
+    <string name="setup_cert_ready_own">Sẵn sàng: chứng chỉ riêng của bạn.</string>
+    <plurals name="setup_cert_ready_spares">
+        <item quantity="other">Sẵn sàng: %1$s. Dự phòng: %2$s.</item>
+    </plurals>
+    <string name="setup_cert_ready_one">Sẵn sàng: %1$s.</string>
+    <string name="setup_cert_ready">Sẵn sàng.</string>
+    <string name="setup_cert_password_title">Mật khẩu chứng chỉ</string>
+    <string name="setup_cert_password_label">Mật khẩu</string>
+    <string name="setup_cert_password_hint">Để trống nếu tệp không có mật khẩu.</string>
+    <string name="setup_cert_password_use">Sử dụng</string>
+    <string name="setup_cert_password_wrong">Sai mật khẩu hoặc không phải tệp .p12 kèm khoá riêng tư.</string>
+
+    <string name="setup_mycar_on_title">Bật myCar cho xe</string>
+    <string name="setup_mycar_on_body">Hiện đang tắt trong Cài đặt nên xe không thể kết nối.</string>
+    <string name="setup_mycar_on_button">Bật lên</string>
+
+    <string name="setup_aa_title">Tắt Android Auto</string>
+    <string name="setup_aa_off">Android Auto đã tắt.</string>
+    <string name="setup_aa_kept">Bạn sẽ chọn myCar khi cắm cáp.</string>
+    <string name="setup_aa_body">Android Auto đang bật và có thể tranh kết nối với myCar. Ở màn hình sắp mở, nhấn Tắt &gt; OK rồi quay lại đây.</string>
+    <string name="setup_aa_open">Mở Android Auto</string>
+    <string name="setup_aa_no_disable">Không thấy nút Tắt?</string>
+    <string name="setup_aa_keep_body">Vậy hãy giữ lại. Khi cắm vào xe, Android hỏi mở ứng dụng nào: chọn myCar và nhấn Luôn chọn.</string>
+    <string name="setup_aa_keep">Giữ Android Auto</string>
+
+    <string name="setup_drive_title">Cuộc gọi, bản đồ và nhạc</string>
+    <string name="setup_drive_allowed">Đã cấp quyền.</string>
+    <string name="setup_drive_blocked">Android sẽ không hỏi lại cho %1$s. Hãy bật trong thông tin ứng dụng myCar &gt; Quyền.</string>
+    <string name="setup_drive_skipped">Đã bỏ qua. Nhấn Cho phép khi bạn sẵn sàng.</string>
+    <string name="setup_drive_still_off">Vẫn đang tắt: %1$s.</string>
+    <string name="setup_drive_body">Xe sẽ hiện người gọi, cuộc gọi gần đây, danh bạ, vị trí bản đồ và phát nhạc không cần Bluetooth. Android sẽ hỏi vài lần: nhấn Cho phép mỗi lần.</string>
+    <string name="setup_group_phone">Điện thoại</string>
+    <string name="setup_group_call_logs">Nhật ký cuộc gọi</string>
+    <string name="setup_group_contacts">Danh bạ</string>
+    <string name="setup_group_location">Vị trí</string>
+    <string name="setup_group_precise_location">Vị trí chính xác</string>
+    <string name="setup_group_microphone">Micrô</string>
+    <string name="setup_group_nearby_devices">Thiết bị ở gần</string>
+
+    <string name="setup_more_count">Thêm (%1$d)</string>
+    <string name="setup_more_show_more">Hiện thêm</string>
+    <string name="setup_more_show_less">Thu gọn</string>
+    <string name="setup_more_later">Mọi mục ở đây đều thiết lập sau được.</string>
+    <string name="setup_messages_title">Tin nhắn</string>
+    <string name="setup_messages_body">Xe hiển thị, đọc to và cho phép trả lời tin nhắn. Hãy bật myCar ở trang sắp mở. Nếu bị chặn hạn chế, vào thông tin ứng dụng &gt; ⋮ &gt; Cho phép cài đặt bị hạn chế.</string>
+    <string name="setup_messages_open">Mở truy cập thông báo</string>
+    <string name="setup_calendar_title">Lịch</string>
+    <string name="setup_calendar_body">Màn hình xe hiển thị sự kiện sắp tới. myCar chỉ đọc lịch của bạn.</string>
+    <string name="setup_notifications_title">Thông báo</string>
+    <string name="setup_notifications_body">Cho phép myCar hiện trạng thái kết nối kèm nút Dừng và báo khi có bản cập nhật.</string>
+    <string name="setup_screening_title">Lọc cuộc gọi số lạ</string>
+    <string name="setup_screening_body">Khi kết nối xe, cuộc gọi từ số ngoài danh bạ sẽ chờ vài giây để bạn có thể từ chối ngay trên xe.</string>
+    <string name="setup_screening_button">Thiết lập</string>
+    <string name="setup_audio_title">Âm thanh xe</string>
+    <string name="setup_audio_body">Cách nhạc phát ra xe. Cuộc gọi luôn đi qua Bluetooth.</string>
+    <string name="setup_usage_title">Giúp tài xế khác</string>
+
+    <plurals name="setup_bar_steps_left">
+        <item quantity="other">Còn %1$d bước trước chuyến đi đầu tiên.</item>
+    </plurals>
+    <string name="setup_bar_turn_on">Bật myCar</string>
+    <string name="setup_bar_ready_to_connect">Sẵn sàng kết nối.</string>
+    <string name="setup_bar_allow_drive">Cấp quyền cuộc gọi, bản đồ và nhạc</string>
+    <string name="setup_bar_ready">Bạn đã sẵn sàng. Hãy cắm vào xe; nếu Android hỏi, chọn myCar và nhấn Luôn chọn.</string>
+    <string name="setup_bar_finish_later">Hoàn tất sau</string>
+
+    <string name="setup_step_certificate">chứng chỉ xe</string>
+    <string name="setup_step_mycar_on">bật myCar</string>
+    <plurals name="setup_card_steps_left">
+        <item quantity="other">Còn %1$d bước trước chuyến đi đầu tiên: %2$s.</item>
+    </plurals>
+    <plurals name="setup_card_extras_left">
+        <item quantity="other">Sẵn sàng kết nối. Còn %1$d mục tuỳ chọn.</item>
+    </plurals>
+    <string name="setup_card_all_done">Đã thiết lập xong tất cả.</string>
+    <string name="setup_card_title">Thiết lập ban đầu</string>
+    <string name="setup_card_footer">Không xoá hay đặt lại gì. Chỉ hiện các mục còn thiếu.</string>
+    <string name="setup_card_back">Quay lại thiết lập ban đầu</string>
+    <string name="setup_left_title">Hoàn tất thiết lập</string>
+    <string name="setup_left_body">Còn thiếu trước chuyến đi đầu tiên: %1$s.</string>
+    <string name="setup_left_continue">Tiếp tục thiết lập</string>
+
+    <string name="setup_guide_optional">TUỲ CHỌN</string>
+    <string name="setup_guide_already_allowed">Đã cấp quyền.</string>
+    <string name="setup_guide_skip_for_now">Bỏ qua lúc này</string>
+    <string name="setup_guide_usage_title">Giúp tài xế khác.</string>
+    <string name="setup_guide_safety_title">Lái xe an toàn.</string>
+    <string name="setup_guide_safety_body">myCar là phần mềm không chính thức. Hãy thiết lập trước khi xuất phát và luôn tập trung quan sát đường.</string>
+    <string name="setup_guide_mic_title">Micrô.</string>
+    <string name="setup_guide_mic_body">Dùng để gửi nhạc ra xe và nghe lệnh giọng nói. Mọi âm thanh ở lại trên điện thoại.</string>
+    <string name="setup_guide_location_title">Vị trí.</string>
+    <string name="setup_guide_location_body">Bản đồ trên xe và tìm kiếm lân cận cần quyền này.</string>
+    <string name="setup_guide_calendar_title">Lịch.</string>
+    <string name="setup_guide_calls_title">Cuộc gọi và danh bạ.</string>
+    <string name="setup_guide_calls_body">Hiển thị tên người gọi và gọi điện từ danh bạ trên xe. myCar chỉ đọc dữ liệu.</string>
+    <string name="setup_guide_nearby_title">Thiết bị ở gần.</string>
+    <string name="setup_guide_nearby_body">Cho phép ghép nối Bluetooth với xe để phát cuộc gọi qua loa xe.</string>
+    <string name="setup_guide_nearby_body_home">Cho phép ghép nối Bluetooth với xe và truy cập Home Assistant / Music Assistant trong mạng nội bộ.</string>
+    <string name="setup_guide_notifications_title">Thông báo.</string>
+    <string name="setup_guide_notifications_body">Hiển thị thông báo kết nối kèm nút Dừng khi myCar đang chạy.</string>
+    <string name="setup_guide_messages_title">Tin nhắn.</string>
+    <string name="setup_guide_messages_body">Hiển thị, đọc to và trả lời tin nhắn trên xe.</string>
+    <string name="setup_guide_aa_title">Tắt Android Auto.</string>
+    <string name="setup_guide_aa_body">Android Auto có thể tranh kết nối USB với myCar. Hãy tắt hoặc gỡ bỏ nó.</string>
+    <string name="setup_guide_aa_open">Mở thông tin Android Auto</string>
+    <string name="setup_guide_choose_title">Chọn myCar.</string>
+    <string name="setup_guide_choose_body">Khi Android hỏi mở ứng dụng nào lúc cắm cáp, chọn myCar và nhấn Luôn chọn.</string>
+    <string name="setup_guide_audio_title">Âm thanh xe.</string>
+    <string name="setup_guide_audio_body">Chọn cách phát nhạc ra xe. Cuộc gọi luôn đi qua Bluetooth.</string>
+    <string name="setup_guide_voice_title">Giọng nói.</string>
+    <string name="setup_guide_voice_body">Điều khiển bản đồ, nhạc và cuộc gọi bằng giọng nói ngay trên máy. Cần tải %1$d MB một lần.</string>
+    <string name="setup_guide_voice_download">Tải giọng nói</string>
+    <string name="setup_guide_voice_progress">Đang tải, %1$d%%. Bạn có thể tiếp tục thiết lập.</string>
+    <string name="setup_guide_voice_ready">Giọng nói đã sẵn sàng.</string>
+    <string name="setup_guide_voice_failed">Tải chưa hoàn tất. Nhấn Tải giọng nói để thử lại.</string>
+    <string name="setup_guide_project_media_title">Không hỏi âm thanh.</string>
+    <string name="setup_guide_project_media_body">Chạy lệnh từ máy tính có USB debugging để Android không hỏi lại mỗi chuyến đi.</string>
+    <string name="setup_guide_secure_settings_title">Đọc được thông báo.</string>
+    <string name="setup_guide_secure_settings_body">Cho phép myCar giữ nội dung thông báo hiển thị khi đang phát âm thanh sang xe.</string>
+    <string name="setup_guide_screening_title">Lọc số lạ.</string>
+    <string name="setup_guide_screening_body">Đặt myCar làm ứng dụng nhận diện cuộc gọi để từ chối số lạ ngay trên xe.</string>
+
+    <string name="setup_audio_automatic">Tự động</string>
+    <string name="setup_audio_recommended">Khuyên dùng</string>
+    <string name="setup_audio_automatic_body">Ưu tiên Bluetooth nếu xe hỗ trợ nhạc Bluetooth, nếu không sẽ phát qua myCar.</string>
+    <string name="setup_audio_bluetooth_body">Không hỏi mỗi chuyến đi và giọng chỉ đường phát qua xe. Một số xe chỉ nhận cuộc gọi.</string>
+    <string name="setup_audio_through_mycar">Qua myCar</string>
+    <string name="setup_audio_through_mycar_body">Qua cáp hoặc Wi-Fi như Android Auto. Android sẽ hỏi chia sẻ âm thanh.</string>
+
+    <string name="intro_start">Bắt đầu</string>
+    <string name="intro_welcome_to">Chào mừng đến với</string>
+    <string name="intro_welcome_tag">alpha · thuận buồm xuôi gió</string>
+    <string name="intro_course">Mọi lựa chọn đều là của bạn: xe của bạn, hành trình của bạn.</string>
+    <plurals name="intro_bugs_fixed">
+        <item quantity="other">Đã tìm và sửa %d lỗi từ bản 0.7</item>
+    </plurals>
+    <string name="intro_cars_title">Xe của bạn.</string>
+    <string name="intro_cars_body">myCar nhớ từng xe đã kết nối. Bạn có thể cấp cài đặt riêng (âm thanh, màn hình, dock) tại Cài đặt &gt; Xe của tôi.</string>
+    <string name="intro_dock_title">Dock tuỳ ý.</string>
+    <string name="intro_dock_body">Đặt ở trái, phải, trên, dưới hoặc chế độ Roger bong bóng nổi kéo thả tự do. Chỉnh tại Cài đặt &gt; Vị trí thanh dock.</string>
+    <string name="intro_jolly_title">Phím %1$s.</string>
+    <string name="intro_jolly_body">Nằm trên micrô, một chạm để gọi điện, mở AI, điều khiển Home Assistant, chỉ đường hoặc mở ứng dụng.</string>
+    <string name="intro_games_title">Chơi game.</string>
+    <string name="intro_games_body">Game Boy miễn phí hoặc file riêng trên màn hình xe khi đỗ. Điện thoại biến thành tay cầm.</string>
+    <string name="intro_call_title">Bong bóng gọi.</string>
+    <string name="intro_call_body">Cuộc gọi hiện nổi trên mọi màn hình kèm ảnh, thời gian và nút tắt. Nhấn giữ để di chuyển.</string>
+    <string name="intro_cinema_title">Cinema chia sẻ.</string>
+    <string name="intro_cinema_body">Chọn myCar · Cinema trong NewPipe hoặc chia sẻ link để phát video lên màn hình xe khi đỗ.</string>
+    <string name="intro_look_title">Diện mạo mới.</string>
+    <string name="intro_look_body">Khung bo góc nổi trên hình nền, 5 kiểu biểu tượng ứng dụng và bìa động trên Spotify Web.</string>
+    <string name="intro_graphene_title">Bật lại bảo vệ.</string>
+    <string name="intro_graphene_body">Trên GrapheneOS, myCar không còn cần exploit protection compatibility mode nữa.</string>
+    <string name="intro_graphene_open_settings">Mở cài đặt ứng dụng</string>
+    <string name="intro_apps_title">Ứng dụng hay.</string>
+    <string name="intro_voice_title">Cứ nói thôi.</string>
+    <string name="intro_voice_body">Chạm mic hoặc nút vô-lăng rồi nói. Dữ liệu giọng nói xử lý ngay trên điện thoại. Nói \"%1$s\" để xem danh sách lệnh.</string>
+    <string name="intro_voice_body_language">Chạm mic hoặc nút vô-lăng rồi nói bằng %1$s. Dữ liệu xử lý ngay trên điện thoại. Nói \"%2$s\" để xem danh sách lệnh.</string>
+    <string name="intro_voice_downloading">Đang tải, %1$d%%</string>
+    <string name="intro_voice_failed">Tải thất bại. Thử lại</string>
+    <string name="intro_voice_download">Tải giọng nói, %1$d MB</string>
+    <string name="intro_voice_sample">“%1$s”</string>
+
+    <string name="activity_toast_no_call_screening">Điện thoại này không hỗ trợ ứng dụng lọc cuộc gọi.</string>
+    <string name="activity_toast_already_screening">myCar đã đang lọc cuộc gọi số lạ.</string>
+    <string name="activity_toast_music_pauses_sharing">Nhạc trên điện thoại tạm dừng khi đang chia sẻ màn hình</string>
+    <string name="activity_toast_open_for_music">Mở myCar trên điện thoại để gửi nhạc sang xe</string>
+    <string name="activity_toast_open_for_sharing">Mở myCar trên điện thoại để chia sẻ màn hình</string>
+    <string name="activity_status_no_car_title">Không kết nối được xe</string>
+    <string name="activity_status_no_car_detail">Android nhận cáp nhưng chưa thấy xe. Hãy rút ra cắm lại.</string>
+    <string name="activity_status_unplugged_title">Chưa kết nối xe</string>
+    <string name="activity_status_unplugged_detail">Cáp bị rút trước khi myCar kịp kết nối. Hãy cắm lại.</string>
+    <string name="activity_status_taken_title">Ứng dụng khác đang chiếm xe</string>
+    <string name="activity_status_taken_detail">Một ứng dụng khác đã nhận kết nối xe trước myCar. Nếu Android hỏi, hãy chọn myCar.</string>
+</resources>

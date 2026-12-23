@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_icon_title">Biểu tượng ứng dụng</string>
+    <string name="settings_app_icon_note">Màn hình chính điện thoại có thể mất một lúc để hiển thị biểu tượng mới. Nếu biểu tượng cũ vẫn còn, hãy xoá nó và thêm lại myCar từ danh sách ứng dụng.</string>
+    <string name="settings_app_icon_after_drive">Chỉ có thể đổi khi myCar không kết nối với xe</string>
+    <string name="app_icon_classic">Cổ điển</string>
+    <string name="app_icon_black_white">Đen trắng</string>
+    <string name="app_icon_white">Trắng</string>
+    <string name="app_icon_monokai">Monokai</string>
+    <string name="app_icon_roger">Roger</string>
+</resources>

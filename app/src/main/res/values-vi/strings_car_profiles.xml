@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cars_group">Xe của tôi</string>
+    <string name="cars_group_detail">Cài đặt riêng cho từng xe</string>
+    <string name="cars_intro">myCar ghi nhớ những xe đã kết nối. Khi bật cài đặt riêng cho một xe, xe đó sẽ sao chép cài đặt hiện tại và từ đó không bị ảnh hưởng khi bạn đổi cài đặt chung: kích thước màn hình, giao diện, trang, ứng dụng, nhạc và âm thanh.</string>
+    <string name="cars_none">Chưa có xe nào. Sau một lần kết nối với myCar, xe sẽ hiện ở đây.</string>
+    <string name="cars_unnamed">Xe chưa đặt tên</string>
+    <string name="cars_connected_now">Đang kết nối</string>
+    <string name="cars_last_drive">Lần lái gần nhất: %1$s</string>
+    <string name="cars_own_on">Cài đặt riêng</string>
+    <string name="cars_own_off">Dùng chung với mọi xe</string>
+    <string name="cars_own_detail">Khi bật, xe này giữ bản sao cài đặt riêng: thay đổi cho mọi xe không ảnh hưởng tới nó. Khi tắt, xe dùng cài đặt chung.</string>
+    <string name="cars_name">Tên xe</string>
+    <string name="cars_name_detail">Để trống để dùng tên do xe tự gửi.</string>
+    <string name="cars_route_same">Giống mọi xe (%1$s)</string>
+    <string name="cars_edit_screen">Đổi giao diện màn hình xe này</string>
+    <string name="cars_edit_screen_detail">Kích thước, giao diện, hình nền, các trang, khung cạnh bản đồ, ứng dụng, phím Jolly</string>
+    <string name="cars_edit_busy">Khi đang lái xe, bạn đang sửa cài đặt của xe đang kết nối.</string>
+    <string name="cars_clear">Đặt lại từ cài đặt chung</string>
+    <string name="cars_clear_detail">Ghi đè cài đặt riêng bằng bản sao cài đặt chung hiện tại</string>
+    <string name="cars_clear_confirm">Thay thế cài đặt của %1$s bằng bản sao cài đặt chung?</string>
+    <string name="cars_clear_yes">Thay thế</string>
+    <string name="cars_forget">Quên xe này</string>
+    <string name="cars_forget_detail">Xoá tên, cài đặt riêng và cấu hình âm thanh. myCar sẽ nhớ lại ở lần kết nối sau.</string>
+    <string name="cars_forget_confirm">Quên %1$s?</string>
+    <string name="cars_forget_yes">Quên</string>
+    <string name="cars_banner_editing">%1$s: thay đổi tại đây chỉ áp dụng cho xe này.</string>
+    <string name="cars_banner_driving">%1$s đang kết nối và có cài đặt riêng: thay đổi tại đây chỉ áp dụng cho xe này.</string>
+    <string name="cars_banner_all">Áp dụng cho mọi xe, trừ các xe có cài đặt riêng: %1$s.</string>
+    <string name="settings_audio_my_cars">Các xe có cài đặt riêng trong Xe của tôi sẽ giữ nguyên nguồn âm thanh riêng.</string>
+    <string name="car_settings_this_car">Cài đặt của xe này</string>
+    <string name="car_settings_this_car_all">Giống mọi xe</string>
+    <string name="car_settings_this_car_own">Cài đặt riêng</string>
+    <string name="car_settings_this_car_note">%1$s: các thay đổi từ bây giờ sẽ lưu riêng cho xe này. Trên điện thoại: Cài đặt &gt; Xe của tôi.</string>
+</resources>

@@ -33,6 +33,7 @@ enum class AppLanguage(
     GREEK("el", "Ελληνικά", "el_GR"),
     RUSSIAN("ru", "Русский", "ru_RU"),
     CHINESE("zh-CN", "简体中文", "zh_CN"),
+    VIETNAMESE("vi", "Tiếng Việt", "vi"),
     ;
 
     val locale: Locale get() = Locale.forLanguageTag(tag)

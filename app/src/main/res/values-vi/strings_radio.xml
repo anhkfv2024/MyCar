@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_radio_first">Giữ radio xe cho tới khi điện thoại phát nhạc</string>
+    <string name="car_settings_radio_first_note">Khi âm thanh đi qua myCar, radio hoặc nguồn phát của xe sẽ tiếp tục cho đến khi có âm thanh trên điện thoại. Nếu tắt, xe sẽ chuyển sang myCar ngay khi kết nối.</string>
+    <string name="settings_radio_first_detail">Khi âm thanh đi qua myCar, radio của xe vẫn chạy cho tới khi điện thoại phát nhạc, thay vì im lặng ngay khi kết nối</string>
+</resources>

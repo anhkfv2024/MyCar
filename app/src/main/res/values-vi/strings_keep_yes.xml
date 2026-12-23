@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keep_yes_title">Nhớ lựa chọn của tôi</string>
+    <string name="keep_yes_drive">Trong chuyến đi</string>
+    <string name="keep_yes_hours">4 giờ sau chuyến đi</string>
+    <string name="keep_yes_reboot">Cho đến khi khởi động lại máy</string>
+    <string name="keep_yes_car_note">Sau một lần xác nhận trên Android, myCar giữ lại quyền để âm thanh tự bật lại khi Wi-Fi rớt hoặc ở các chuyến đi sau. Khi giữ quyền, Android hiển thị trạng thái đang chia sẻ màn hình và từ Android 15 sẽ ẩn nội dung thông báo.</string>
+    <string name="keep_yes_phone_note">Sau một lần xác nhận, myCar giữ lại quyền để dùng lại khi Wi-Fi xe chập chờn hoặc ở các chuyến đi tiếp theo, kể cả khi khoá màn hình. Giữa các chuyến đi không có gì bị ghi âm/ghi hình. Khởi động lại máy, app khác chia sẻ màn hình hoặc nhấn Dừng sẽ huỷ quyền.</string>
+    <string name="keep_yes_kept_now">Đã giữ quyền Android</string>
+    <string name="keep_yes_kept_until">Đến %1$s</string>
+    <string name="keep_yes_kept_reboot">Cho đến khi khởi động lại máy</string>
+    <string name="keep_yes_ask_now">Xác nhận quyền Android ngay</string>
+    <string name="keep_yes_ask_now_detail">Cấp sẵn ở nhà để chuyến đi tới tự phát âm thanh không hỏi lại</string>
+    <string name="keep_yes_notification_title">myCar đang giữ quyền âm thanh cho xe</string>
+    <string name="keep_yes_notification_drive">Trong 10 phút sau chuyến đi, xe kết nối lại sẽ có âm thanh ngay mà không hỏi. Nhấn Dừng để kết thúc ngay.</string>
+    <string name="keep_yes_notification_hours">Trong 4 giờ sau chuyến đi, chuyến tới sẽ có âm thanh ngay mà không hỏi. Nhấn Dừng để kết thúc ngay.</string>
+    <string name="keep_yes_notification_reboot">Cho đến khi khởi động lại máy, các chuyến đi tới sẽ có âm thanh ngay mà không hỏi. Nhấn Dừng để kết thúc ngay.</string>
+    <string name="keep_yes_prepare_title">Chuẩn bị âm thanh cho xe</string>
+    <string name="keep_yes_prepare_text">Điện thoại vừa khởi động lại nên Android sẽ hỏi lại trước khi myCar gửi âm thanh tới xe. Nhấn để xác nhận ngay.</string>
+</resources>

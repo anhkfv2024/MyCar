@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 0.8.3-alpha -->
+    <string-array name="changelog_59">
+        <item>\"Nhớ lựa chọn của tôi\" (Cài đặt &gt; Kết nối &gt; Âm thanh xe): khi âm thanh xe đi qua myCar, chỉ cần xác nhận một lần trên Android. myCar giữ lại quyền để âm thanh tự bật lại khi Wi-Fi xe rớt hoặc ở các chuyến đi sau, kể cả khi khoá màn hình.</item>
+        <item>Có thể chọn giữ quyền đến khi khởi động lại máy, 4 giờ sau chuyến đi hoặc chỉ trong chuyến đi. Trong lúc giữ quyền, Android hiển thị đang chia sẻ màn hình và từ Android 15 sẽ ẩn nội dung thông báo.</item>
+        <item>Khi đã chạy lệnh adb một lần trong \"Cách kết nối\", Android không còn chờ mở khoá màn hình để phát âm thanh xe.</item>
+        <item>Bàn phím trên xe hỗ trợ chữ cái theo ngôn ngữ: QWERTZ, AZERTY, Ý, Tây Ban Nha, Bồ Đào Nha, Hy Lạp, Nga và trang dấu riêng.</item>
+        <item>Đơn vị: thêm \"UK (mi, yd, °C)\" cho dặm, yard và độ C.</item>
+        <item>Nhật ký: thêm nút \"Lưu thành tệp\" cạnh \"Chia sẻ\" trong Nhật ký trực tiếp.</item>
+        <item>Cải thiện kết nối với các đầu xe bị reset hoặc ngắt sớm khi myCar hỏi danh sách dịch vụ.</item>
+        <item>Spotify và các trình phát web khác: khi nhấn Phát không có nhạc, nhật ký sẽ ghi rõ lý do.</item>
+        <item>Cập nhật có 2 kênh (Cài đặt &gt; Chung &gt; Cập nhật): \"Ổn định\" và \"Thử nghiệm\".</item>
+    </string-array>
+    <!-- 0.8.2-alpha -->
+    <string-array name="changelog_58">
+        <item>Đăng nhập Spotify trên điện thoại không còn dừng ở lỗi \"Oops! Something went wrong\" sau khi nhập email: trang giờ tự nhận diện như trình duyệt điện thoại.</item>
+    </string-array>
+    <!-- 0.8.1-alpha -->
+    <string-array name="changelog_57">
+        <item>Roger: các bong bóng nổi trên bản đồ và các trang mà không xê dịch giao diện bên dưới. Nhấn giữ để kéo sang vị trí khác.</item>
+        <item>Trình phát cạnh bản đồ: nền kính trong hơn và bìa video (Spotify Web) phát chuyển động trực tiếp bên dưới.</item>
+        <item>Thêm tuỳ chọn \"Gợi ý bản đồ khi mở\": khi tắt, bản đồ chỉ hiện bản đồ trống, gợi ý nằm sau nút \"Gợi ý\".</item>
+    </string-array>
+    <!-- 0.8.0-alpha -->
+    <string-array name="changelog_56">
+        <item>Xe của tôi: myCar nhớ từng xe đã kết nối và cho phép mỗi xe giữ cài đặt riêng (giao diện, dock, âm thanh).</item>
+        <item>Vị trí thanh dock: đặt ở cạnh trái, phải, trên hoặc dưới màn hình xe, riêng cho từng xe.</item>
+        <item>Roger: bỏ thanh dock, mỗi nút thành bong bóng kéo thả tự do trên màn hình và gom thành một bong bóng lớn khi rời trang chính.</item>
+        <item>Màn hình giới thiệu mới trên điện thoại cho bản 0.8.</item>
+    </string-array>
+    <!-- 0.7.9-alpha -->
+    <string-array name="changelog_55">
+        <item>Trò chơi trên các trang cạnh bản đồ và trong mục \"Cạnh bản đồ\".</item>
+        <item>Nhạc đang phát tiếp tục chạy khi mở trò chơi (trò chơi tắt tiếng cho tới khi bạn bật).</item>
+        <item>\"Điều khiển trên điện thoại\" biến điện thoại thành tay cầm cho trò chơi trên màn hình xe.</item>
+        <item>\"Cạnh bản đồ\" thêm tuỳ chọn \"Không có gì, chỉ bản đồ\" và tự kết nối lại Bluetooth ổn định hơn.</item>
+        <item>Tuỳ biến màu sắc, biểu tượng phím Jolly và 5 kiểu biểu tượng ứng dụng myCar trên điện thoại.</item>
+    </string-array>
+    <!-- 0.7.8-alpha -->
+    <string-array name="changelog_54">
+        <item>Ứng dụng mới: Trò chơi (Game Boy, Game Boy Color, Game Boy Advance) chạy bằng trình giả lập mGBA trên màn hình xe hoặc điện thoại.</item>
+        <item>Tải trò chơi miễn phí từ Homebrew Hub hoặc thêm tệp .gb, .gbc, .gba của riêng bạn.</item>
+        <item>\"Chỉ chơi khi đỗ xe\" bật mặc định để đảm bảo an toàn; mở được cả bằng giọng nói.</item>
+    </string-array>
+    <!-- 0.7.7-alpha -->
+    <string-array name="changelog_53">
+        <item>Trang web trên xe có thể xin quyền vị trí điện thoại (quản lý trong Cài đặt &gt; Cinema).</item>
+        <item>Thử cách kết nối khác cho đầu xe im lặng ngay sau khi chấp nhận chứng chỉ (ví dụ Kia Telluride 2021).</item>
+        <item>Thông báo rõ trong vài giây khi Android/VPN chặn kết nối không dây.</item>
+        <item>Audiobookshelf và các ứng dụng chỉ cho Google duyệt thư viện vẫn phát nhạc được.</item>
+        <item>Mô hình giọng nói Canary tải được trên máy ít RAM hơn và giữ ổn định hơn.</item>
+    </string-array>
+    <!-- 0.7.6-alpha -->
+    <string-array name="changelog_52">
+        <item>Gửi ảnh chỉ đường lên cụm đồng hồ theo đúng tần suất xe yêu cầu; tự tắt nếu xe ngắt kết nối 2 lần liên tiếp.</item>
+        <item>Cinema phát được video chia sẻ từ NewPipe và các ứng dụng khác qua \"myCar · Cinema\".</item>
+        <item>Lưới ứng dụng hỗ trợ cuộn dọc dạng danh sách; Cài đặt trên xe giữ nguyên vị trí cuộn.</item>
+        <item>Tự ngừng gửi địa chỉ Bluetooth nếu khiến xe ngừng nhận nhạc Bluetooth.</item>
+    </string-array>
+    <!-- 0.7.5-alpha -->
+    <string-array name="changelog_51">
+        <item>Kết nối không dây: báo rõ ngay trên Trang chủ và thông báo nếu VPN đang chặn Wi-Fi xe.</item>
+        <item>Ứng dụng từ chối myCar (như ABRP) hiển thị dấu X đỏ và lý do rõ ràng.</item>
+    </string-array>
+    <!-- 0.7.4-alpha -->
+    <string-array name="changelog_50">
+        <item>Thêm phím Jolly trên thanh dock: 1 chạm để gọi điện, mở AI, điều khiển Home Assistant, chỉ đường hoặc mở ứng dụng.</item>
+        <item>Bong bóng cuộc gọi nổi trên mọi màn hình kèm ảnh, thời gian và nút tắt.</item>
+        <item>Spotify Web: hỗ trợ bìa video lặp ngắn (Canvas) ngay trên trình phát cạnh bản đồ.</item>
+        <item>Các khung chia màn hình giờ bo góc mềm và nổi lên trên hình nền.</item>
+        <item>Cải thiện khởi động không dây khi trùng dải IP Wi-Fi nhà hoặc adapter khởi động lại.</item>
+        <item>Thêm tuỳ chọn \"Giữ radio xe cho tới khi điện thoại phát nhạc\".</item>
+        <item>Cải thiện xử lý âm thanh khi xe dùng loa cho thông báo riêng hoặc giọng chỉ đường.</item>
+        <item>Spotify Web tự động phát khi bắt đầu chuyến đi.</item>
+        <item>Hiển thị thông báo rõ trên điện thoại nếu công cụ TTS thiếu giọng đọc.</item>
+        <item>Tự tìm conversation agent dự phòng trong Home Assistant nếu cấu hình cũ bị mất.</item>
+        <item>Chia sẻ màn hình giữ màn hình điện thoại sáng, tự xoay ngang và giữ nhạc phát trên xe.</item>
+        <item>Hướng dẫn kiểm tra cáp USB và cổng USB-C trên GrapheneOS ngay trên Trang chủ.</item>
+        <item>Hỗ trợ màn hình xe dọc và sửa thông báo trong Căn lề màn hình.</item>
+        <item>Báo rõ cách sửa bản Waze vá bằng Morphe khi không chấp nhận myCar.</item>
+        <item>Tích hợp nhiều bản sửa lỗi từ Gearslip (cảnh báo Waze, Hyundai đời cũ, Metrolist, AntennaPod…).</item>
+        <item>Hỗ trợ thêm xe bị màn hình đen khi phát Bluetooth (Mitsubishi Mirage 2024, Toyota…).</item>
+        <item>Báo cáo phiên ghi rõ lý do ngắt kết nối (tắt máy, im lặng, rớt Wi-Fi).</item>
+    </string-array>
+    <!-- 0.7.3-alpha -->
+    <string-array name="changelog_49">
+        <item>Xonos trong myCar nâng cấp lên engine Xonos 0.1.55: mở nghệ sĩ nhanh hơn và không hiện thư mục trống.</item>
+        <item>Chờ tới 1 phút khi Music Assistant trên điện thoại đang khởi động lại.</item>
+        <item>Xonos ổn định hơn: tự thay decoder lỗi, tự gia hạn phiên đăng nhập.</item>
+        <item>Không tự phát lại qua loa điện thoại khi đã tắt máy xe trong lúc mất mạng hoặc đang gọi.</item>
+        <item>Hiển thị đúng tên bài hát và biểu tượng mặc định cho bài không có ảnh bìa.</item>
+    </string-array>
+    <!-- 0.7.2-alpha -->
+    <string-array name="changelog_48">
+        <item>Tự phát nhạc không còn phát nhầm ra loa điện thoại khi Bluetooth xe chưa kết nối xong.</item>
+    </string-array>
+    <!-- 0.7.1-alpha -->
+    <string-array name="changelog_47">
+        <item>Sửa lỗi bản đồ bị đen/mất vị trí khi Wi-Fi xe rớt rồi kết nối lại hoặc khi khoá màn hình.</item>
+        <item>Với giọng cướp biển, giọng nói và định dạng số điện thoại vẫn theo đúng quốc gia.</item>
+    </string-array>
+    <!-- 0.7.0-alpha -->
+    <string-array name="changelog_46">
+        <item>Sửa lỗi crash khi chuyển đổi từ Plancia sang bản đồ, lưới ứng dụng hoặc đổi giao diện.</item>
+        <item>Thêm chế độ giọng cướp biển trong Cài đặt &gt; Ngôn ngữ.</item>
+        <item>Thêm hình nền động mới myCar · Rebel với sóng biển và tàu cướp biển.</item>
+        <item>Ghi log lý do Android đóng ứng dụng ở lần mở tiếp theo nếu xảy ra sự cố.</item>
+        <item>Tối ưu tải mô hình giọng nói để tiết kiệm RAM.</item>
+        <item>Cải thiện vị trí trình phát nhỏ trên màn hình nhỏ.</item>
+        <item>Sửa lỗi đồng bộ lời bài hát và tránh nhầm lời bản live.</item>
+        <item>Các dịch vụ nhạc web chờ tối đa 25 giây khi nhận lệnh phát bài.</item>
+        <item>Chọn radio xe sẽ tự dừng video/radio đang phát trong Cinema hoặc trình duyệt.</item>
+        <item>Trợ lý giọng nói không còn nhận nhầm từ khoá \"next\", \"pause\", \"stop\" trong câu dài.</item>
+        <item>\"Có gì mới\" chờ cuộc gọi kết thúc và các trang giữ khoảng trống dưới thanh cuộc gọi.</item>
+        <item>Đổi ngôn ngữ myCar khi đang lái sẽ cập nhật màn hình xe ngay lập tức.</item>
+    </string-array>
+    <!-- 0.6.9-alpha -->
+    <string-array name="changelog_45">
+        <item>Thêm trình phát nhỏ nổi trên toàn bản đồ, nhấn giữ để kéo thả tuỳ ý.</item>
+        <item>Tìm lời bài hát chính xác hơn nhờ lọc bỏ \"Remastered\", \"feat.\", \"Live\".</item>
+        <item>Hiển thị dòng thông báo gọn khi bài hát không có lời.</item>
+        <item>Bản đồ lấy được vị trí GPS ngay cả khi điện thoại khoá trong túi.</item>
+        <item>Bản đồ mở đúng chiều rộng cuối ngay từ đầu, tránh vẽ lại 2 lần.</item>
+        <item>Bật tự phát nhạc mặc định và thêm cỡ Rất lớn cho trình phát cạnh bản đồ.</item>
+        <item>Loại bỏ thông báo lặp lại \"Spotify đang phát trên thiết bị khác\".</item>
+    </string-array>
+    <!-- 0.6.8-alpha -->
+    <string-array name="changelog_44">
+        <item>Hỗ trợ ẩn ứng dụng khỏi lưới ứng dụng trên xe và hiện lại trong Cài đặt.</item>
+        <item>Thêm tuỳ chọn ẩn ứng dụng Spotify trên điện thoại khi dùng Spotify Web trong myCar.</item>
+        <item>Trình phát cạnh bản đồ hỗ trợ 3 cỡ: Nhỏ, Vừa và Lớn.</item>
+        <item>Tự dịch giao diện xuống dưới thanh cuộc gọi khi đang có cuộc gọi.</item>
+        <item>Cải thiện tự động kết nối không dây khi điện thoại ở trong túi.</item>
+        <item>Thông báo lỗi kết nối cụ thể hơn (chứng chỉ, ngày giờ xe, lỗi vẽ màn hình).</item>
+        <item>Cải thiện định tuyến âm thanh cho chỉ đường giọng nói và Cinema.</item>
+        <item>Kiểm tra đủ mô hình giọng nói trước khi báo trợ lý sẵn sàng.</item>
+        <item>Bản đồ giữ ổn định khung vẽ khi đổi nhạc.</item>
+        <item>Cải thiện phát nhạc và tự phát lại cho các dịch vụ nhạc web trong myCar.</item>
+        <item>Tối ưu trợ lý giọng nói khi có cuộc gọi đến hoặc đang chia sẻ màn hình.</item>
+        <item>Thêm nút \"Xong\" sau khi đăng nhập nhạc web và đồng bộ ngôn ngữ màn hình xe.</item>
+    </string-array>
+    <!-- 0.6.7-alpha -->
+    <string-array name="changelog_43">
+        <item>Sửa lỗi màn hình đăng nhập Spotify trên điện thoại bị đen.</item>
+        <item>Sửa nút Dán trên bàn phím màn hình xe.</item>
+        <item>Trình duyệt và Cinema hiển thị trang web đúng chiều cao thực.</item>
+        <item>Cải thiện độ ổn định khi tự động kết nối không dây.</item>
+        <item>Báo ngay khi Wi-Fi tắt và xin quyền mạng nội bộ trên Android 17.</item>
+        <item>Hiện nút \"Hỏi lại\" khi nhạc chưa phát sang xe.</item>
+        <item>Phản hồi trợ lý phát đúng qua xe khi dùng Xonos.</item>
+        <item>Sửa nhiều lỗi nhỏ khi đang lái xe (quay lại thư mục nhạc, phím Play vô-lăng…).</item>
+        <item>Kết nối lỗi không làm dừng nhạc điện thoại.</item>
+        <item>Plancia và Xonos giữ ổn định khi đi qua hầm dài.</item>
+    </string-array>
+    <!-- 0.6.6-alpha -->
+    <string-array name="changelog_42">
+        <item>Thêm mục Âm nhạc mới trong cài đặt điện thoại: Xonos, Spotify, YouTube Music, Apple Music, Amazon Music, Deezer, TIDAL, SoundCloud và Qobuz.</item>
+        <item>Các dịch vụ nhạc phát qua trình phát web trong myCar nên truyền âm thanh sang xe ổn định.</item>
+        <item>Điều khiển đầy đủ từ dock, vô-lăng và trợ lý giọng nói.</item>
+        <item>Đăng nhập một lần trên điện thoại, tự dùng chung trên màn hình xe.</item>
+        <item>Bàn phím xe hỗ trợ sao chép và dán với bộ nhớ tạm điện thoại.</item>
+        <item>Đồng bộ toàn bộ cài đặt màn hình xe lên ứng dụng điện thoại.</item>
+        <item>Tuỳ chỉnh các trang cạnh bản đồ ngay trên điện thoại.</item>
+        <item>Đưa mục Xem trước màn hình xe lên đầu Cài đặt.</item>
+    </string-array>
+    <!-- 0.6.5-alpha -->
+    <string-array name="changelog_41">
+        <item>Tự kết nối không dây gọi lại Android Auto trên xe mỗi 8 giây khi chờ.</item>
+        <item>Tự thử lại tối đa 3 lần khi bước Wi-Fi hoặc kết nối bị lỗi.</item>
+        <item>Tự đóng và khởi động lại khi quá trình kết nối bị treo.</item>
+        <item>Tiếp tục lắng nghe xe sau chuyến đi và dừng khi ngắt Bluetooth.</item>
+        <item>Tránh lỗi màn hình đen khi xe vẫn đang chờ khung hình.</item>
+    </string-array>
+    <!-- 0.6.4-alpha -->
+    <string-array name="changelog_40">
+        <item>Trợ lý giọng nói không còn bị treo sau câu lệnh không hiểu (timeout 15 giây với Home Assistant).</item>
+        <item>Không cắt câu sớm khi dùng các ngôn ngữ ngoài tiếng Anh.</item>
+        <item>Báo rõ nếu thiếu mô hình giọng nói cho ngôn ngữ đang chọn.</item>
+        <item>Tự kết nối không dây hoạt động ổn định hơn khi màn hình đang khoá.</item>
+    </string-array>
+    <!-- 0.6.3-alpha -->
+    <string-array name="changelog_39">
+        <item>Tiếp tục lắng nghe xe trong 10 phút sau chuyến đi không dây ngắn.</item>
+        <item>Đưa myCar lên foreground trước khi vào Wi-Fi xe.</item>
+        <item>Ở chế độ Tự động, chờ Bluetooth xe quay lại sau cuộc gọi trước khi đổi sang myCar.</item>
+    </string-array>
+    <!-- 0.6.2-alpha -->
+    <string-array name="changelog_38">
+        <item>Tự yêu cầu lại kênh âm thanh nếu xe lấy loa rồi quên trả.</item>
+        <item>Giữ ổn định nguồn âm thanh Bluetooth khi chập chờn ngắn.</item>
+        <item>Thêm nút chuyển nhanh Bluetooth / Qua myCar ngay trên trình phát.</item>
+        <item>Ghi nhớ nguồn âm thanh riêng cho từng xe.</item>
+        <item>Cải thiện thời gian chờ tự kết nối không dây lên tới 5 phút.</item>
+    </string-array>
+    <!-- 0.6.1-alpha -->
+    <string-array name="changelog_37">
+        <item>Thanh trạng thái trên điện thoại đổi màu theo giao diện Sáng, Tối, Đen và Monokai.</item>
+    </string-array>
+    <!-- 0.6.0-alpha -->
+    <string-array name="changelog_36">
+        <item>myCar hỗ trợ 9 ngôn ngữ trên cả điện thoại và màn hình xe.</item>
+        <item>Tự theo ngôn ngữ máy hoặc chọn riêng tại Cài đặt &gt; Ngôn ngữ.</item>
+        <item>Trợ lý giọng nói hỗ trợ đầy đủ qua Parakeet đa ngôn ngữ và Whisper.</item>
+        <item>Xonos trong myCar tự đồng bộ ngôn ngữ với Music Assistant.</item>
+        <item>Nhóm Cài đặt trên điện thoại gọn gàng hơn kèm giao diện Đen AMOLED và Monokai.</item>
+    </string-array>
+    <!-- 0.5.22-alpha -->
+    <string-array name="changelog_35">
+        <item>Kết nối trợ lý Home Assistant (Claude, Gemini, ChatGPT, model cục bộ) cho các câu hỏi myCar không tự xử lý được.</item>
+        <item>Hỗ trợ hội thoại nhiều lượt bằng ngôn ngữ của bạn.</item>
+        <item>Hoạt động cả khi điện thoại đang khoá.</item>
+    </string-array>
+    <!-- 0.5.21-alpha -->
+    <string-array name="changelog_34">
+        <item>Trợ lý giọng nói hỗ trợ tiếng Ý, Tây Ban Nha, Pháp, Đức và Bồ Đào Nha.</item>
+        <item>Hiển thị gợi ý và nút tải mô hình giọng nói tương ứng.</item>
+        <item>Thêm chứng chỉ thứ ba (CarService của Android Auto) cho xe đời mới.</item>
+        <item>Thoát Cinema tự phát lại nhạc trước đó.</item>
+        <item>Hiệu ứng cờ cướp biển sau mỗi lần cập nhật trên điện thoại.</item>
+    </string-array>
+    <!-- 0.5.20-alpha -->
+    <string-array name="changelog_33">
+        <item>Điện thoại: thêm tab Gần đây và nút Gọi lại trên thẻ cuộc gọi nhỡ.</item>
+        <item>Giọng nói: hỗ trợ đọc tin nhắn, trả lời, gọi lại và gọi theo loại số.</item>
+        <item>Nhấn Phát sẽ mở ứng dụng nhạc dùng gần nhất.</item>
+        <item>Trả lời nhanh dùng ngôn ngữ của điện thoại; giữ thông tin lối rẽ khi có cuộc gọi.</item>
+        <item>Menu thả xuống web mở thành danh sách dễ chạm trên xe.</item>
+        <item>Dừng dẫn đường cần chạm 2 lần để tránh bấm nhầm.</item>
+        <item>Cinema: thêm mục Tiếp tục xem và tự phát lại sau khi mất mạng.</item>
+        <item>Tối ưu hiển thị cho cỡ chữ Rất lớn.</item>
+    </string-array>
+    <!-- 0.5.19-alpha -->
+    <string-array name="changelog_32">
+        <item>Tính năng mới: Cinema (YouTube, RaiPlay, Twitch, video máy và IPTV). Chỉ hiện hình khi đỗ xe.</item>
+        <item>Thêm nhiều bố cục mới cho các trang cạnh bản đồ.</item>
+        <item>Sửa mũi tên chỉ đường của Vela trên thẻ lộ trình và dock.</item>
+        <item>Sửa lỗi menu thả xuống web làm đóng myCar.</item>
+        <item>Giảm độ trễ âm thanh khi bắt đầu phát nhạc và chỉ đường.</item>
+        <item>Kết nối không dây ổn định hơn và chỉ cho phép xe đã cấp phép.</item>
+        <item>Sửa nút Từ chối cuộc gọi đang đổ chuông.</item>
+    </string-array>
+    <!-- 0.5.18-alpha -->
+    <string-array name="changelog_31">
+        <item>Tự động kết nối không dây khi lên xe sau chuyến đầu tiên.</item>
+        <item>Giữ nguyên nhạc Bluetooth đang phát khi vừa kết nối.</item>
+        <item>Âm thanh xe ổn định hơn, hỗ trợ tốt hơn xe dùng AAC.</item>
+        <item>Giữ đúng căn lề màn hình ở mọi kích cỡ.</item>
+        <item>Thêm nút \"Hỏi trên điện thoại\" khi thiếu quyền gọi điện.</item>
+        <item>Hiển thị thời gian và quãng đường cho các lộ trình gợi ý.</item>
+    </string-array>
+    <!-- 0.5.17-alpha -->
+    <string-array name="changelog_30">
+        <item>Chạy Music Assistant ngay trên điện thoại thông qua ứng dụng Xonos.</item>
+        <item>myCar tự đánh thức máy chủ Xonos khi bắt đầu lái xe.</item>
+    </string-array>
+    <!-- 0.5.16-alpha -->
+    <string-array name="changelog_29">
+        <item>Plancia và Xonos hoạt động không dây qua Tailscale thông qua cầu nối ứng dụng.</item>
+        <item>Giữ cùng địa chỉ server trong myCar và ứng dụng Plancia/Xonos.</item>
+        <item>Tự chuyển sang ứng dụng gốc nếu không kết nối được máy chủ.</item>
+    </string-array>
+    <!-- 0.5.15-alpha -->
+    <string-array name="changelog_28">
+        <item>Tự chuyển sang ứng dụng Plancia/Xonos khi bản tích hợp không tới được máy chủ.</item>
+        <item>Tự dự phòng khi sai địa chỉ hoặc token.</item>
+        <item>Xonos tự kết nối ngay khi bắt đầu chuyến đi.</item>
+    </string-array>
+    <!-- 0.5.14-alpha -->
+    <string-array name="changelog_27">
+        <item>Gom bước thiết lập thành một danh sách gọn gàng kèm nút hành động chính.</item>
+        <item>Thêm chứng chỉ dự phòng khi xe từ chối chứng chỉ chính.</item>
+        <item>Phát hiện và báo lỗi khi đồng hồ trên xe đặt sai ngày giờ.</item>
+    </string-array>
+    <!-- 0.5.13-alpha -->
+    <string-array name="changelog_26">
+        <item>Báo rõ lỗi kết nối Plancia và Xonos (Tailscale, quyền mạng nội bộ Android 17).</item>
+        <item>Duy trì phiên lái xe mượt mà khi điện thoại khoá màn hình.</item>
+        <item>Tự dừng Xonos và trả âm thanh về máy khi xe ngắt kết nối.</item>
+        <item>Sửa lỗi trình phát bị kẹt khi ứng dụng nhạc đóng.</item>
+        <item>Cải thiện lệnh giọng nói gọi điện và dừng dẫn đường.</item>
+        <item>Tự khôi phục âm thanh xe sau khi chia sẻ màn hình.</item>
+        <item>Nhiều bản sửa lỗi nhỏ cho cuộc gọi, tin nhắn, trình duyệt và không dây.</item>
+    </string-array>
+    <!-- 0.5.12-alpha -->
+    <string-array name="changelog_25">
+        <item>Khôi phục truy cập HTTP nội bộ cho Home Assistant và Music Assistant trên Android 17.</item>
+        <item>Báo rõ khi thiếu quyền Thiết bị ở gần.</item>
+    </string-array>
+    <!-- 0.5.11-alpha -->
+    <string-array name="changelog_24">
+        <item>Tích hợp Xonos (Music Assistant) ngay trong myCar.</item>
+        <item>Phát thẳng âm thanh ra xe không hỏi chia sẻ màn hình.</item>
+    </string-array>
+    <!-- 0.5.10-alpha -->
+    <string-array name="changelog_23">
+        <item>Tích hợp Plancia (bảng điều khiển Home Assistant) ngay trong myCar.</item>
+        <item>Lấy cấu hình từ ứng dụng Plancia chỉ với 1 chạm.</item>
+        <item>Thêm menu chọn bảng điều khiển, kích thước và tải lại.</item>
+    </string-array>
+    <!-- 0.5.09-alpha -->
+    <string-array name="changelog_22">
+        <item>Nhạc tự phát lại sau cuộc gọi hoặc trợ lý điện thoại.</item>
+        <item>Giao diện trình phát mới gọn gàng kèm nền màu theo ảnh bìa.</item>
+        <item>Nhấn mic khi khoá máy sẽ sáng màn hình để mở khoá.</item>
+        <item>Hộp thoại chia sẻ âm thanh Android rút gọn còn 1 chạm.</item>
+    </string-array>
+    <!-- 0.5.08-alpha -->
+    <string-array name="changelog_21">
+        <item>Thêm các trang vuốt cạnh bản đồ (thời tiết, lịch trình, Plancia, trình duyệt).</item>
+        <item>Chạm biểu tượng bút chì để thêm, xoá, sắp xếp và đổi bố cục trang.</item>
+    </string-array>
+    <!-- 0.5.07-alpha -->
+    <string-array name="changelog_20">
+        <item>Sửa lỗi mất tiếng điện thoại nếu myCar bị đóng đột ngột giữa chuyến đi.</item>
+        <item>Bỏ qua xác nhận âm thanh trễ sau khi đã ngắt kết nối xe.</item>
+        <item>Giảm bộ nhớ sử dụng và tự dọn nhật ký cũ.</item>
+    </string-array>
+    <!-- 0.5.06-alpha -->
+    <string-array name="changelog_19">
+        <item>Sửa lỗi có thể đóng app khi kết thúc chuyến đi lúc khoá màn hình.</item>
+        <item>Lấy vị trí thời tiết nhanh hơn.</item>
+        <item>Giảm RAM bằng cách thu nhỏ ảnh bìa theo kích thước màn hình xe.</item>
+    </string-array>
+    <!-- 0.5.05-alpha -->
+    <string-array name="changelog_18">
+        <item>Âm thanh xe: thêm chế độ Tự động làm mặc định.</item>
+        <item>Đổi tên \"USB audio\" thành \"Qua myCar\" vì đã hỗ trợ cả Wi-Fi.</item>
+    </string-array>
+    <!-- 0.5.04-alpha -->
+    <string-array name="changelog_17">
+        <item>Cho phép đặt ứng dụng cố định (như Plancia, Xonos) cạnh bản đồ.</item>
+        <item>Giữ nút micrô cố định ở cuối thanh dock.</item>
+        <item>Đánh thức trợ lý điện thoại như thao tác vuốt góc màn hình.</item>
+        <item>Thêm hình nền động: Dung nham, Vùng cực, Sóng biển và Đom đóm.</item>
+        <item>Biểu tượng myCar mới.</item>
+        <item>Vela Maps tương thích đầy đủ với myCar.</item>
+    </string-array>
+    <!-- 0.5.03-alpha -->
+    <string-array name="changelog_16">
+        <item>Hỗ trợ mở trực tiếp chế độ nghe của Gemini.</item>
+        <item>Nút cuối dock trên lưới ứng dụng đưa về bản đồ kèm trình phát nhạc.</item>
+        <item>Thêm tuỳ chọn chuyển động cho hình nền.</item>
+    </string-array>
+    <!-- 0.5.02-alpha -->
+    <string-array name="changelog_15">
+        <item>Thêm hai cỡ màn hình nhỏ hơn: Nhỏ (90%) và Rất nhỏ (83%).</item>
+        <item>Trợ lý điện thoại mở thẳng chế độ lắng nghe giọng nói.</item>
+        <item>Chia sẻ màn hình tự xoay ngang điện thoại cho vừa màn hình xe.</item>
+    </string-array>
+    <!-- 0.5.01-alpha -->
+    <string-array name="changelog_14">
+        <item>Chia sẻ màn hình giữa bản đồ và trình phát nhạc.</item>
+        <item>Chạm bài hát trên dock để ẩn/hiện trình phát; nhấn giữ để mở toàn màn hình.</item>
+    </string-array>
+    <!-- 0.5.00-alpha -->
+    <string-array name="changelog_13">
+        <item>Thêm hình nền phía sau lưới ứng dụng và thanh dock kính mờ.</item>
+        <item>Hiệu ứng biểu tượng kiểu kính.</item>
+        <item>Trình phát cạnh bản đồ tràn nền ảnh bìa.</item>
+        <item>Cho phép chọn trợ lý giọng nói tuỳ ý.</item>
+        <item>Đánh dấu vàng cho ứng dụng chỉ tương thích một phần.</item>
+    </string-array>
+    <!-- 0.4.00-alpha -->
+    <string-array name="changelog_12">
+        <item>Thiết kế mới với thanh dock bên trái và lưới ứng dụng chia trang.</item>
+        <item>Biểu tượng bo vuông và phông chữ Inter.</item>
+        <item>Giao diện tối mặc định kèm tuỳ chọn Sáng hoặc Theo điện thoại.</item>
+        <item>Chạm bài hát trên dock để hiện trình phát cạnh bản đồ.</item>
+        <item>Cảnh báo rõ khi chưa kết nối Bluetooth cho cuộc gọi.</item>
+        <item>Sửa lỗi hiển thị sai biểu tượng ứng dụng xe.</item>
+    </string-array>
+    <!-- 0.3.02-alpha -->
+    <string-array name="changelog_11">
+        <item>Gearslip đổi tên thành myCar với tên và biểu tượng mới.</item>
+        <item>Hiển thị cuộc gọi đến và cho phép nghe/từ chối ngay trên xe.</item>
+        <item>Sửa lỗi thẻ cuộc gọi bị treo sau khi từ chối.</item>
+        <item>Hỗ trợ kết thúc cuộc gọi từ màn hình xe hoặc vô-lăng.</item>
+    </string-array>
+    <!-- 0.3.00-alpha -->
+    <string-array name="changelog_9">
+        <item>Hỗ trợ Android Auto không dây.</item>
+        <item>Tích hợp điều khiển giọng nói ngoại tuyến (chỉ đường, phát nhạc, mở app).</item>
+        <item>Hỗ trợ núm xoay điều khiển cho xe không cảm ứng.</item>
+        <item>Chọn truyền nhạc qua Bluetooth hoặc USB.</item>
+        <item>Đọc chỉ đường từng lối rẽ và hiển thị trên cụm đồng hồ.</item>
+        <item>Tự kiểm tra và cập nhật phiên bản mới.</item>
+        <item>Giảm một nửa dung lượng ứng dụng.</item>
+    </string-array>
+    <!-- 0.2.00-alpha -->
+    <string-array name="changelog_8">
+        <item>Nút Thoát đưa về màn hình gốc của xe.</item>
+        <item>Lắng nghe qua micrô của xe khi có hỗ trợ.</item>
+        <item>Hỗ trợ chế độ bản đồ đêm và bàn phím gõ trên điện thoại.</item>
+        <item>Tự ẩn thông tin vị trí và số serial xe trong nhật ký.</item>
+    </string-array>
+    <!-- 0.1.10-alpha -->
+    <string-array name="changelog_7">
+        <item>Phân nhóm ứng dụng trên màn hình chính và cho phép sắp xếp.</item>
+        <item>Bản đồ mượt hơn, giữ trạng thái khi chuyển màn hình.</item>
+        <item>Căn chỉnh hình ảnh vừa màn hình xe rộng.</item>
+    </string-array>
+    <!-- 0.1.0-alpha -->
+    <string-array name="changelog_6">
+        <item>Bản phát hành đầu tiên: tin nhắn, giọng nói ngoại tuyến, bản đồ, điều khiển vô-lăng và cuộc gọi Bluetooth.</item>
+    </string-array>
+</resources>

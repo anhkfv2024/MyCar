@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_idle">Chưa kết nối</string>
+    <string name="session_idle_detail">Cắm cáp USB vào xe hoặc kết nối không dây. myCar sẽ tự mở khi xe phản hồi.</string>
+    <string name="session_connecting">Đang kết nối</string>
+    <string name="session_connected">Đã kết nối</string>
+    <string name="session_connected_detail">myCar đang hiển thị trên màn hình xe.</string>
+    <string name="session_disconnected">Đã ngắt kết nối</string>
+    <string name="session_disconnected_detail">Xe không còn kết nối nữa.</string>
+    <string name="session_cert_turned_down">Xe từ chối chứng chỉ</string>
+
+    <string name="connection_stage_talking">Đang giao tiếp với xe</string>
+    <string name="connection_stage_securing">Đang bảo mật kết nối</string>
+    <string name="connection_stage_accepted">Đã chấp nhận chứng chỉ: đang chuẩn bị</string>
+    <string name="connection_stage_picture">Đang khởi động hình ảnh</string>
+
+    <string name="connection_cert_tls_refused">Xe đã đóng kết nối bảo mật: không chấp nhận chứng chỉ của điện thoại.</string>
+    <string name="connection_cert_error">Xe từ chối chứng chỉ của điện thoại (lỗi chứng chỉ).</string>
+    <string name="connection_cert_untrusted">Xe không tin cậy chứng chỉ đang dùng.</string>
+    <string name="connection_car_date">Kiểm tra ngày giờ trên xe</string>
+    <string name="connection_car_date_detail">Xe báo chứng chỉ chưa hợp lệ vào ngày hiện tại. Hãy chỉnh lại đồng hồ xe rồi cắm lại.</string>
+    <string name="connection_unexpected">Phản hồi bất ngờ</string>
+    <string name="connection_unexpected_detail">Xe trả về mã %1$s khi kiểm tra chứng chỉ.</string>
+    <string name="connection_picture_refused">Xe từ chối hình ảnh</string>
+    <string name="connection_picture_refused_detail">Xe không mở màn hình cho myCar (mã %1$s).</string>
+    <string name="connection_no_picture">Không có hình ảnh cho xe</string>
+    <string name="connection_no_picture_detail">Bộ mã hoá video trên điện thoại không khởi động được (%1$s). myCar đã đóng kết nối: hãy kết nối lại.</string>
+    <string name="connection_stage_stuck_cable">Vẫn đang chờ xe. Nếu màn hình xe hiện Android Auto hoặc câu hỏi, hãy xác nhận; nếu không hãy rút cáp cắm lại.</string>
+    <string name="connection_ui_failed_detail">Điện thoại không vẽ được màn hình xe (%1$s). myCar đã đóng kết nối: hãy kết nối lại.</string>
+    <string name="connection_picture_stopped">Hình ảnh xe đã dừng</string>
+    <string name="connection_picture_stopped_detail">Bộ mã hoá video liên tục lỗi (%1$s). myCar đã đóng kết nối: hãy kết nối lại.</string>
+    <string name="connection_no_answer">Xe không phản hồi</string>
+    <string name="connection_no_answer_detail">Kết nối đã mở nhưng xe không gửi dữ liệu. Nếu Android hỏi mở ứng dụng nào, chọn myCar.</string>
+    <string name="connection_no_answer_wireless_detail">Kết nối qua Wi-Fi xe đã mở nhưng xe không phản hồi. Hãy kết nối lại hoặc tắt/bật lại xe.</string>
+    <string name="connection_hung_up_setup">Xe ngắt khi đang thiết lập</string>
+    <string name="connection_hung_up_setup_detail">Xe đã ngắt kết nối trong lúc bảo mật. Thường do xe từ chối chứng chỉ.</string>
+    <string name="connection_hung_up_setup_link_detail">Kết nối bị ngắt khi đang bảo mật, khả năng do cáp hoặc Wi-Fi xe. Hãy thử kết nối lại.</string>
+    <string name="connection_hung_up_after_cert">Xe ngắt sau khi nhận chứng chỉ</string>
+    <string name="connection_hung_up_after_cert_detail">Xe đã chấp nhận chứng chỉ nhưng ngắt trước khi hoàn tất thiết lập.</string>
+    <string name="connection_hung_up_after_cert_again_detail">Xe chấp nhận chứng chỉ nhưng ngắt sớm. Hãy kết nối lại để myCar thử cách giao tiếp khác.</string>
+
+    <string name="wireless_link_bt_reaching">Bluetooth: đang tìm %1$s</string>
+    <string name="wireless_link_bt_talking">Bluetooth: đang giao tiếp với %1$s</string>
+    <string name="wireless_link_bt_waiting">Đang chờ %1$s. Nếu không có gì xảy ra, hãy ngắt rồi kết nối lại Bluetooth trên xe</string>
+    <string name="wireless_link_wifi_joining">Wi-Fi: đang vào mạng của %1$s</string>
+    <string name="wireless_link_wifi_reaching">Wi-Fi: đang kết nối tới %1$s</string>
+    <string name="wireless_link_failed">Khởi động không dây thất bại</string>
+    <string name="wireless_link_bt_permission">Thiếu quyền Bluetooth</string>
+    <string name="wireless_link_bt_permission_detail">myCar cần quyền Thiết bị ở gần để tìm %1$s. Hãy cấp trong cài đặt ứng dụng rồi thử lại.</string>
+    <string name="wireless_link_bt_publish_failed">Không thể phát dịch vụ Android Auto</string>
+    <string name="wireless_link_bt_no_car">Xe không kết nối qua Bluetooth</string>
+    <string name="wireless_link_bt_no_car_detail">%1$s không mở Android Auto với điện thoại. Hãy bật Android Auto không dây trên xe rồi kết nối lại Bluetooth.</string>
+    <string name="wireless_link_wifi_failed">Không vào được Wi-Fi của xe</string>
+    <string name="wireless_link_wifi_failed_detail">Android không kết nối được mạng %1$s. Nếu có hộp thoại \"Kết nối với thiết bị\", hãy nhấn chấp nhận.</string>
+    <string name="wireless_link_wifi_off">Wi-Fi điện thoại đang tắt</string>
+    <string name="wireless_link_wifi_off_detail">Hãy bật Wi-Fi: kết nối không dây với xe đi qua mạng Wi-Fi của xe.</string>
+    <string name="wireless_link_vpn">VPN đang chặn xe</string>
+    <string name="wireless_link_vpn_detail">VPN trên điện thoại đang chặn myCar khỏi Wi-Fi của %1$s. Hãy loại trừ myCar khỏi VPN, tắt VPN khi lái xe hoặc cắm cáp.</string>
+    <string name="wireless_link_blocked_detail">Android chặn myCar truy cập Wi-Fi của %1$s. Nếu đang bật VPN kèm \"Chặn kết nối không có VPN\", hãy tắt tuỳ chọn đó trong cài đặt VPN Android.</string>
+    <string name="wireless_link_tailscale_detail">Tailscale đang chặn myCar khỏi Wi-Fi của %1$s. Trong Tailscale: Settings &gt; App split tunneling, hãy loại trừ myCar hoặc cắm cáp.</string>
+    <string name="wireless_link_no_connection">Đã vào Wi-Fi xe nhưng chưa có kết nối</string>
+    <string name="wireless_link_no_connection_detail">myCar đã vào mạng %1$s nhưng không tới được Android Auto tại %2$s.</string>
+    <string name="wireless_link_local_network_detail">Android đang chặn mạng nội bộ: hãy cấp quyền Thiết bị ở gần cho myCar rồi kết nối lại.</string>
+
+    <string name="bridge_through">Qua ứng dụng %1$s: %2$s</string>
+    <string name="bridge_no_answer">ứng dụng không phản hồi. Hãy mở %1$s một lần rồi thử lại.</string>
+    <string name="bridge_unknown">không nhận ra cầu nối của bản myCar này. Hãy cập nhật %1$s.</string>
+    <string name="bridge_not_mycar">không chấp nhận bản myCar này. Hãy cập nhật %1$s.</string>
+    <string name="bridge_not_ours">đang cấu hình địa chỉ khác. Hãy dùng cùng địa chỉ trong myCar và %1$s.</string>
+    <string name="bridge_not_understood">không hiểu phản hồi. Hãy cập nhật %1$s.</string>
+    <string name="bridge_closed">đã đóng kết nối. Hãy thử lại.</string>
+    <string name="bridge_server_starting">%1$s trên điện thoại đang khởi động. myCar đang tiếp tục thử.</string>
+    <string name="bridge_server_silent">%1$s cũng không phản hồi. Hãy kiểm tra Tailscale và máy chủ %1$s.</string>
+    <string name="bridge_no_connection">không có kết nối (%1$s).</string>
+
+    <string name="channel_session">Đã kết nối với xe</string>
+    <string name="channel_audio">Âm thanh xe</string>
+    <string name="channel_mirror">Phản chiếu màn hình</string>
+    <string name="session_notification_title">myCar đang kết nối với xe</string>
+    <string name="audio_notification_title">Đang phát ra xe</string>
+    <string name="audio_notification_text">myCar đang gửi âm thanh điện thoại ra xe.</string>
+    <string name="mirror_notification_title">Đang phản chiếu lên xe</string>
+    <string name="mirror_notification_text">Màn hình xe đang hiển thị điện thoại này.</string>
+    <string name="service_notification_stop">Dừng</string>
+
+    <string name="accessibility_touch_label">Cảm ứng myCar</string>
+    <string name="listener_notifications_label">Thông báo myCar</string>
+    <string name="service_calls_label">Cuộc gọi myCar</string>
+</resources>

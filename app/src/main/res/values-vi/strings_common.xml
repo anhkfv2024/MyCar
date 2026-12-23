@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Buttons -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Huỷ</string>
+    <string name="common_close">Đóng</string>
+    <string name="common_done">Xong</string>
+    <string name="common_back">Quay lại</string>
+    <string name="common_save">Lưu</string>
+    <string name="common_delete">Xoá</string>
+    <string name="common_remove">Gỡ bỏ</string>
+    <string name="common_add">Thêm</string>
+    <string name="common_edit">Chỉnh sửa</string>
+    <string name="common_retry">Thử lại</string>
+    <string name="common_allow">Cho phép</string>
+    <string name="common_skip">Bỏ qua</string>
+    <string name="common_next">Tiếp theo</string>
+    <string name="common_copy">Sao chép</string>
+    <string name="common_open">Mở</string>
+    <string name="common_open_settings">Mở cài đặt</string>
+    <string name="common_not_now">Để sau</string>
+    <string name="common_more">Thêm</string>
+    <!-- Answers to a question -->
+    <string name="common_yes">Có</string>
+    <string name="common_no">Không</string>
+    <!-- A switch's state, shown as a value -->
+    <string name="common_on">Bật</string>
+    <string name="common_off">Tắt</string>
+    <!-- While something is on its way -->
+    <string name="common_loading">Đang tải…</string>
+    <string name="common_bluetooth">Bluetooth</string>
+    <string name="common_list_separator">", "</string>
+    <!-- Screen titles -->
+    <string name="common_settings">Cài đặt</string>
+</resources>

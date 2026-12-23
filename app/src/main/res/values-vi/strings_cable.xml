@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_no_car_title">Điện thoại đang sạc nhưng xe không phản hồi</string>
+    <string name="home_no_car_check">Nếu đã cắm vào xe, hãy kiểm tra:</string>
+    <string name="home_no_car_cable">Dùng cáp truyền dữ liệu: một số cáp chỉ dùng để sạc.</string>
+    <string name="home_no_car_always">Khi Android hỏi mở ứng dụng nào, chọn myCar và nhấn Luôn chọn.</string>
+    <string name="usb_c_graphene">GrapheneOS có thể tắt dữ liệu trên cổng USB-C khiến xe chỉ thấy điện thoại đang sạc. Trong Cài đặt &gt; Bảo mật và quyền riêng tư &gt; Exploit protection &gt; USB-C port, chế độ Charging-only sẽ chặn xe; với Charging-only when locked (mặc định), hãy mở khoá điện thoại khi cắm cáp.</string>
+    <string name="help_step_usb_c">Trên GrapheneOS, hãy cho phép cổng USB-C truyền dữ liệu.</string>
+    <string name="setup_audio_auto_effect">Mỗi chuyến đi myCar chọn một trong hai cách dưới đây: dùng Bluetooth khi xe hỗ trợ phát nhạc qua Bluetooth, nếu không sẽ phát qua myCar.</string>
+    <string name="setup_audio_bluetooth_effect">Android không hỏi lại mỗi lần lái xe và radio xe vẫn giữ nguyên. Nhạc từ điện thoại chỉ phát qua xe nếu xe hỗ trợ âm thanh Bluetooth (một số xe chỉ nhận cuộc gọi).</string>
+    <string name="setup_audio_mycar_effect">Xe phát âm thanh từ điện thoại qua cáp hoặc Wi-Fi. Android sẽ hỏi chia sẻ màn hình: chỉ cần nhấn chấp nhận một lần, myCar sẽ ghi nhớ theo cài đặt Nhớ lựa chọn của tôi (Cài đặt &gt; Kết nối). Quyền này giúp myCar chuyển tiếp âm thanh từ các ứng dụng khác.</string>
+</resources>

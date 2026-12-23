@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_pill_open_phone">Mở Điện thoại</string>
+    <string name="call_pill_voice_on_phone">Âm thanh trên điện thoại</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_with_opening">Đang mở trong Cinema trên màn hình xe.</string>
+    <string name="open_with_soon">Sẽ mở trong Cinema trên màn hình xe ngay khi kết nối.</string>
+    <string name="open_with_no_car">myCar chưa kết nối với xe. Hãy kết nối rồi gửi lại để mở trong Cinema trên màn hình xe.</string>
+    <string name="open_with_nothing">Không có nội dung Cinema mở được: hãy gửi video hoặc liên kết trang web.</string>
+    <string name="open_with_untitled">Video</string>
+    <string name="open_with_ask_in_car">myCar sẽ hỏi trên màn hình xe trước khi mở trong Cinema.</string>
+    <string name="open_with_confirm_page">Mở trang này từ điện thoại?</string>
+    <string name="open_with_confirm_home">Mở video này từ mạng nội bộ?</string>
+</resources>

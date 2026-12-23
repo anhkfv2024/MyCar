@@ -367,6 +367,8 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
                         settings.loadWithOverviewMode = true
                         settings.useWideViewPort = true
                         settings.userAgentString = userAgentFor(this, site.desktop)
+                        android.webkit.CookieManager.getInstance().setAcceptCookie(true)
+                        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                         webViewClient = CinemaClient(
                             ring,
                             quiet = shared && !BuildConfig.DEBUG,

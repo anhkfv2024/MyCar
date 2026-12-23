@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_player_next_chapter">Chương tiếp</string>
+    <string name="settings_phone_bt_address">Địa chỉ Bluetooth điện thoại</string>
+    <string name="settings_phone_bt_address_off">Chưa đặt. Chỉ dùng cho xe bị ngắt Bluetooth hoặc cúp máy khi myCar kết nối. Khi đặt, các xe khác có thể ngừng nhận nhạc qua Bluetooth.</string>
+    <string name="settings_phone_bt_address_hint">Trong Cài đặt Android &gt; Giới thiệu điện thoại (một số máy ở mục Trạng thái): Địa chỉ Bluetooth. Chỉ dùng cho xe bị ngắt Bluetooth khi kết nối myCar.</string>
+    <string name="settings_phone_bt_address_invalid">Địa chỉ Bluetooth không hợp lệ. Ví dụ đúng: 12:34:56:78:9A:BC.</string>
+    <string name="settings_phone_bt_address_not_told">%1$s. myCar sẽ không gửi địa chỉ này cho những xe đã ngừng nhận nhạc Bluetooth khi thấy nó.</string>
+    <string name="phone_address_not_told_title">myCar ngừng gửi địa chỉ Bluetooth cho xe</string>
+    <string name="phone_address_not_told_text">Xe từng nhận nhạc qua Bluetooth nhưng đã ngừng khi nhận địa chỉ Bluetooth của điện thoại (Cài đặt &gt; Kết nối). myCar sẽ không gửi nữa để từ lần sau xe có thể nhận nhạc Bluetooth lại.</string>
+    <string name="car_phone_address_not_told">Xe này đã ngừng nhận nhạc Bluetooth sau khi biết địa chỉ điện thoại. myCar sẽ không gửi lại từ lần lái tới.</string>
+</resources>
