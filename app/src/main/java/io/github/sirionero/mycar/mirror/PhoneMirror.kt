@@ -69,12 +69,17 @@ object PhoneMirror {
      * other app first would push us into the background, where no dialog can be shown.
      */
     fun open(context: Context, packageName: String) {
-        if (_active.value) {
+        if (_active.value || io.github.sirionero.mycar.car.CarServices.phonePreview) {
             PhoneApps.launch(context, packageName)
         } else {
             pendingLaunch = packageName
             requestStart()
         }
+    }
+
+    /** Clears a queued launch when capture consent cannot proceed (e.g. car disconnected). */
+    fun clearPending() {
+        pendingLaunch = null
     }
 
     /** Called by the session once the mirror is live. */

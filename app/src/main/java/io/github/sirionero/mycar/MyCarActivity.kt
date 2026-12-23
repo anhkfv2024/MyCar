@@ -97,9 +97,11 @@ class MyCarActivity : ComponentActivity(), Projection {
                 }
                 MirrorService.start(this, result.resultCode, data)
             } else {
+                PhoneMirror.clearPending()
                 MyCarLog.i("screen capture allowed, but the car is gone")
             }
         } else {
+            PhoneMirror.clearPending()
             MyCarLog.w("screen capture consent declined")
         }
     }

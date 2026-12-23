@@ -71,7 +71,12 @@ object PhoneApps {
         }
         runCatching { app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onSuccess { MyCarLog.i("launched $packageName on the phone") }
-            .onFailure { MyCarLog.e("launching $packageName failed", it) }
+            .onFailure {
+                MyCarLog.e("launching $packageName failed", it)
+                if (io.github.sirionero.mycar.shizuku.ShizukuHelper.launchApp(app, packageName)) {
+                    MyCarLog.i("launched $packageName via Shizuku fallback")
+                }
+            }
     }
 
     /** Opens the phone's accessibility settings, where the touch relay is switched on. */
