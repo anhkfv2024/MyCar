@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">Không tìm thấy ứng dụng phù hợp.</string>
     <string name="shizuku_system_tag">Hệ thống</string>
     <string name="shizuku_launch_failed">Không mở được %1$s</string>
+    <string name="shizuku_selected_count">Hiển thị trên màn xe: %1$d ứng dụng</string>
+    <string name="shizuku_clear_selected">Bỏ chọn hết</string>
+    <string name="shizuku_only_selected">Chỉ hiện app đã chọn</string>
+    <string name="shizuku_only_selected_detail">Lọc danh sách này theo các ứng dụng đã tích chọn cho màn xe</string>
+    <string name="shizuku_car_show_selected">Đã chọn</string>
+    <string name="shizuku_car_show_all">Tất cả</string>
 </resources>

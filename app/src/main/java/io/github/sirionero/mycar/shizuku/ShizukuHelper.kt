@@ -5,7 +5,11 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.MyCarLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import rikka.shizuku.Shizuku
 
 /** An installed Android app listed through Shizuku (or PackageManager fallback). */
@@ -19,12 +23,40 @@ internal data class ShizukuAppEntry(
  * Optional Shizuku integration for myCar:
  * 1. Check whether Shizuku is installed, running, and authorized.
  * 2. Grant adb-level permissions (`PROJECT_MEDIA`, `WRITE_SECURE_SETTINGS`) in one tap.
- * 3. List and launch installed Android apps using Shizuku shell privileges.
+ * 3. List, select (for the car Screen sharing grid), and launch Android apps via Shizuku.
  */
 internal object ShizukuHelper {
     const val PACKAGE_NAME = "moe.shizuku.privileged.api"
     const val REQUEST_CODE = 1001
     private const val SHIZUKU_GITHUB_URL = "https://github.com/RikkaApps/Shizuku/releases"
+    private const val KEY_SELECTED_APPS = "shizuku_selected_apps"
+
+    private val selectedFlow = MutableStateFlow<Set<String>>(emptySet())
+    private var loaded = false
+
+    val selectedApps: StateFlow<Set<String>> = selectedFlow.asStateFlow()
+
+    fun loadSelected(context: Context): Set<String> {
+        if (!loaded) {
+            val raw = AppSettings.getString(context.applicationContext, KEY_SELECTED_APPS, "")
+            selectedFlow.value = raw.split(',').mapNotNull { it.trim().takeIf(String::isNotEmpty) }.toSet()
+            loaded = true
+        }
+        return selectedFlow.value
+    }
+
+    fun setSelected(context: Context, packageName: String, selected: Boolean) {
+        val current = loadSelected(context).toMutableSet()
+        if (selected) current.add(packageName) else current.remove(packageName)
+        selectedFlow.value = current
+        AppSettings.putString(context.applicationContext, KEY_SELECTED_APPS, current.joinToString(","))
+    }
+
+    fun clearSelected(context: Context) {
+        selectedFlow.value = emptySet()
+        loaded = true
+        AppSettings.putString(context.applicationContext, KEY_SELECTED_APPS, "")
+    }
 
     enum class Status {
         NOT_INSTALLED,

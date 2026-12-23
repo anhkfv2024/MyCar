@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">No matching apps found.</string>
     <string name="shizuku_system_tag">System</string>
     <string name="shizuku_launch_failed">Could not open %1$s</string>
+    <string name="shizuku_selected_count">Shown on car screen: %1$d apps</string>
+    <string name="shizuku_clear_selected">Clear all</string>
+    <string name="shizuku_only_selected">Show selected only</string>
+    <string name="shizuku_only_selected_detail">Filter this list to apps checked for the car screen</string>
+    <string name="shizuku_car_show_selected">Selected</string>
+    <string name="shizuku_car_show_all">All apps</string>
 </resources>

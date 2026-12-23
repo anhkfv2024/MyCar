@@ -62,7 +62,11 @@ object PhoneApps {
         val app = context.applicationContext
         val intent = app.packageManager.getLaunchIntentForPackage(packageName)
         if (intent == null) {
-            MyCarLog.e("no launch intent for $packageName")
+            if (io.github.sirionero.mycar.shizuku.ShizukuHelper.launchApp(app, packageName)) {
+                MyCarLog.i("launched $packageName via Shizuku")
+            } else {
+                MyCarLog.e("no launch intent for $packageName")
+            }
             return
         }
         runCatching { app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

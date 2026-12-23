@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">未找到匹配的应用。</string>
     <string name="shizuku_system_tag">系统</string>
     <string name="shizuku_launch_failed">无法打开 %1$s</string>
+    <string name="shizuku_selected_count">车机显示：%1$d 个应用</string>
+    <string name="shizuku_clear_selected">清空</string>
+    <string name="shizuku_only_selected">仅显示已选</string>
+    <string name="shizuku_only_selected_detail">仅筛选已勾选在车机显示的应用</string>
+    <string name="shizuku_car_show_selected">已选</string>
+    <string name="shizuku_car_show_all">全部</string>
 </resources>

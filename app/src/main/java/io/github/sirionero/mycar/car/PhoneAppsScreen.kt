@@ -42,22 +42,56 @@ import io.github.sirionero.mycar.mirror.TouchRelayService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.sirionero.mycar.shizuku.ShizukuHelper
+
 /**
  * Starts a phone app on the car screen.
  *
  * Picking one hands the whole frame over to the mirror, so this screen is the last thing
  * myCar draws until mirroring stops - from the notification on the phone, a key of the car
  * (see CarKeys), or by tapping the black bars around the mirrored picture.
+ * When apps are selected in Settings > Shizuku, shows those selected apps first with a toggle
+ * to view all installed apps.
  */
 @Composable
 fun PhoneAppsScreen() {
     val context = LocalContext.current
-    val apps by produceState(initialValue = PhoneApps.cached() ?: emptyList(), context) {
+    remember { ShizukuHelper.loadSelected(context) }
+    val selected by ShizukuHelper.selectedApps.collectAsState()
+    var showAll by remember { mutableStateOf(false) }
+
+    val allApps by produceState(initialValue = PhoneApps.cached() ?: emptyList(), context) {
         value = PhoneApps.cached() ?: withContext(Dispatchers.IO) { PhoneApps.installed(context).also { PhoneApps.warm(context) } }
+    }
+    val visibleApps = remember(allApps, selected, showAll) {
+        if (selected.isNotEmpty() && !showAll) {
+            allApps.filter { it.packageName in selected }
+        } else {
+            allApps
+        }
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
-        ScreenHeader(stringResource(R.string.car_phone_apps_title))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            ScreenHeader(stringResource(R.string.car_phone_apps_title))
+            if (selected.isNotEmpty()) {
+                GsButton(onClick = { showAll = !showAll }) {
+                    Text(
+                        stringResource(
+                            if (showAll) R.string.shizuku_car_show_selected
+                            else R.string.shizuku_car_show_all,
+                        ),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(MyCarSpace.S))
         // Said before an app is picked: once the car shows the phone, nothing of myCar's is left on it
         // to say so, and a car that crops its picture's edges can hide the bars meant for a tap.
@@ -79,7 +113,7 @@ fun PhoneAppsScreen() {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(apps) { app ->
+            items(visibleApps) { app ->
                 PhoneAppTile(app) { PhoneMirror.open(context, app.packageName) }
             }
         }

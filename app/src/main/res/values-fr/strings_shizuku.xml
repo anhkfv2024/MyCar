@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">Aucune app trouvée.</string>
     <string name="shizuku_system_tag">Système</string>
     <string name="shizuku_launch_failed">Impossible d\'ouvrir %1$s</string>
+    <string name="shizuku_selected_count">Sur l\'écran voiture : %1$d apps</string>
+    <string name="shizuku_clear_selected">Tout décocher</string>
+    <string name="shizuku_only_selected">Sélection uniquement</string>
+    <string name="shizuku_only_selected_detail">Filtrer cette liste sur les apps choisies pour la voiture</string>
+    <string name="shizuku_car_show_selected">Sélection</string>
+    <string name="shizuku_car_show_all">Toutes</string>
 </resources>

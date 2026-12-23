@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">Приложения не найдены.</string>
     <string name="shizuku_system_tag">Система</string>
     <string name="shizuku_launch_failed">Не удалось открыть %1$s</string>
+    <string name="shizuku_selected_count">На экране авто: %1$d прил.</string>
+    <string name="shizuku_clear_selected">Снять все</string>
+    <string name="shizuku_only_selected">Только выбранные</string>
+    <string name="shizuku_only_selected_detail">Показать только отмеченные для авто приложения</string>
+    <string name="shizuku_car_show_selected">Выбранные</string>
+    <string name="shizuku_car_show_all">Все</string>
 </resources>

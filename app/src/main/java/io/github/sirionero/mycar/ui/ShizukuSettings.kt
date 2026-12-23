@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,9 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -173,10 +176,16 @@ internal fun ShizukuSettings() {
     }
 
     // Section 2: Android Apps List via Shizuku
-    val filtered = remember(apps, query) {
+    remember { ShizukuHelper.loadSelected(context) }
+    val selectedApps by ShizukuHelper.selectedApps.collectAsState()
+    var onlySelected by remember { mutableStateOf(false) }
+
+    val filtered = remember(apps, query, onlySelected, selectedApps) {
         val q = query.trim().lowercase()
-        if (q.isEmpty()) apps
-        else apps.filter { it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
+        apps.filter { app ->
+            (!onlySelected || app.packageName in selectedApps) &&
+                (q.isEmpty() || app.label.lowercase().contains(q) || app.packageName.lowercase().contains(q))
+        }
     }
 
     SettingsSection(
@@ -186,6 +195,29 @@ internal fun ShizukuSettings() {
             else R.string.shizuku_apps_footer_fallback,
         ),
     ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                stringResource(R.string.shizuku_selected_count, selectedApps.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (selectedApps.isNotEmpty()) {
+                TextButton(onClick = { ShizukuHelper.clearSelected(context) }) {
+                    Text(stringResource(R.string.shizuku_clear_selected))
+                }
+            }
+        }
+        SettingsDivider()
+        SwitchRow(
+            title = stringResource(R.string.shizuku_only_selected),
+            checked = onlySelected,
+            subtitle = stringResource(R.string.shizuku_only_selected_detail),
+        ) { onlySelected = it }
+        SettingsDivider()
         SwitchRow(
             title = stringResource(R.string.shizuku_include_system),
             checked = includeSystem,
@@ -219,26 +251,21 @@ internal fun ShizukuSettings() {
                 title = stringResource(R.string.shizuku_apps_empty),
             )
         } else {
-            filtered.forEachIndexed { index, app ->
+            filtered.forEachIndexed { _, app ->
+                val isSelected = app.packageName in selectedApps
                 SettingsDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            val ok = ShizukuHelper.launchApp(context, app.packageName)
-                            if (!ok) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.shizuku_launch_failed, app.label),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .clickable { ShizukuHelper.setSelected(context, app.packageName, !isSelected) }
+                        .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { ShizukuHelper.setSelected(context, app.packageName, it) },
+                    )
+                    Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                         Text(
                             app.label,
                             style = MaterialTheme.typography.bodyLarge,
@@ -254,11 +281,22 @@ internal fun ShizukuSettings() {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Icon(
-                        Icons.Filled.PlayArrow,
-                        contentDescription = stringResource(R.string.common_open),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    IconButton(onClick = {
+                        val ok = ShizukuHelper.launchApp(context, app.packageName)
+                        if (!ok) {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.shizuku_launch_failed, app.label),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(R.string.common_open),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         }

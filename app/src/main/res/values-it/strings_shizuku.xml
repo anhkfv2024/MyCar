@@ -27,4 +27,10 @@
     <string name="shizuku_apps_empty">Nessuna app trovata.</string>
     <string name="shizuku_system_tag">Sistema</string>
     <string name="shizuku_launch_failed">Impossibile aprire %1$s</string>
+    <string name="shizuku_selected_count">Sullo schermo auto: %1$d app</string>
+    <string name="shizuku_clear_selected">Deseleziona tutto</string>
+    <string name="shizuku_only_selected">Solo selezionate</string>
+    <string name="shizuku_only_selected_detail">Filtra l\'elenco sulle app scelte per l\'auto</string>
+    <string name="shizuku_car_show_selected">Selezionate</string>
+    <string name="shizuku_car_show_all">Tutte</string>
 </resources>
