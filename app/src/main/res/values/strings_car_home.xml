@@ -170,6 +170,22 @@
     <string name="car_dashboard_all_day">All day</string>
     <!-- An event with no title -->
     <string name="car_dashboard_untitled">(untitled)</string>
+    <string name="car_dashboard_lunar">%1$d/%2$d lunar</string>
+    <string name="car_dashboard_lunar_leap">%1$d/%2$d (leap) lunar</string>
+    <string name="car_dashboard_speed_label">GPS speed</string>
+    <string name="car_dashboard_speed_unit">km/h</string>
+    <string name="car_dashboard_speed_no_permission">Allow location on the phone to show speed</string>
+    <string name="car_dashboard_speed_limit">Alert: %1$d km/h</string>
+    <string name="car_dashboard_speed_limit_off">Alert: off (tap to set)</string>
+    <string name="car_dashboard_speed_over">Over %1$d km/h</string>
+    <string name="car_dashboard_shortcut_map">Map</string>
+    <string name="car_dashboard_shortcut_music">Music</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">Phone</string>
+    <string name="car_dashboard_customize">Customize dashboard</string>
+    <string name="car_dashboard_show_lunar">Show lunar date</string>
+    <string name="car_dashboard_show_speed">Show GPS speed</string>
+    <string name="car_dashboard_show_shortcuts">Show quick shortcuts</string>
 
     <!-- The weather (car/WeatherScreen.kt, car/Weather.kt), also on the dashboard and on a page of Home -->
     <string name="car_weather_title">Weather</string>

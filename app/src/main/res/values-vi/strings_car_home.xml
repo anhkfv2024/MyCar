@@ -112,6 +112,22 @@
     <string name="car_dashboard_nothing_coming">Không có sự kiện trong tuần tới.</string>
     <string name="car_dashboard_all_day">Cả ngày</string>
     <string name="car_dashboard_untitled">(không tiêu đề)</string>
+    <string name="car_dashboard_lunar">%1$d/%2$d Âm lịch</string>
+    <string name="car_dashboard_lunar_leap">%1$d/%2$d nhuận Âm lịch</string>
+    <string name="car_dashboard_speed_label">Tốc độ GPS</string>
+    <string name="car_dashboard_speed_unit">km/h</string>
+    <string name="car_dashboard_speed_no_permission">Cấp quyền Vị trí trên điện thoại để hiện tốc độ</string>
+    <string name="car_dashboard_speed_limit">Cảnh báo: %1$d km/h</string>
+    <string name="car_dashboard_speed_limit_off">Cảnh báo: tắt (chạm để đặt)</string>
+    <string name="car_dashboard_speed_over">Vượt %1$d km/h</string>
+    <string name="car_dashboard_shortcut_map">Bản đồ</string>
+    <string name="car_dashboard_shortcut_music">Âm nhạc</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">Điện thoại</string>
+    <string name="car_dashboard_customize">Tuỳ chỉnh Dashboard</string>
+    <string name="car_dashboard_show_lunar">Hiện ngày Âm lịch</string>
+    <string name="car_dashboard_show_speed">Hiện tốc độ GPS</string>
+    <string name="car_dashboard_show_shortcuts">Hiện phím tắt nhanh</string>
 
     <string name="car_weather_title">Thời tiết</string>
     <string name="car_weather_loading">Đang tải thời tiết…</string>

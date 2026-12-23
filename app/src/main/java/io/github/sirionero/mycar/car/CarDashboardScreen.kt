@@ -6,7 +6,11 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
+import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Bundle
+import android.os.Looper
 import android.provider.CalendarContract
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,20 +18,38 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.car.theme.GsColors
 import io.github.sirionero.mycar.car.theme.GsIconBox
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,15 +70,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+private object DashboardPrefs {
+    const val KEY_SHOW_LUNAR = "dashboard_show_lunar"
+    const val KEY_SHOW_SPEED = "dashboard_show_speed"
+    const val KEY_SHOW_SHORTCUTS = "dashboard_show_shortcuts"
+    const val KEY_SPEED_LIMIT = "dashboard_speed_limit_kmh"
+    val SPEED_LIMITS = listOf(0, 50, 60, 80, 100, 120)
+
+    fun showLunar(context: Context): Boolean = AppSettings.getString(context, KEY_SHOW_LUNAR, "true") != "false"
+    fun setShowLunar(context: Context, on: Boolean) = AppSettings.putString(context, KEY_SHOW_LUNAR, on.toString())
+    fun showSpeed(context: Context): Boolean = AppSettings.getString(context, KEY_SHOW_SPEED, "true") != "false"
+    fun setShowSpeed(context: Context, on: Boolean) = AppSettings.putString(context, KEY_SHOW_SPEED, on.toString())
+    fun showShortcuts(context: Context): Boolean = AppSettings.getString(context, KEY_SHOW_SHORTCUTS, "true") != "false"
+    fun setShowShortcuts(context: Context, on: Boolean) = AppSettings.putString(context, KEY_SHOW_SHORTCUTS, on.toString())
+    fun speedLimit(context: Context): Int = AppSettings.getString(context, KEY_SPEED_LIMIT, "60").toIntOrNull() ?: 60
+    fun setSpeedLimit(context: Context, limit: Int) = AppSettings.putString(context, KEY_SPEED_LIMIT, limit.toString())
+}
+
 /**
- * Opened from the nav bar clock: the current weather, the week's calendar and the phone's
- * notifications, at a glance. The first two
- * need permissions granted on the phone (READ_CALENDAR, location) - if either was declined
- * this just shows an empty state instead of asking again from inside the car UI.
+ * Opened from the nav bar clock: today's solar & Vietnamese lunar date, live GPS speed with a
+ * tap-to-cycle warning threshold, quick shortcuts, weather, calendar and notifications.
+ * Each added card is on by default and can be toggled from the customize button.
  */
 @Composable
 fun CarDashboardScreen() {
     val context = LocalContext.current.applicationContext
+    var showLunar by remember { mutableStateOf(DashboardPrefs.showLunar(context)) }
+    var showSpeed by remember { mutableStateOf(DashboardPrefs.showSpeed(context)) }
+    var showShortcuts by remember { mutableStateOf(DashboardPrefs.showShortcuts(context)) }
+    var speedLimit by remember { mutableIntStateOf(DashboardPrefs.speedLimit(context)) }
+    var customizeOpen by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -66,12 +109,259 @@ fun CarDashboardScreen() {
             .padding(horizontal = 24.dp, vertical = 16.dp)
             // As bubbles off Home: the last card scrolls up clear of the maxi bubble, the wallpaper goes on under it.
             .padding(bottom = LocalScreenFoot.current),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        ScreenHeader(stringResource(R.string.car_dashboard_title))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f)) {
+                ScreenHeader(stringResource(R.string.car_dashboard_title))
+                if (showLunar) {
+                    val lunar = remember { LunarCalendar.today() }
+                    val solarText = remember {
+                        SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault()).format(Date())
+                    }
+                    val lunarText = stringResource(
+                        if (lunar.leap) R.string.car_dashboard_lunar_leap else R.string.car_dashboard_lunar,
+                        lunar.day,
+                        lunar.month,
+                    )
+                    Text(
+                        "$solarText  ·  $lunarText",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(onClick = { customizeOpen = true }) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.car_dashboard_customize),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (showShortcuts) {
+            QuickShortcutsRow()
+        }
+        if (showSpeed) {
+            SpeedCard(
+                context = context,
+                limitKmh = speedLimit,
+                onCycleLimit = {
+                    val idx = DashboardPrefs.SPEED_LIMITS.indexOf(speedLimit)
+                    val next = DashboardPrefs.SPEED_LIMITS[(idx + 1) % DashboardPrefs.SPEED_LIMITS.size]
+                    speedLimit = next
+                    DashboardPrefs.setSpeedLimit(context, next)
+                },
+            )
+        }
         WeatherCard(context)
         AgendaCard(context)
         NotificationsSection()
+    }
+
+    if (customizeOpen) {
+        AlertDialog(
+            onDismissRequest = { customizeOpen = false },
+            title = { Text(stringResource(R.string.car_dashboard_customize)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DashboardToggleRow(
+                        label = stringResource(R.string.car_dashboard_show_lunar),
+                        checked = showLunar,
+                        onChange = { showLunar = it; DashboardPrefs.setShowLunar(context, it) },
+                    )
+                    DashboardToggleRow(
+                        label = stringResource(R.string.car_dashboard_show_speed),
+                        checked = showSpeed,
+                        onChange = { showSpeed = it; DashboardPrefs.setShowSpeed(context, it) },
+                    )
+                    DashboardToggleRow(
+                        label = stringResource(R.string.car_dashboard_show_shortcuts),
+                        checked = showShortcuts,
+                        onChange = { showShortcuts = it; DashboardPrefs.setShowShortcuts(context, it) },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { customizeOpen = false }) {
+                    Text(stringResource(R.string.common_done))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun DashboardToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun QuickShortcutsRow() {
+    val navigator = LocalCarNavigator.current
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ShortcutButton(
+            label = stringResource(R.string.car_dashboard_shortcut_map),
+            icon = Icons.Filled.LocationOn,
+            onClick = { navigator.home() },
+            modifier = Modifier.weight(1f),
+        )
+        ShortcutButton(
+            label = stringResource(R.string.car_dashboard_shortcut_music),
+            icon = Icons.Filled.PlayArrow,
+            onClick = { navigator.media() },
+            modifier = Modifier.weight(1f),
+        )
+        ShortcutButton(
+            label = stringResource(R.string.car_dashboard_shortcut_cinema),
+            icon = Icons.Filled.PlayArrow,
+            onClick = { navigator.open("cinema") },
+            modifier = Modifier.weight(1f),
+        )
+        ShortcutButton(
+            label = stringResource(R.string.car_dashboard_shortcut_phone),
+            icon = Icons.Filled.Call,
+            onClick = { navigator.open("dialer") },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ShortcutButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GsIconBox(
+        onClick = onClick,
+        colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface),
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpeedCard(
+    context: Context,
+    limitKmh: Int,
+    onCycleLimit: () -> Unit,
+) {
+    val hasPermission = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    var speedKmh by remember { mutableIntStateOf(0) }
+
+    DisposableEffect(hasPermission) {
+        if (!hasPermission) {
+            onDispose {}
+        } else {
+            val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            val listener = object : LocationListener {
+                override fun onLocationChanged(location: Location) {
+                    speedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt().coerceAtLeast(0) else 0
+                }
+                @Deprecated("Deprecated in Java")
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
+            }
+            runCatching {
+                manager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500L, 0f, listener, Looper.getMainLooper())
+            }
+            onDispose {
+                runCatching { manager?.removeUpdates(listener) }
+            }
+        }
+    }
+
+    val overLimit = limitKmh > 0 && speedKmh > limitKmh
+    val bgColor = if (overLimit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fgColor = if (overLimit) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+
+    GsIconBox(
+        onClick = onCycleLimit,
+        colors = GsColors(bgColor, fgColor),
+        shape = MaterialTheme.shapes.extraLarge,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            if (!hasPermission) {
+                Text(
+                    stringResource(R.string.car_dashboard_speed_no_permission),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        "$speedKmh",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = fgColor,
+                    )
+                    Text(
+                        stringResource(R.string.car_dashboard_speed_unit),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = fgColor,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(R.string.car_dashboard_speed_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = fgColor,
+                    )
+                    Text(
+                        if (overLimit) {
+                            stringResource(R.string.car_dashboard_speed_over, limitKmh)
+                        } else if (limitKmh > 0) {
+                            stringResource(R.string.car_dashboard_speed_limit, limitKmh)
+                        } else {
+                            stringResource(R.string.car_dashboard_speed_limit_off)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (overLimit) fgColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 
