@@ -24,9 +24,9 @@
 set -euo pipefail
 
 numbers='[0-9]+(\.[0-9]+)*'
-normal="^v(${numbers})-beta\$"                       # v0.8.3-beta
+normal="^v(${numbers})(-beta)?\$"                   # v1.0.0 or v0.8.3-beta
 experimental="^v(${numbers})-alpha([1-9][0-9]*)?\$"   # v0.8.3-alpha, then v0.8.3-alpha2, v0.8.3-alpha3...
-written="v0.8.3-beta is a normal release, v0.8.3-alpha (then -alpha2, -alpha3...) an experimental one"
+written="v1.0.0 or v0.8.3-beta is a normal release, v0.8.3-alpha (then -alpha2, -alpha3...) an experimental one"
 
 if [ "${1:-}" = "--normal" ]; then
     tag=${2:-${GITHUB_REF_NAME:?no tag}}
