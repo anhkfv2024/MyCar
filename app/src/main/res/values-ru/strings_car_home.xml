@@ -115,6 +115,22 @@
     <string name="car_dashboard_nothing_coming">На ближайшую неделю ничего нет.</string>
     <string name="car_dashboard_all_day">Весь день</string>
     <string name="car_dashboard_untitled">(без названия)</string>
+    <string name="car_dashboard_lunar">%1$d/%2$d лунный</string>
+    <string name="car_dashboard_lunar_leap">%1$d/%2$d (вис.) лунный</string>
+    <string name="car_dashboard_speed_label">Скорость GPS</string>
+    <string name="car_dashboard_speed_unit">км/ч</string>
+    <string name="car_dashboard_speed_no_permission">Разрешите геолокацию на телефоне для показа скорости</string>
+    <string name="car_dashboard_speed_limit">Порог: %1$d км/ч</string>
+    <string name="car_dashboard_speed_limit_off">Порог: выкл. (нажмите для выбора)</string>
+    <string name="car_dashboard_speed_over">Свыше %1$d км/ч</string>
+    <string name="car_dashboard_shortcut_map">Карта</string>
+    <string name="car_dashboard_shortcut_music">Музыка</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">Телефон</string>
+    <string name="car_dashboard_customize">Настроить сводку</string>
+    <string name="car_dashboard_show_lunar">Показывать лунную дату</string>
+    <string name="car_dashboard_show_speed">Показывать скорость GPS</string>
+    <string name="car_dashboard_show_shortcuts">Показывать быстрые кнопки</string>
 
     <string name="car_weather_title">Погода</string>
     <string name="car_weather_loading">Загрузка погоды…</string>

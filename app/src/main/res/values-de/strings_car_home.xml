@@ -113,6 +113,22 @@
     <string name="car_dashboard_nothing_coming">Nichts in den nächsten sieben Tagen.</string>
     <string name="car_dashboard_all_day">Ganztägig</string>
     <string name="car_dashboard_untitled">(ohne Titel)</string>
+    <string name="car_dashboard_lunar">%1$d/%2$d Mondkalender</string>
+    <string name="car_dashboard_lunar_leap">%1$d/%2$d (Schalt.) Mondkalender</string>
+    <string name="car_dashboard_speed_label">GPS-Tempo</string>
+    <string name="car_dashboard_speed_unit">km/h</string>
+    <string name="car_dashboard_speed_no_permission">Standort auf dem Telefon erlauben, um das Tempo anzuzeigen</string>
+    <string name="car_dashboard_speed_limit">Warnung: %1$d km/h</string>
+    <string name="car_dashboard_speed_limit_off">Warnung: aus (tippen zum Einstellen)</string>
+    <string name="car_dashboard_speed_over">Über %1$d km/h</string>
+    <string name="car_dashboard_shortcut_map">Karte</string>
+    <string name="car_dashboard_shortcut_music">Musik</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">Telefon</string>
+    <string name="car_dashboard_customize">Übersicht anpassen</string>
+    <string name="car_dashboard_show_lunar">Monddatum anzeigen</string>
+    <string name="car_dashboard_show_speed">GPS-Tempo anzeigen</string>
+    <string name="car_dashboard_show_shortcuts">Schnellzugriffe anzeigen</string>
 
     <string name="car_weather_title">Wetter</string>
     <string name="car_weather_loading">Das Wetter wird geladen…</string>

@@ -346,4 +346,14 @@
     <string name="music_needs_amazon">Нужен Amazon Prime или Amazon Music Unlimited.</string>
     <string name="music_needs_tidal">Нужна подписка TIDAL.</string>
     <string name="music_needs_qobuz">Нужна подписка Qobuz.</string>
+    <string name="music_import_cookies">Импорт cookie</string>
+    <string name="music_import_cookies_detail">Вставьте cookie из браузера (Netscape cookies.txt, JSON или заголовок Cookie)</string>
+    <string name="music_import_cookies_title">%1$s: импорт cookie</string>
+    <string name="music_import_cookies_hint">Войдите в %1$s в браузере, экспортируйте cookie (cookies.txt, JSON из Cookie-Editor или заголовок Cookie:) и вставьте ниже.</string>
+    <string name="music_import_cookies_paste">Вставить</string>
+    <string name="music_import_cookies_button">Импортировать</string>
+    <string name="music_import_cookies_done">Импортировано %1$d cookie для %2$s.</string>
+    <string name="music_import_cookies_empty">Подходящие cookie не найдены. Проверьте формат и попробуйте снова.</string>
+    <string name="cinema_youtube_account">Аккаунт YouTube</string>
+    <string name="cinema_youtube_account_detail">Общий с YouTube Music: импортируйте cookie, если Google блокирует вход в приложении</string>
 </resources>

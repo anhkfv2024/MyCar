@@ -4,8 +4,8 @@ import re, glob, os, sys
 import xml.etree.ElementTree as ET
 
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "res")
-LANGS = ["it", "es", "de", "fr", "pt", "el", "ru", "zh"]
-NEEDED = {"ru": {"one", "few", "many", "other"}, "zh": {"other"}}
+LANGS = ["it", "es", "de", "fr", "pt", "el", "ru", "zh", "vi"]
+NEEDED = {"ru": {"one", "few", "many", "other"}, "zh": {"other"}, "vi": {"other"}}
 FMT = re.compile(r"%(\d+\$)?[sd]")
 
 

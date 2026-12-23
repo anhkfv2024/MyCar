@@ -112,6 +112,22 @@
     <string name="car_dashboard_nothing_coming">未来一周没有日程。</string>
     <string name="car_dashboard_all_day">全天</string>
     <string name="car_dashboard_untitled">（无标题）</string>
+    <string name="car_dashboard_lunar">农历 %2$d/%1$d</string>
+    <string name="car_dashboard_lunar_leap">农历闰 %2$d/%1$d</string>
+    <string name="car_dashboard_speed_label">GPS 车速</string>
+    <string name="car_dashboard_speed_unit">km/h</string>
+    <string name="car_dashboard_speed_no_permission">在手机上允许位置权限以显示车速</string>
+    <string name="car_dashboard_speed_limit">超速提醒：%1$d km/h</string>
+    <string name="car_dashboard_speed_limit_off">超速提醒：关闭（点击设置）</string>
+    <string name="car_dashboard_speed_over">超过 %1$d km/h</string>
+    <string name="car_dashboard_shortcut_map">地图</string>
+    <string name="car_dashboard_shortcut_music">音乐</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">电话</string>
+    <string name="car_dashboard_customize">自定义仪表板</string>
+    <string name="car_dashboard_show_lunar">显示农历日期</string>
+    <string name="car_dashboard_show_speed">显示 GPS 车速</string>
+    <string name="car_dashboard_show_shortcuts">显示快捷按钮</string>
 
     <string name="car_weather_title">天气</string>
     <string name="car_weather_loading">正在获取天气…</string>

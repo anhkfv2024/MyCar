@@ -340,4 +340,14 @@
     <string name="music_needs_amazon">Απαιτεί Amazon Prime ή Amazon Music Unlimited.</string>
     <string name="music_needs_tidal">Απαιτεί συνδρομή στο TIDAL.</string>
     <string name="music_needs_qobuz">Απαιτεί συνδρομή στο Qobuz.</string>
+    <string name="music_import_cookies">Εισαγωγή cookies</string>
+    <string name="music_import_cookies_detail">Επικόλληση cookies από το πρόγραμμα περιήγησης (Netscape cookies.txt, JSON ή κεφαλίδα Cookie)</string>
+    <string name="music_import_cookies_title">%1$s: εισαγωγή cookies</string>
+    <string name="music_import_cookies_hint">Συνδεθείτε στο %1$s σε πρόγραμμα περιήγησης, εξαγάγετε τα cookies (cookies.txt, JSON από Cookie-Editor ή κεφαλίδα Cookie:) και επικολλήστε τα παρακάτω.</string>
+    <string name="music_import_cookies_paste">Επικόλληση</string>
+    <string name="music_import_cookies_button">Εισαγωγή</string>
+    <string name="music_import_cookies_done">Εισήχθησαν %1$d cookies για το %2$s.</string>
+    <string name="music_import_cookies_empty">Δεν βρέθηκαν κατάλληλα cookies. Ελέγξτε τη μορφή και δοκιμάστε ξανά.</string>
+    <string name="cinema_youtube_account">Λογαριασμός YouTube</string>
+    <string name="cinema_youtube_account_detail">Κοινός με το YouTube Music: εισαγάγετε cookies αν η Google αποκλείει τη σύνδεση στην εφαρμογή</string>
 </resources>

@@ -73,7 +73,8 @@
         <item>Thêm tuỳ chọn \"Giữ radio xe cho tới khi điện thoại phát nhạc\".</item>
         <item>Cải thiện xử lý âm thanh khi xe dùng loa cho thông báo riêng hoặc giọng chỉ đường.</item>
         <item>Spotify Web tự động phát khi bắt đầu chuyến đi.</item>
-        <item>Hiển thị thông báo rõ trên điện thoại nếu công cụ TTS thiếu giọng đọc.</item>
+        <item>Spotify Web và các dịch vụ nhạc: tự động phát không bị gián đoạn khi radio xe nhấn Phát trong lúc trang đang tải.</item>
+        <item>Hiển thị thông báo rõ trên điện thoại nếu công cụ TTS thiếu giọng đọc và tải mô hình giọng nói lớn theo dung lượng RAM.</item>
         <item>Tự tìm conversation agent dự phòng trong Home Assistant nếu cấu hình cũ bị mất.</item>
         <item>Chia sẻ màn hình giữ màn hình điện thoại sáng, tự xoay ngang và giữ nhạc phát trên xe.</item>
         <item>Hướng dẫn kiểm tra cáp USB và cổng USB-C trên GrapheneOS ngay trên Trang chủ.</item>
@@ -379,29 +380,73 @@
     </string-array>
     <!-- 0.3.00-alpha -->
     <string-array name="changelog_9">
-        <item>Hỗ trợ Android Auto không dây.</item>
-        <item>Tích hợp điều khiển giọng nói ngoại tuyến (chỉ đường, phát nhạc, mở app).</item>
-        <item>Hỗ trợ núm xoay điều khiển cho xe không cảm ứng.</item>
-        <item>Chọn truyền nhạc qua Bluetooth hoặc USB.</item>
-        <item>Đọc chỉ đường từng lối rẽ và hiển thị trên cụm đồng hồ.</item>
-        <item>Tự kiểm tra và cập nhật phiên bản mới.</item>
-        <item>Giảm một nửa dung lượng ứng dụng.</item>
+        <item>Android Auto không dây: ghép nối điện thoại với xe một lần và bỏ cáp ở nhà.</item>
+        <item>Tích hợp điều khiển giọng nói: nói \"chỉ đường tới cây xăng\", \"phát\" bài hát/nghệ sĩ hoặc mở ứng dụng theo tên.</item>
+        <item>\"Chỉ đường tới\" tự chọn địa điểm gần nhất và dừng ở màn hình bắt đầu để bạn chỉ cần nhấn Bắt đầu.</item>
+        <item>myCar chuyển giọng nói thành chữ ngay trên điện thoại không cần tài khoản Google. Tải mô hình giọng nói một lần khi thiết lập.</item>
+        <item>Hỗ trợ núm xoay điều khiển cho các xe không có màn hình cảm ứng.</item>
+        <item>Chọn cách phát nhạc ra xe: Bluetooth hoặc USB không độ trễ. myCar gợi ý ghép nối với xe ngay lần đầu.</item>
+        <item>Xe đọc chỉ đường từng lối rẽ từ ứng dụng bản đồ và hiển thị trên màn hình cụm đồng hồ khi có hỗ trợ.</item>
+        <item>Hiển thị bài đang phát và các nút thích, trộn bài, lặp lại riêng của ứng dụng nhạc.</item>
+        <item>Chọn kiểu dáng nút bấm trên màn hình xe, đổi bất cứ lúc nào trong cài đặt xe.</item>
+        <item>Điểm đến mới giữa lộ trình sẽ thay thế lộ trình cũ; đổi ứng dụng bản đồ sẽ kết thúc lộ trình cũ.</item>
+        <item>Xe cảnh báo khi điện thoại tắt vị trí GPS.</item>
+        <item>myCar tự tìm phiên bản mới và cài đặt cho bạn.</item>
+        <item>Nhiều xe hơn hỗ trợ phát nhạc qua USB, hình ảnh sắc nét hơn và cảm ứng chính xác hơn.</item>
+        <item>Trên GrapheneOS, myCar không còn cần chế độ tương thích exploit protection.</item>
+        <item>Dung lượng ứng dụng giảm đi một nửa.</item>
     </string-array>
     <!-- 0.2.00-alpha -->
     <string-array name="changelog_8">
-        <item>Nút Thoát đưa về màn hình gốc của xe.</item>
-        <item>Lắng nghe qua micrô của xe khi có hỗ trợ.</item>
-        <item>Hỗ trợ chế độ bản đồ đêm và bàn phím gõ trên điện thoại.</item>
-        <item>Tự ẩn thông tin vị trí và số serial xe trong nhật ký.</item>
+        <item>Nút Thoát đưa về màn hình gốc của xe. Chạm Android Auto trên xe để quay lại.</item>
+        <item>myCar lắng nghe qua micrô của xe khi có hỗ trợ nên dùng giọng nói được cả khi để điện thoại trong túi.</item>
+        <item>Phản hồi bằng giọng nói tự gửi khi hết thanh đếm ngược, kể cả khi có tiếng ồn. Nói \"huỷ\" hoặc \"đổi lại\" trước đó nếu cần.</item>
+        <item>Bản đồ tự chuyển sang chế độ tối khi xe bật chế độ đêm.</item>
+        <item>Bản đồ đang di chuyển không còn làm màn hình xe phản hồi chạm bị chậm.</item>
+        <item>myCar hỏi quyền gửi âm thanh ngay khi kết nối để video trên trình duyệt cũng phát ra xe.</item>
+        <item>Các xe hỗ trợ nhiều loại âm thanh nhạc (như Dacia Jogger 2022) phát tiếng trở lại bình thường.</item>
+        <item>Khi màn hình xe hiện bàn phím, bạn có thể gõ trên điện thoại thay thế; bàn phím xe cũng cao hơn.</item>
+        <item>Mọi màn hình trên xe đều có nút quay lại.</item>
+        <item>Biểu tượng ứng dụng hiển thị trạng thái tương thích. Metrolist hoạt động tốt với dấu tích xanh.</item>
+        <item>LIVI kết nối lại được và cảm ứng hoạt động trên xe có màn hình phụ.</item>
+        <item>Giao diện Cài đặt trên điện thoại được bố trí mới với Có gì mới và hướng dẫn thiết lập ở trên cùng.</item>
+        <item>Bạn có thể chọn gửi ghi chú sử dụng ẩn danh để giúp dự án (mặc định tắt).</item>
+        <item>Tính năng tìm kiếm trong ứng dụng nhạc chuyển vào Cài đặt &gt; Tính năng thử nghiệm.</item>
+        <item>Trong Cài đặt &gt; Âm thanh đa phương tiện, các lựa chọn đổi thành Âm thanh điện thoại và Âm thanh xe.</item>
+        <item>Nhật ký tự loại bỏ vị trí và số serial của xe.</item>
     </string-array>
     <!-- 0.1.10-alpha -->
     <string-array name="changelog_7">
-        <item>Phân nhóm ứng dụng trên màn hình chính và cho phép sắp xếp.</item>
-        <item>Bản đồ mượt hơn, giữ trạng thái khi chuyển màn hình.</item>
-        <item>Căn chỉnh hình ảnh vừa màn hình xe rộng.</item>
+        <item>Trình khởi chạy gom nhóm ứng dụng: Điện thoại, Bản đồ, Âm nhạc, Nhắn tin, Web, Chia sẻ màn hình và Cài đặt.</item>
+        <item>Nhấn giữ ứng dụng rồi chọn Dịch trái hoặc Dịch phải để sắp xếp vị trí.</item>
+        <item>MapQuest và Flitsmeister hoạt động trên myCar và hiện dấu tích xanh.</item>
+        <item>Spotify chỉ hiện một ô; nếu chưa mở trên điện thoại thì nhấn Mở Spotify để khởi động.</item>
+        <item>Vuốt bản đồ có quán tính trượt mượt như Android Auto.</item>
+        <item>Bản đồ giữ nguyên vị trí cũ khi bạn quay lại từ màn hình khác.</item>
+        <item>Ô tìm kiếm trên ứng dụng bản đồ lớn và dễ đọc hơn.</item>
+        <item>Ứng dụng bản đồ giữ đúng biểu tượng trên các nút sau khi cập nhật.</item>
+        <item>Khi myCar hỏi \"Bạn có muốn trả lời không?\", có thanh thời gian lắng nghe và tự dừng khi bạn nói.</item>
+        <item>myCar căn hình ảnh vừa màn hình xe rộng và tránh phần mép bị xe cắt mất.</item>
+        <item>myCar trả lời đúng các bước kiểm tra kết nối của xe (sửa lỗi một số xe như Audi bị ngắt sau 1 giây).</item>
+        <item>Google Maps không còn hiện nhầm là ứng dụng nhắn tin.</item>
     </string-array>
     <!-- 0.1.0-alpha -->
     <string-array name="changelog_6">
-        <item>Bản phát hành đầu tiên: tin nhắn, giọng nói ngoại tuyến, bản đồ, điều khiển vô-lăng và cuộc gọi Bluetooth.</item>
+        <item>Ứng dụng nhắn tin như Signal và Molly mở thẳng vào danh sách trò chuyện gần đây.</item>
+        <item>myCar đọc to tin nhắn và cho phép trả lời bằng giọng nói, huỷ/đổi trước khi gửi hoặc chọn trả lời nhanh.</item>
+        <item>Giọng nói chạy trên mọi điện thoại kể cả GrapheneOS vì myCar tự xử lý ngoại tuyến không cần tài khoản Google.</item>
+        <item>Tin nhắn mới hiện dạng thẻ nhỏ ở góc trên phải kèm thanh đếm ngược thời gian đóng/gửi.</item>
+        <item>Chỉ tin nhắn, cuộc gọi nhỡ, báo thức và nhắc nhở mới bật popup; các thông báo khác nằm trên Bảng tin.</item>
+        <item>Bản đồ vẫn được giữ tải sẵn khi chuyển màn hình nên không bị chớp đen.</item>
+        <item>Ứng dụng bản đồ vẽ ổn định hơn và giữ kết nối khi khoá màn hình điện thoại.</item>
+        <item>Nút Trang chủ hiện ứng dụng bản đồ nên không còn bị lặp hai lần.</item>
+        <item>Thông tin lối rẽ tiếp theo hiển thị trên thanh điều hướng khi rời khỏi bản đồ.</item>
+        <item>Hỗ trợ phím cứng vô-lăng, núm xoay và D-pad.</item>
+        <item>Xem đầy đủ tên bài hát và nghệ sĩ trên thanh điều hướng tại Cài đặt &gt; Trình phát trên thanh điều hướng &gt; Tên bài hát.</item>
+        <item>Chọn dặm hoặc kilômét tại Cài đặt &gt; Đơn vị.</item>
+        <item>Dùng thử trợ lý giọng nói và dữ liệu cảm biến xe trong Cài đặt &gt; Tính năng thử nghiệm.</item>
+        <item>Nhật ký giờ ghi rõ lý do xe kết thúc kết nối.</item>
+        <item>Spotify, Waze và Google Messages bản mới chỉ chấp nhận Android Auto chính chủ; Spotify vẫn phát qua trình phát của myCar.</item>
+        <item>Cuộc gọi đi qua Bluetooth của xe giống Android Auto; hãy ghép nối Bluetooth để nghe qua loa xe.</item>
     </string-array>
 </resources>

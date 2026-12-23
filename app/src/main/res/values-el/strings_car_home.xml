@@ -113,6 +113,22 @@
     <string name="car_dashboard_nothing_coming">Τίποτα την επόμενη εβδομάδα.</string>
     <string name="car_dashboard_all_day">Ολοήμερο</string>
     <string name="car_dashboard_untitled">(χωρίς τίτλο)</string>
+    <string name="car_dashboard_lunar">%1$d/%2$d σεληνιακό</string>
+    <string name="car_dashboard_lunar_leap">%1$d/%2$d (εμβ.) σεληνιακό</string>
+    <string name="car_dashboard_speed_label">Ταχύτητα GPS</string>
+    <string name="car_dashboard_speed_unit">km/h</string>
+    <string name="car_dashboard_speed_no_permission">Επιτρέψτε την τοποθεσία στο τηλέφωνο για εμφάνιση ταχύτητας</string>
+    <string name="car_dashboard_speed_limit">Ειδοποίηση: %1$d km/h</string>
+    <string name="car_dashboard_speed_limit_off">Ειδοποίηση: ανενεργή (πατήστε για ρύθμιση)</string>
+    <string name="car_dashboard_speed_over">Πάνω από %1$d km/h</string>
+    <string name="car_dashboard_shortcut_map">Χάρτης</string>
+    <string name="car_dashboard_shortcut_music">Μουσική</string>
+    <string name="car_dashboard_shortcut_cinema">Cinema</string>
+    <string name="car_dashboard_shortcut_phone">Τηλέφωνο</string>
+    <string name="car_dashboard_customize">Προσαρμογή πίνακα</string>
+    <string name="car_dashboard_show_lunar">Εμφάνιση σεληνιακής ημερομηνίας</string>
+    <string name="car_dashboard_show_speed">Εμφάνιση ταχύτητας GPS</string>
+    <string name="car_dashboard_show_shortcuts">Εμφάνιση γρήγορων συντομεύσεων</string>
 
     <string name="car_weather_title">Καιρός</string>
     <string name="car_weather_loading">Λήψη του καιρού…</string>

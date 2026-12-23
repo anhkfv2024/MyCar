@@ -337,4 +337,14 @@
     <string name="music_needs_amazon">需要 Amazon Prime 或 Amazon Music Unlimited。</string>
     <string name="music_needs_tidal">需要订阅 TIDAL。</string>
     <string name="music_needs_qobuz">需要订阅 Qobuz。</string>
+    <string name="music_import_cookies">导入 Cookie</string>
+    <string name="music_import_cookies_detail">粘贴浏览器导出的 Cookie（Netscape cookies.txt、JSON 或 Cookie 请求头）</string>
+    <string name="music_import_cookies_title">%1$s：导入 Cookie</string>
+    <string name="music_import_cookies_hint">在浏览器中登录 %1$s，导出 Cookie（cookies.txt、Cookie-Editor 的 JSON 或 Cookie: 请求头），然后粘贴在下方。</string>
+    <string name="music_import_cookies_paste">粘贴</string>
+    <string name="music_import_cookies_button">导入</string>
+    <string name="music_import_cookies_done">已为 %2$s 导入 %1$d 个 Cookie。</string>
+    <string name="music_import_cookies_empty">未找到匹配的 Cookie，请检查格式后重试。</string>
+    <string name="cinema_youtube_account">YouTube 账号</string>
+    <string name="cinema_youtube_account_detail">与 YouTube Music 共用：若 Google 阻止应用内登录，可导入 Cookie</string>
 </resources>

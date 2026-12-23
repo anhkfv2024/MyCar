@@ -340,4 +340,14 @@
     <string name="music_needs_amazon">Serve Amazon Prime o Amazon Music Unlimited.</string>
     <string name="music_needs_tidal">Serve un abbonamento a TIDAL.</string>
     <string name="music_needs_qobuz">Serve un abbonamento a Qobuz.</string>
+    <string name="music_import_cookies">Importa i cookie</string>
+    <string name="music_import_cookies_detail">Incolla i cookie dal browser (cookies.txt Netscape, JSON o intestazione Cookie)</string>
+    <string name="music_import_cookies_title">%1$s: importa i cookie</string>
+    <string name="music_import_cookies_hint">Accedi a %1$s in un browser, esporta i cookie (cookies.txt, JSON da Cookie-Editor o intestazione Cookie:) e incollali qui sotto.</string>
+    <string name="music_import_cookies_paste">Incolla</string>
+    <string name="music_import_cookies_button">Importa</string>
+    <string name="music_import_cookies_done">Importati %1$d cookie per %2$s.</string>
+    <string name="music_import_cookies_empty">Nessun cookie valido trovato. Controlla il formato e riprova.</string>
+    <string name="cinema_youtube_account">Account YouTube</string>
+    <string name="cinema_youtube_account_detail">Condiviso con YouTube Music: importa i cookie se Google blocca l\'accesso nell\'app</string>
 </resources>
