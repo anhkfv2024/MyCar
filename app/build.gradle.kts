@@ -38,9 +38,9 @@ android {
         applicationId = "io.github.sirionero.mycar"
         minSdk = 31
         targetSdk = 37
-        versionCode = 60
+        versionCode = 61
         // -PmyCarVersionName=0.1.99-test makes a build that thinks it's older, to try the updater.
-        versionName = project.findProperty("myCarVersionName")?.toString() ?: "1.0.0"
+        versionName = project.findProperty("myCarVersionName")?.toString() ?: "1.0.1"
         manifestPlaceholders["appLabel"] = "myCar"
         // Where opted-in phones send their daily usage note: the stats-worker/ Worker's address,
         // set as myCarStatsUrl in gradle.properties. Left empty, nothing is ever sent.
@@ -66,7 +66,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

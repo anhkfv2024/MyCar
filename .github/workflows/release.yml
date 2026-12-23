@@ -46,7 +46,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Write signing key and properties
-        id: sign
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
@@ -54,8 +53,7 @@ jobs:
           KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "No signing key in secrets: building debug-signed installable APK."
+            echo "No signing key in secrets: assembleRelease will use the default debug keystore."
             exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > mycar-release.jks
@@ -65,50 +63,34 @@ jobs:
           keyAlias=$KEYSTORE_KEY_ALIAS
           keyPassword=$KEYSTORE_KEY_PASSWORD
           EOF
-          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build release APK
         env:
           VERSION_NAME: ${{ steps.kind.outputs.version }}
           EXPERIMENTAL: ${{ steps.kind.outputs.kind != 'normal' }}
-          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           # Under the tag's name, and told whether it is an experimental release: with no update
           # channel chosen, an experimental build follows the experimental releases.
           test -n "$VERSION_NAME" || { echo "no name to build under"; exit 1; }
-          if [ "$SIGNED" = "true" ]; then
-            ./gradlew :app:assembleRelease "-PmyCarVersionName=$VERSION_NAME" "-PmyCarExperimental=$EXPERIMENTAL" --no-daemon
-          else
-            ./gradlew :app:assembleDebug "-PmyCarVersionName=$VERSION_NAME" "-PmyCarExperimental=$EXPERIMENTAL" --no-daemon
-          fi
+          ./gradlew :app:assembleRelease "-PmyCarVersionName=$VERSION_NAME" "-PmyCarExperimental=$EXPERIMENTAL" --no-daemon
 
       - name: Locate APK
         id: apk
         env:
           VERSION_NAME: ${{ steps.kind.outputs.version }}
-          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
-          if [ "$SIGNED" = "true" ]; then
-            apk=build/myCar-release.apk
-            test -f "$apk" || { echo "no APK at $apk"; ls -R build | head -50; exit 1; }
-            echo "path=$apk" >> "$GITHUB_OUTPUT"
-            map=$(find build -path '*mapping/release/mapping.txt' | head -1)
-            test -n "$map" || { echo "no R8 mapping"; exit 1; }
-            cp "$map" "build/myCar-${GITHUB_REF_NAME}-mapping.txt"
-            {
-              echo "files<<EOF"
-              echo "$apk"
-              echo "build/myCar-${GITHUB_REF_NAME}-mapping.txt"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          else
-            src=build/myCar-debug.apk
-            test -f "$src" || { echo "no APK at $src"; ls -R build | head -50; exit 1; }
-            apk="build/myCar-${GITHUB_REF_NAME}-debug.apk"
-            cp "$src" "$apk"
-            echo "path=$apk" >> "$GITHUB_OUTPUT"
-            echo "files=$apk" >> "$GITHUB_OUTPUT"
-          fi
+          apk=build/myCar-release.apk
+          test -f "$apk" || { echo "no APK at $apk"; ls -R build | head -50; exit 1; }
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          map=$(find build -path '*mapping/release/mapping.txt' | head -1)
+          test -n "$map" || { echo "no R8 mapping"; exit 1; }
+          cp "$map" "build/myCar-${GITHUB_REF_NAME}-mapping.txt"
+          {
+            echo "files<<EOF"
+            echo "$apk"
+            echo "build/myCar-${GITHUB_REF_NAME}-mapping.txt"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
           aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)
           badge=""
           if [ -n "$aapt" ]; then badge=$("$aapt" dump badging "$apk" 2>/dev/null | head -1 || true); fi
