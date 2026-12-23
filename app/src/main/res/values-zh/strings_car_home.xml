@@ -224,4 +224,15 @@
     <string name="car_theme_keycap">键帽</string>
     <string name="car_theme_tactile">触感</string>
     <string name="car_theme_flat">扁平</string>
+    <string name="car_wallpaper_custom">自定义</string>
+    <string name="car_wallpaper_external_label">外部来源</string>
+    <string name="car_wallpaper_pick_gallery">相册</string>
+    <string name="car_wallpaper_bing_daily">在线高清 (Bing)</string>
+    <string name="car_wallpaper_from_url">从链接</string>
+    <string name="car_wallpaper_auto_daily">每天自动更新 Bing 壁纸</string>
+    <string name="car_wallpaper_dim">压暗: %1$d%%</string>
+    <string name="car_wallpaper_blur">模糊: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">壁纸链接</string>
+    <string name="car_wallpaper_url_hint">图片链接 (https://…)</string>
+    <string name="car_wallpaper_load_failed">无法加载图片。</string>
 </resources>

@@ -227,4 +227,15 @@
     <string name="car_theme_keycap">Клавиши</string>
     <string name="car_theme_tactile">Объёмный</string>
     <string name="car_theme_flat">Плоский</string>
+    <string name="car_wallpaper_custom">Свои обои</string>
+    <string name="car_wallpaper_external_label">Внешний источник</string>
+    <string name="car_wallpaper_pick_gallery">Галерея</string>
+    <string name="car_wallpaper_bing_daily">Онлайн HD (Bing)</string>
+    <string name="car_wallpaper_from_url">По URL</string>
+    <string name="car_wallpaper_auto_daily">Обновлять обои Bing ежедневно</string>
+    <string name="car_wallpaper_dim">Затемнение: %1$d%%</string>
+    <string name="car_wallpaper_blur">Размытие: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">URL обоев</string>
+    <string name="car_wallpaper_url_hint">URL изображения (https://…)</string>
+    <string name="car_wallpaper_load_failed">Не удалось загрузить изображение.</string>
 </resources>

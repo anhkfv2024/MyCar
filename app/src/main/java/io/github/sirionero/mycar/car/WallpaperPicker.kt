@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.mycar.R
+import io.github.sirionero.mycar.car.design.ExternalWallpaper
 import io.github.sirionero.mycar.car.design.MyCarRadius
 import io.github.sirionero.mycar.car.design.Wallpaper
 import io.github.sirionero.mycar.car.design.WallpaperBackground
@@ -39,11 +40,15 @@ import io.github.sirionero.mycar.car.design.Wallpapers
 @Composable
 internal fun WallpaperPicker() {
     val current by WallpaperSetting.current.collectAsState()
+    val customBitmap by ExternalWallpaper.bitmap.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.car_wallpaper_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         SwatchStrip(stringResource(R.string.car_wallpaper_still)) {
             Swatch(Wallpapers.NONE, stringResource(R.string.car_wallpaper_none), current) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            }
+            if (customBitmap != null) {
+                WallpaperSwatch(Wallpapers.custom, current)
             }
             Wallpapers.all.filter { it.motion == null }.forEach { WallpaperSwatch(it, current) }
         }

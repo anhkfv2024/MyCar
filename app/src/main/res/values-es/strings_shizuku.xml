@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Se ejecuta en una pantalla virtual de Shizuku - sin compartir pantalla del teléfono.</string>
     <string name="shizuku_stage_apps">Apps</string>
     <string name="shizuku_stage_touch_denied">Toque bloqueado por el sistema. En Xiaomi/MIUI/HyperOS, activa Depuración USB (Ajustes de seguridad) en Opciones de desarrollador.</string>
+    <string name="shizuku_split_button">Dividir</string>
+    <string name="shizuku_split_pick_prompt">Elige una app para el segundo panel</string>
+    <string name="shizuku_split_swap">Intercambiar</string>
+    <string name="shizuku_split_single">Una pantalla</string>
 </resources>

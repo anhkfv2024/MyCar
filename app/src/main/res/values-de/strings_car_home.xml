@@ -225,4 +225,15 @@
     <string name="car_theme_keycap">Tastenkappe</string>
     <string name="car_theme_tactile">Taktil</string>
     <string name="car_theme_flat">Flach</string>
+    <string name="car_wallpaper_custom">Eigenes</string>
+    <string name="car_wallpaper_external_label">Externe Quelle</string>
+    <string name="car_wallpaper_pick_gallery">Galerie</string>
+    <string name="car_wallpaper_bing_daily">Online HD (Bing)</string>
+    <string name="car_wallpaper_from_url">Von URL</string>
+    <string name="car_wallpaper_auto_daily">Bing-Hintergrund täglich aktualisieren</string>
+    <string name="car_wallpaper_dim">Abdunkeln: %1$d%%</string>
+    <string name="car_wallpaper_blur">Unschärfe: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">Hintergrund-URL</string>
+    <string name="car_wallpaper_url_hint">Bild-URL (https://…)</string>
+    <string name="car_wallpaper_load_failed">Bild konnte nicht geladen werden.</string>
 </resources>

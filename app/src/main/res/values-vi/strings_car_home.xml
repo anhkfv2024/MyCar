@@ -224,4 +224,15 @@
     <string name="car_theme_keycap">Keycap</string>
     <string name="car_theme_tactile">Nổi 3D</string>
     <string name="car_theme_flat">Phẳng</string>
+    <string name="car_wallpaper_custom">Tùy chỉnh</string>
+    <string name="car_wallpaper_external_label">Nguồn bên ngoài</string>
+    <string name="car_wallpaper_pick_gallery">Thư viện ảnh</string>
+    <string name="car_wallpaper_bing_daily">Ảnh Online (Bing HD)</string>
+    <string name="car_wallpaper_from_url">Từ URL</string>
+    <string name="car_wallpaper_auto_daily">Tự đổi ảnh Bing mỗi ngày</string>
+    <string name="car_wallpaper_dim">Độ tối: %1$d%%</string>
+    <string name="car_wallpaper_blur">Độ mờ: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">URL hình nền</string>
+    <string name="car_wallpaper_url_hint">Đường dẫn ảnh (https://…)</string>
+    <string name="car_wallpaper_load_failed">Không tải được hình ảnh.</string>
 </resources>

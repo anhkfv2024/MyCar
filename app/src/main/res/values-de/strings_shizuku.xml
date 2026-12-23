@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Läuft direkt auf einem virtuellen Shizuku-Display - keine Bildschirmfreigabe nötig.</string>
     <string name="shizuku_stage_apps">Apps</string>
     <string name="shizuku_stage_touch_denied">Touch vom System blockiert. Auf Xiaomi/MIUI/HyperOS USB-Debugging (Sicherheitseinstellungen) in den Entwickleroptionen aktivieren.</string>
+    <string name="shizuku_split_button">Teilen</string>
+    <string name="shizuku_split_pick_prompt">App für den zweiten Bereich wählen</string>
+    <string name="shizuku_split_swap">Tauschen</string>
+    <string name="shizuku_split_single">Einzelansicht</string>
 </resources>

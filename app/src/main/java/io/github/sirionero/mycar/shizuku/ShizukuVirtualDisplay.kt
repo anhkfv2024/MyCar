@@ -9,9 +9,11 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
+import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.BuildConfig
 import io.github.sirionero.mycar.MyCarLog
 import java.util.concurrent.Executors
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
@@ -29,43 +31,75 @@ import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
 /**
- * Client-side manager for a privileged Shizuku [ShizukuDisplayService] `VirtualDisplay`.
+ * Client-side manager for up to two concurrent Shizuku [ShizukuDisplayService] `VirtualDisplay`s
+ * supporting both single-app projection and side-by-side Dual-App Split-Screen.
  *
- * Keeps the virtual display alive when the user switches away to another car tab (e.g. Music or
- * Dashboard) by only detaching the `TextureView`'s [Surface] in [detachSurface], and releases it
- * when the user taps Close or when the car session / preview ends ([close]).
+ * Keeps virtual displays alive when switching to another car tab (only detaching each slot's
+ * `Surface` in [detachSurface]) and releases them cleanly via [closeSlot] / [close].
  */
 internal object ShizukuVirtualDisplay {
 
+    enum class Slot { PRIMARY, SECONDARY }
+    enum class PickerTarget { PRIMARY, SECONDARY }
+
+    val SPLIT_RATIOS = listOf(0.5f, 0.6f, 0.7f, 0.4f)
+    private const val DEFAULT_SPLIT_RATIO = 0.6f
+    private const val KEY_SPLIT_RATIO = "shizuku_split_ratio"
     private const val BIND_TIMEOUT_MS = 15_000L
+
+    /** Cycles through [SPLIT_RATIOS]: `0.5 -> 0.6 -> 0.7 -> 0.4 -> 0.5`. */
+    fun nextSplitRatio(current: Float): Float {
+        val idx = SPLIT_RATIOS.indices.minByOrNull { abs(SPLIT_RATIOS[it] - current) } ?: 0
+        return SPLIT_RATIOS[(idx + 1) % SPLIT_RATIOS.size]
+    }
+
+    /** Formats a split ratio fraction as `"60:40"`. */
+    fun formatSplitRatio(ratio: Float): String {
+        val left = (ratio * 100f).roundToInt().coerceIn(10, 90)
+        return "$left:${100 - left}"
+    }
+
+    private class SlotHolder {
+        @Volatile var displayId: Int = -1
+        @Volatile var launchedPackage: String? = null
+        @Volatile var attachedTexture: SurfaceTexture? = null
+        @Volatile var attachedSurface: Surface? = null
+        @Volatile var downX: Float = 0f
+        @Volatile var downY: Float = 0f
+        @Volatile var downMs: Long = 0L
+        val loading = MutableStateFlow(false)
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val bindMutex = Mutex()
     private val inputExecutor = Executors.newSingleThreadExecutor()
 
-    private val _activePackage = MutableStateFlow<String?>(null)
-    val activePackage: StateFlow<String?> = _activePackage.asStateFlow()
+    private val primaryHolder = SlotHolder()
+    private val secondaryHolder = SlotHolder()
 
-    private val _showingGrid = MutableStateFlow(false)
-    val showingGrid: StateFlow<Boolean> = _showingGrid.asStateFlow()
+    private val _primaryPackage = MutableStateFlow<String?>(null)
+    val primaryPackage: StateFlow<String?> = _primaryPackage.asStateFlow()
+    val activePackage: StateFlow<String?> get() = primaryPackage
 
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+    private val _secondaryPackage = MutableStateFlow<String?>(null)
+    val secondaryPackage: StateFlow<String?> = _secondaryPackage.asStateFlow()
+
+    private val _swapped = MutableStateFlow(false)
+    val swapped: StateFlow<Boolean> = _swapped.asStateFlow()
+
+    private val _splitRatio = MutableStateFlow(DEFAULT_SPLIT_RATIO)
+    val splitRatio: StateFlow<Float> = _splitRatio.asStateFlow()
+
+    private val _pickerTarget = MutableStateFlow<PickerTarget?>(null)
+    val pickerTarget: StateFlow<PickerTarget?> = _pickerTarget.asStateFlow()
 
     private val _touchDenied = MutableStateFlow(false)
     val touchDenied: StateFlow<Boolean> = _touchDenied.asStateFlow()
 
+    private var prefsLoaded = false
+
     @Volatile
     private var service: IShizukuDisplayService? = null
-
-    @Volatile
-    private var displayId: Int = -1
-
-    @Volatile
-    private var launchedPackage: String? = null
-
-    @Volatile
-    private var attachedSurface: Surface? = null
 
     @Volatile
     private var boundArgs: Shizuku.UserServiceArgs? = null
@@ -73,25 +107,46 @@ internal object ShizukuVirtualDisplay {
     @Volatile
     private var boundConn: ServiceConnection? = null
 
-    @Volatile
-    private var lastTouchDownX = 0f
-
-    @Volatile
-    private var lastTouchDownY = 0f
-
-    @Volatile
-    private var lastTouchDownMs = 0L
-
     init {
         runCatching {
             Shizuku.addBinderDeadListener {
                 MyCarLog.w("shizuku: binder died - resetting virtual display state")
                 service = null
-                displayId = -1
-                launchedPackage = null
+                resetHolderIds(primaryHolder)
+                resetHolderIds(secondaryHolder)
                 boundConn = null
-                _loading.value = false
             }
+        }
+    }
+
+    private fun holder(slot: Slot): SlotHolder =
+        if (slot == Slot.PRIMARY) primaryHolder else secondaryHolder
+
+    private fun packageFor(slot: Slot): String? =
+        if (slot == Slot.PRIMARY) _primaryPackage.value else _secondaryPackage.value
+
+    private fun setPackageFor(slot: Slot, pkg: String?) {
+        if (slot == Slot.PRIMARY) _primaryPackage.value = pkg else _secondaryPackage.value = pkg
+    }
+
+    private fun resetHolderIds(h: SlotHolder) {
+        h.displayId = -1
+        h.launchedPackage = null
+        h.loading.value = false
+    }
+
+    fun loading(slot: Slot): StateFlow<Boolean> = holder(slot).loading.asStateFlow()
+
+    fun loadPrefs(context: Context) {
+        if (prefsLoaded) return
+        prefsLoaded = true
+        val saved = AppSettings.getString(
+            context.applicationContext,
+            KEY_SPLIT_RATIO,
+            DEFAULT_SPLIT_RATIO.toString(),
+        ).toFloatOrNull()
+        if (saved != null && saved in 0.25f..0.75f) {
+            _splitRatio.value = saved
         }
     }
 
@@ -101,8 +156,8 @@ internal object ShizukuVirtualDisplay {
             return existing
         }
         service = null
-        displayId = -1
-        launchedPackage = null
+        resetHolderIds(primaryHolder)
+        resetHolderIds(secondaryHolder)
         if (!ShizukuHelper.isReady()) return null
 
         val appPkg = context.applicationContext.packageName
@@ -129,8 +184,8 @@ internal object ShizukuVirtualDisplay {
             override fun onServiceDisconnected(name: ComponentName?) {
                 MyCarLog.w("shizuku: display user service disconnected")
                 service = null
-                displayId = -1
-                launchedPackage = null
+                resetHolderIds(primaryHolder)
+                resetHolderIds(secondaryHolder)
             }
         }
 
@@ -157,41 +212,57 @@ internal object ShizukuVirtualDisplay {
         return connected
     }
 
-    /**
-     * Switches the stage to show [packageName] on the Shizuku virtual display. If the display is
-     * already attached with a live surface, launches immediately; otherwise [attachSurface] will
-     * create the display and launch once the `TextureView` reports its surface.
-     */
-    fun open(context: Context, packageName: String, onFallbackMirror: () -> Unit) {
-        val appContext = context.applicationContext
-        _activePackage.value = packageName
-        _showingGrid.value = false
-        _touchDenied.value = false
-        _loading.value = true
+    /** Opens [packageName] in [slot]. Prevents launching the exact same package in both panes. */
+    fun openInSlot(context: Context, slot: Slot, packageName: String, onFallbackMirror: () -> Unit) {
+        loadPrefs(context)
+        val other = if (slot == Slot.PRIMARY) Slot.SECONDARY else Slot.PRIMARY
+        if (packageFor(other) == packageName) {
+            if (_primaryPackage.value != null && _secondaryPackage.value != null) {
+                swapPanes()
+            }
+            _pickerTarget.value = null
+            return
+        }
 
-        val currentDisplay = displayId
-        if (currentDisplay > 0 && attachedSurface != null) {
+        val appContext = context.applicationContext
+        val h = holder(slot)
+        setPackageFor(slot, packageName)
+        _pickerTarget.value = null
+        _touchDenied.value = false
+        h.loading.value = true
+
+        val currentDisplay = h.displayId
+        if (currentDisplay > 0 && h.attachedSurface != null) {
             scope.launch {
                 val svc = ensureService(appContext)
                 if (svc == null) {
-                    fallbackToMirror(onFallbackMirror)
+                    if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                        fallbackToMirror(onFallbackMirror)
+                    } else {
+                        h.loading.value = false
+                    }
                     return@launch
                 }
                 val ok = runCatching { svc.launchPackage(packageName, currentDisplay) }.getOrDefault(false)
                 if (ok) {
-                    launchedPackage = packageName
-                    _loading.value = false
+                    h.launchedPackage = packageName
+                    h.loading.value = false
                 } else {
                     MyCarLog.w("shizuku: launchPackage($packageName, $currentDisplay) failed: ${runCatching { svc.lastError() }.getOrNull()}")
-                    fallbackToMirror(onFallbackMirror)
+                    if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                        fallbackToMirror(onFallbackMirror)
+                    } else {
+                        h.loading.value = false
+                    }
                 }
             }
         }
     }
 
-    /** Attaches the `TextureView`'s [SurfaceTexture], creating the virtual display if needed. */
+    /** Attaches a `TextureView`'s [SurfaceTexture] to [slot], creating its display if needed. */
     fun attachSurface(
         context: Context,
+        slot: Slot,
         texture: SurfaceTexture,
         width: Int,
         height: Int,
@@ -200,67 +271,81 @@ internal object ShizukuVirtualDisplay {
     ) {
         if (width <= 0 || height <= 0) return
         val appContext = context.applicationContext
-        val targetPkg = _activePackage.value ?: return
+        val targetPkg = packageFor(slot) ?: return
         val safeDpi = dpi.coerceAtLeast(120)
+        val h = holder(slot)
 
-        releaseLocalSurface()
+        releaseLocalSurface(h)
         val surface = Surface(texture)
-        attachedSurface = surface
-        _loading.value = true
+        h.attachedTexture = texture
+        h.attachedSurface = surface
+        h.loading.value = true
 
         scope.launch {
             val svc = ensureService(appContext)
             if (svc == null) {
-                MyCarLog.w("shizuku: user service unavailable - falling back to mirror")
-                fallbackToMirror(onFallbackMirror)
+                MyCarLog.w("shizuku: user service unavailable for $slot")
+                if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                    fallbackToMirror(onFallbackMirror)
+                } else {
+                    h.loading.value = false
+                }
                 return@launch
             }
 
-            if (attachedSurface !== surface) {
+            if (h.attachedSurface !== surface) {
                 runCatching { surface.release() }
                 return@launch
             }
 
-            var currentDisplay = displayId
+            var currentDisplay = h.displayId
             if (currentDisplay <= 0) {
                 currentDisplay = runCatching {
                     svc.createDisplay(surface, width, height, safeDpi)
                 }.getOrDefault(-1)
                 if (currentDisplay <= 0) {
                     val err = runCatching { svc.lastError() }.getOrNull()
-                    MyCarLog.e("shizuku: createDisplay(${width}x$height@$safeDpi) failed: $err")
-                    fallbackToMirror(onFallbackMirror)
+                    MyCarLog.e("shizuku: createDisplay($slot ${width}x$height@$safeDpi) failed: $err")
+                    if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                        fallbackToMirror(onFallbackMirror)
+                    } else {
+                        closeSlot(slot)
+                    }
                     return@launch
                 }
-                displayId = currentDisplay
-                launchedPackage = null
-                MyCarLog.i("shizuku: virtual display ready id=$currentDisplay (${width}x$height@$safeDpi)")
+                h.displayId = currentDisplay
+                h.launchedPackage = null
+                MyCarLog.i("shizuku: virtual display ready slot=$slot id=$currentDisplay (${width}x$height@$safeDpi)")
             } else {
                 runCatching {
                     svc.setDisplaySurface(currentDisplay, surface)
                     svc.resizeDisplay(currentDisplay, width, height, safeDpi)
                 }.onFailure {
-                    MyCarLog.w("shizuku: reattach surface failed: ${it.message}")
+                    MyCarLog.w("shizuku: reattach surface failed for $slot: ${it.message}")
                 }
             }
 
-            if (launchedPackage != targetPkg) {
-                val ok = runCatching { svc.launchPackage(targetPkg, currentDisplay) }.getOrDefault(false)
+            val latestPkg = packageFor(slot) ?: targetPkg
+            if (h.launchedPackage != latestPkg) {
+                val ok = runCatching { svc.launchPackage(latestPkg, currentDisplay) }.getOrDefault(false)
                 if (!ok) {
                     val err = runCatching { svc.lastError() }.getOrNull()
-                    MyCarLog.w("shizuku: launchPackage($targetPkg, $currentDisplay) failed: $err")
-                    fallbackToMirror(onFallbackMirror)
-                    return@launch
+                    MyCarLog.w("shizuku: launchPackage($latestPkg, $currentDisplay) failed: $err")
+                    if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                        fallbackToMirror(onFallbackMirror)
+                        return@launch
+                    }
+                } else {
+                    h.launchedPackage = latestPkg
                 }
-                launchedPackage = targetPkg
             }
-            _loading.value = false
+            h.loading.value = false
         }
     }
 
-    /** Resizes the active virtual display to match the `TextureView` dimensions. */
-    fun resize(width: Int, height: Int, dpi: Int) {
-        val currentDisplay = displayId
+    /** Resizes [slot]'s active virtual display to match its `TextureView` bounds. */
+    fun resize(slot: Slot, width: Int, height: Int, dpi: Int) {
+        val currentDisplay = holder(slot).displayId
         if (currentDisplay <= 0 || width <= 0 || height <= 0) return
         val safeDpi = dpi.coerceAtLeast(120)
         scope.launch {
@@ -268,25 +353,27 @@ internal object ShizukuVirtualDisplay {
         }
     }
 
-    /** Detaches only the local [Surface] so switching car tabs keeps the app running. */
-    fun detachSurface() {
-        val currentDisplay = displayId
+    /**
+     * Detaches [texture] only if it is still the active texture for [slot], preventing a departing
+     * `TextureView` from clearing a newly attached or promoted surface.
+     */
+    fun detachSurface(slot: Slot, texture: SurfaceTexture) {
+        val h = holder(slot)
+        if (h.attachedTexture !== texture) return
+        val currentDisplay = h.displayId
         if (currentDisplay > 0) {
             val svc = service
             scope.launch {
                 runCatching { svc?.setDisplaySurface(currentDisplay, null) }
             }
         }
-        releaseLocalSurface()
+        releaseLocalSurface(h)
     }
 
-    /**
-     * Rebuilds a fresh `MotionEvent` using TextureView-local coordinates (`getX(i)`, `getY(i)`).
-     * Cloning directly with `MotionEvent.obtain(event)` would preserve window-shifted `rawX/rawY`
-     * (including the left `CarDock` width) and land touches in the wrong place.
-     */
-    fun dispatchTouch(event: MotionEvent) {
-        val currentDisplay = displayId
+    /** Rebuilds a `MotionEvent` using TextureView-local coordinates (`getX(i)`, `getY(i)`). */
+    fun dispatchTouch(slot: Slot, event: MotionEvent) {
+        val h = holder(slot)
+        val currentDisplay = h.displayId
         val svc = service
         if (currentDisplay <= 0 || svc == null) return
 
@@ -306,13 +393,13 @@ internal object ShizukuVirtualDisplay {
         val x0 = coords[0].x
         val y0 = coords[0].y
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            lastTouchDownX = x0
-            lastTouchDownY = y0
-            lastTouchDownMs = event.eventTime
+            h.downX = x0
+            h.downY = y0
+            h.downMs = event.eventTime
         }
-        val downX = lastTouchDownX
-        val downY = lastTouchDownY
-        val downMs = lastTouchDownMs
+        val downX = h.downX
+        val downY = h.downY
+        val downMs = h.downMs
         val elapsed = (event.eventTime - downMs).coerceIn(60L, 600L)
         val isUp = event.actionMasked == MotionEvent.ACTION_UP
 
@@ -360,9 +447,9 @@ internal object ShizukuVirtualDisplay {
         }
     }
 
-    /** Sends Android BACK key to the app running on the virtual display. */
-    fun sendBack() {
-        val currentDisplay = displayId
+    /** Sends Android BACK key to the app running on [slot]'s virtual display. */
+    fun sendBack(slot: Slot) {
+        val currentDisplay = holder(slot).displayId
         val svc = service
         if (currentDisplay <= 0 || svc == null) return
         inputExecutor.execute {
@@ -376,27 +463,80 @@ internal object ShizukuVirtualDisplay {
         }
     }
 
-    /** Shows the app picker grid while keeping the current app live on the virtual display. */
-    fun showAppPicker() {
-        _showingGrid.value = true
+    fun startSplitPicker() {
+        _pickerTarget.value = PickerTarget.SECONDARY
     }
 
-    /** Returns from the app picker grid back to the running app on the virtual display. */
-    fun resumeActive() {
-        if (_activePackage.value != null) _showingGrid.value = false
+    fun openPickerFor(slot: Slot) {
+        _pickerTarget.value = if (slot == Slot.PRIMARY) PickerTarget.PRIMARY else PickerTarget.SECONDARY
     }
 
-    /** Releases the virtual display and resets all active state. */
+    fun resumeStage() {
+        if (_primaryPackage.value != null) _pickerTarget.value = null
+    }
+
+    fun swapPanes() {
+        _swapped.value = !_swapped.value
+    }
+
+    fun cycleSplitRatio(context: Context) {
+        val next = nextSplitRatio(_splitRatio.value)
+        _splitRatio.value = next
+        AppSettings.putString(context.applicationContext, KEY_SPLIT_RATIO, next.toString())
+    }
+
+    /**
+     * Closes [slot]. When closing `PRIMARY` while `SECONDARY` is active, promotes `SECONDARY`'s
+     * running `VirtualDisplay` directly into `PRIMARY` so the surviving app never restarts.
+     */
+    fun closeSlot(slot: Slot) {
+        if (slot == Slot.SECONDARY) {
+            releaseSlotDisplay(secondaryHolder)
+            _secondaryPackage.value = null
+            _swapped.value = false
+            return
+        }
+        val survivingPkg = _secondaryPackage.value
+        if (survivingPkg == null) {
+            close()
+            return
+        }
+        // Release old PRIMARY display and promote SECONDARY's live display into PRIMARY.
+        releaseSlotDisplay(primaryHolder)
+        primaryHolder.displayId = secondaryHolder.displayId
+        primaryHolder.launchedPackage = secondaryHolder.launchedPackage
+        primaryHolder.loading.value = false
+
+        // Clear SECONDARY without releasing its VirtualDisplay (now owned by PRIMARY).
+        secondaryHolder.displayId = -1
+        secondaryHolder.launchedPackage = null
+        secondaryHolder.attachedTexture = null
+        secondaryHolder.attachedSurface = null
+        secondaryHolder.loading.value = false
+
+        _primaryPackage.value = survivingPkg
+        _secondaryPackage.value = null
+        _swapped.value = false
+    }
+
+    /** Releases both virtual displays and resets all active state. */
     fun close() {
-        val idToRelease = displayId
-        val svc = service
-        displayId = -1
-        launchedPackage = null
-        _activePackage.value = null
-        _showingGrid.value = false
+        releaseSlotDisplay(primaryHolder)
+        releaseSlotDisplay(secondaryHolder)
+        _primaryPackage.value = null
+        _secondaryPackage.value = null
+        _swapped.value = false
+        _pickerTarget.value = null
         _touchDenied.value = false
-        _loading.value = false
-        releaseLocalSurface()
+    }
+
+    private fun releaseSlotDisplay(h: SlotHolder) {
+        val idToRelease = h.displayId
+        val svc = service
+        h.displayId = -1
+        h.launchedPackage = null
+        h.loading.value = false
+        releaseLocalSurface(h)
         if (idToRelease > 0 && svc != null) {
             scope.launch {
                 runCatching { svc.releaseDisplay(idToRelease) }
@@ -404,9 +544,10 @@ internal object ShizukuVirtualDisplay {
         }
     }
 
-    private fun releaseLocalSurface() {
-        val old = attachedSurface
-        attachedSurface = null
+    private fun releaseLocalSurface(h: SlotHolder) {
+        val old = h.attachedSurface
+        h.attachedSurface = null
+        h.attachedTexture = null
         if (old != null) runCatching { old.release() }
     }
 

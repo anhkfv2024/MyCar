@@ -127,6 +127,8 @@ class ShizukuDisplayService() : IShizukuDisplayService.Stub() {
         }
     }
 
+    private val displaySeq = java.util.concurrent.atomic.AtomicInteger(1)
+
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         if (width <= 0 || height <= 0 || dpi <= 0) {
             lastErr = "Invalid display dimensions: ${width}x$height@$dpi"
@@ -138,10 +140,11 @@ class ShizukuDisplayService() : IShizukuDisplayService.Stub() {
                 val dm = shellContext().getSystemService(DisplayManager::class.java)
                     ?: error("DisplayManager unavailable")
                 var chosen: VirtualDisplay? = null
+                val name = "$DISPLAY_NAME-${displaySeq.getAndIncrement()}"
                 for (flags in ShizukuDisplayFlags.tiers(Build.VERSION.SDK_INT, skipTrusted)) {
                     if (skipTrusted && (flags and ShizukuDisplayFlags.TRUSTED) != 0) continue
                     val vd = try {
-                        dm.createVirtualDisplay(DISPLAY_NAME, width, height, dpi, surface, flags)
+                        dm.createVirtualDisplay(name, width, height, dpi, surface, flags)
                     } catch (t: Throwable) {
                         val cause = ShizukuDisplayFlags.unwrapCause(t)
                         val msg = "${cause.javaClass.simpleName}: ${cause.message}"

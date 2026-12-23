@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Chạy trực tiếp trên màn hình ảo Shizuku - không cần chia sẻ màn hình điện thoại.</string>
     <string name="shizuku_stage_apps">Ứng dụng</string>
     <string name="shizuku_stage_touch_denied">Hệ thống chặn cảm ứng. Trên máy Xiaomi/MIUI/HyperOS, hãy bật Gỡ lỗi USB (Cài đặt bảo mật) trong Tùy chọn nhà phát triển.</string>
+    <string name="shizuku_split_button">Chia đôi</string>
+    <string name="shizuku_split_pick_prompt">Chọn ứng dụng cho khung chia đôi thứ hai</string>
+    <string name="shizuku_split_swap">Đổi bên</string>
+    <string name="shizuku_split_single">Một màn hình</string>
 </resources>

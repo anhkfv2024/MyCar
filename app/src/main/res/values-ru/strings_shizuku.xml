@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Запускается на виртуальном экране Shizuku — трансляция экрана телефона не нужна.</string>
     <string name="shizuku_stage_apps">Приложения</string>
     <string name="shizuku_stage_touch_denied">Касания заблокированы системой. На Xiaomi/MIUI/HyperOS включите Отладку по USB (Настройки безопасности) в параметрах разработчика.</string>
+    <string name="shizuku_split_button">Разделить</string>
+    <string name="shizuku_split_pick_prompt">Выберите приложение для второй части экрана</string>
+    <string name="shizuku_split_swap">Поменять</string>
+    <string name="shizuku_split_single">Один экран</string>
 </resources>

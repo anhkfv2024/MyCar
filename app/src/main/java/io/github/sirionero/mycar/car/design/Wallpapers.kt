@@ -37,6 +37,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.R
 import kotlinx.coroutines.Job
@@ -48,6 +50,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
@@ -108,6 +111,9 @@ object Wallpapers {
     /** Plain background, no wallpaper: what myCar looked like before them. */
     const val NONE = "none"
     const val DEFAULT = "aurora"
+    const val CUSTOM = "custom"
+
+    val custom = Wallpaper(CUSTOM, R.string.car_wallpaper_custom, Color(0xFF05070B), emptyList())
 
     val all: List<Wallpaper> = listOf(
         Wallpaper(
@@ -207,7 +213,12 @@ object Wallpapers {
         ),
     )
 
-    fun find(id: String): Wallpaper? = all.find { it.id == id }
+    fun find(id: String): Wallpaper? {
+        if (id == CUSTOM) {
+            return if (ExternalWallpaper.bitmap.value != null) custom else all.find { it.id == DEFAULT }
+        }
+        return all.find { it.id == id }
+    }
 }
 
 /** The driver's wallpaper, kept with the rest of myCar's settings. */
@@ -220,6 +231,7 @@ object WallpaperSetting {
     fun init(context: Context) {
         val app = context.applicationContext.also { this.app = it }
         flow.value = AppSettings.getString(app, KEY, Wallpapers.DEFAULT)
+        ExternalWallpaper.init(app)
     }
 
     fun set(id: String) {
@@ -232,7 +244,12 @@ object WallpaperSetting {
 @Composable
 fun rememberWallpaper(): Wallpaper? {
     val id by WallpaperSetting.current.collectAsState()
-    return Wallpapers.find(id)
+    val customBitmap by ExternalWallpaper.bitmap.collectAsState()
+    return when (id) {
+        Wallpapers.NONE -> null
+        Wallpapers.CUSTOM -> if (customBitmap != null) Wallpapers.custom else Wallpapers.find(Wallpapers.DEFAULT)
+        else -> Wallpapers.find(id)
+    }
 }
 
 /**
@@ -254,9 +271,11 @@ fun Modifier.wallpaperBackground(wallpaper: Wallpaper, dim: Float = 0f, wholeScr
     var origin by remember { mutableStateOf(Offset.Zero) }
     val grain = rememberGrain()
     val clock = if (wallpaper.motion != null) rememberMotionClock() else null
+    val customBitmap = if (wallpaper.id == Wallpapers.CUSTOM) ExternalWallpaper.bitmap.collectAsState().value else null
+    val customDim = if (wallpaper.id == Wallpapers.CUSTOM) ExternalWallpaper.dim.collectAsState().value else 0f
     onGloballyPositioned { origin = it.positionInRoot() }.drawBehind {
         // Read here, the clock only redraws the picture: nothing recomposes as it moves.
-        paintWallpaper(wallpaper, view, origin.takeIf { wholeScreen }, clock?.value, light, lightGround, grain, dim)
+        paintWallpaper(wallpaper, view, origin.takeIf { wholeScreen }, clock?.value, light, lightGround, grain, dim, customBitmap, customDim)
     }
 }
 
@@ -272,9 +291,13 @@ fun Modifier.wallpaperOutside(wallpaper: Wallpaper, corner: Dp): Modifier = comp
     var origin by remember { mutableStateOf(Offset.Zero) }
     val grain = rememberGrain()
     val clock = if (wallpaper.motion != null) rememberMotionClock() else null
+    val customBitmap = if (wallpaper.id == Wallpapers.CUSTOM) ExternalWallpaper.bitmap.collectAsState().value else null
+    val customDim = if (wallpaper.id == Wallpapers.CUSTOM) ExternalWallpaper.dim.collectAsState().value else 0f
     onGloballyPositioned { origin = it.positionInRoot() }.drawWithContent {
         drawContent()
-        paintCorners(corner.toPx()) { paintWallpaper(wallpaper, view, origin, clock?.value, light, lightGround, grain, dim = 0f) }
+        paintCorners(corner.toPx()) {
+            paintWallpaper(wallpaper, view, origin, clock?.value, light, lightGround, grain, dim = 0f, customBitmap = customBitmap, customDim = customDim)
+        }
     }
 }
 
@@ -292,6 +315,8 @@ private fun DrawScope.paintWallpaper(
     lightGround: Color,
     grain: ImageBitmap,
     dim: Float,
+    customBitmap: ImageBitmap? = null,
+    customDim: Float = 0f,
 ) {
     val motion = wallpaper.motion
     val seconds = millis?.let { it / 1000.0 } ?: 0.0
@@ -300,6 +325,26 @@ private fun DrawScope.paintWallpaper(
         view.rootView.height.toFloat().takeIf { it > 0f } ?: size.height,
     )
     val shift = origin ?: Offset.Zero
+    if (wallpaper.id == Wallpapers.CUSTOM && customBitmap != null) {
+        val crop = computeCenterCrop(customBitmap.width, customBitmap.height, screen.width, screen.height)
+        clipRect {
+            translate(-shift.x, -shift.y) {
+                drawImage(
+                    image = customBitmap,
+                    srcOffset = IntOffset(crop.srcX, crop.srcY),
+                    srcSize = IntSize(crop.srcW, crop.srcH),
+                    dstOffset = IntOffset.Zero,
+                    dstSize = IntSize(
+                        screen.width.roundToInt().coerceAtLeast(1),
+                        screen.height.roundToInt().coerceAtLeast(1),
+                    ),
+                )
+            }
+            val total = 1f - (1f - customDim) * (1f - dim)
+            if (total > 0f) drawRect(Color.Black.copy(alpha = total))
+        }
+        return
+    }
     clipRect {
         translate(-shift.x, -shift.y) {
             drawRect(if (light) lightGround else wallpaper.ground, size = screen)

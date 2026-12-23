@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Εκτελείται σε εικονική οθόνη Shizuku - δεν απαιτείται κοινοποίηση οθόνης.</string>
     <string name="shizuku_stage_apps">Εφαρμογές</string>
     <string name="shizuku_stage_touch_denied">Η αφή μπλοκαρίστηκε από το σύστημα. Σε Xiaomi/MIUI/HyperOS, ενεργοποιήστε το USB debugging (Ρυθμίσεις ασφαλείας) στις Επιλογές προγραμματιστή.</string>
+    <string name="shizuku_split_button">Διαίρεση</string>
+    <string name="shizuku_split_pick_prompt">Επιλέξτε εφαρμογή για το δεύτερο τμήμα</string>
+    <string name="shizuku_split_swap">Εναλλαγή</string>
+    <string name="shizuku_split_single">Μία οθόνη</string>
 </resources>

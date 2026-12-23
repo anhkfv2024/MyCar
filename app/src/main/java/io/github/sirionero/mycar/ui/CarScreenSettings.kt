@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -22,10 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +64,7 @@ import io.github.sirionero.mycar.car.MiniPlayerSetting
 import io.github.sirionero.mycar.car.NightMode
 import io.github.sirionero.mycar.car.SidePaneChoice
 import io.github.sirionero.mycar.car.Units
+import io.github.sirionero.mycar.car.design.ExternalWallpaper
 import io.github.sirionero.mycar.car.design.MyCarCarTheme
 import io.github.sirionero.mycar.car.design.WallpaperBackground
 import io.github.sirionero.mycar.car.design.WallpaperSetting
@@ -66,6 +72,7 @@ import io.github.sirionero.mycar.car.design.Wallpapers
 import io.github.sirionero.mycar.car.fitsBesideMap
 import io.github.sirionero.mycar.car.rememberAllEntries
 import io.github.sirionero.mycar.car.theme.GsThemes
+import kotlin.math.roundToInt
 import io.github.sirionero.mycar.car.pinShown
 import io.github.sirionero.mycar.car.rememberReplacedByWeb
 
@@ -218,17 +225,37 @@ private fun CarLookSection() {
     }
 }
 
-/** The car's wallpapers as swatches, still then moving, drawn as the car draws them. */
+/** The car's wallpapers as swatches, still then moving, plus external sources (gallery, Bing HD, URL). */
 @Composable
 private fun CarWallpaperSection() {
+    val context = LocalContext.current
     val current by WallpaperSetting.current.collectAsState()
+    val customBitmap by ExternalWallpaper.bitmap.collectAsState()
+    val hasCustom by ExternalWallpaper.hasCustomImage.collectAsState()
+    val customDim by ExternalWallpaper.dim.collectAsState()
+    val customBlur by ExternalWallpaper.blur.collectAsState()
+    val autoBing by ExternalWallpaper.autoDailyBing.collectAsState()
+    val lastUrl by ExternalWallpaper.lastUrl.collectAsState()
+    val loading by ExternalWallpaper.loading.collectAsState()
+    val error by ExternalWallpaper.error.collectAsState()
     val dark = rememberCarDark()
+
+    var showUrlDialog by remember { mutableStateOf(false) }
+    val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) ExternalWallpaper.importFromUri(context, uri)
+    }
+
     SettingsSection(stringResource(R.string.car_wallpaper_title)) {
         Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SwatchLabel(stringResource(R.string.car_wallpaper_still))
             SwatchStrip {
                 Swatch(Wallpapers.NONE, stringResource(R.string.car_wallpaper_none), current, dark) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                }
+                if (customBitmap != null) {
+                    Swatch(Wallpapers.CUSTOM, stringResource(R.string.car_wallpaper_custom), current, dark) {
+                        WallpaperBackground(Wallpapers.custom, Modifier.fillMaxSize(), wholeScreen = false)
+                    }
                 }
                 Wallpapers.all.filter { it.motion == null }.forEach { wallpaper ->
                     Swatch(wallpaper.id, stringResource(wallpaper.name), current, dark) {
@@ -244,7 +271,88 @@ private fun CarWallpaperSection() {
                     }
                 }
             }
+            SwatchLabel(stringResource(R.string.car_wallpaper_external_label))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(onClick = { galleryPicker.launch("image/*") }, enabled = !loading) {
+                    Text(stringResource(R.string.car_wallpaper_pick_gallery))
+                }
+                OutlinedButton(onClick = { ExternalWallpaper.fetchBingDaily(context) }, enabled = !loading) {
+                    Text(stringResource(R.string.car_wallpaper_bing_daily))
+                }
+                OutlinedButton(onClick = { showUrlDialog = true }, enabled = !loading) {
+                    Text(stringResource(R.string.car_wallpaper_from_url))
+                }
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+            }
+            if (error) {
+                Text(
+                    stringResource(R.string.car_wallpaper_load_failed),
+                    Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (hasCustom) {
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        stringResource(R.string.car_wallpaper_dim, (customDim * 100).roundToInt()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Slider(
+                        value = customDim,
+                        onValueChange = { ExternalWallpaper.setDim(context, it) },
+                        valueRange = 0f..0.80f,
+                    )
+                    Text(
+                        stringResource(R.string.car_wallpaper_blur, customBlur),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Slider(
+                        value = customBlur.toFloat(),
+                        onValueChange = { ExternalWallpaper.setBlur(context, it.roundToInt()) },
+                        valueRange = 0f..25f,
+                        steps = 24,
+                    )
+                }
+            }
         }
+        SettingsDivider()
+        SwitchRow(stringResource(R.string.car_wallpaper_auto_daily), autoBing) {
+            ExternalWallpaper.setAutoDailyBing(context, it)
+        }
+    }
+
+    if (showUrlDialog) {
+        var inputUrl by remember(lastUrl) { mutableStateOf(lastUrl) }
+        AlertDialog(
+            onDismissRequest = { showUrlDialog = false },
+            title = { Text(stringResource(R.string.car_wallpaper_url_dialog_title)) },
+            text = {
+                OutlinedTextField(
+                    value = inputUrl,
+                    onValueChange = { inputUrl = it },
+                    label = { Text(stringResource(R.string.car_wallpaper_url_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showUrlDialog = false
+                    ExternalWallpaper.importFromUrl(context, inputUrl)
+                }) { Text(stringResource(R.string.common_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUrlDialog = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
     }
 }
 

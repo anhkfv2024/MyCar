@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Si esegue su uno schermo virtuale Shizuku - nessuna condivisione schermo necessaria.</string>
     <string name="shizuku_stage_apps">App</string>
     <string name="shizuku_stage_touch_denied">Tocco bloccato dal sistema. Su Xiaomi/MIUI/HyperOS, attiva Debug USB (Impostazioni di sicurezza) nelle Opzioni sviluppatore.</string>
+    <string name="shizuku_split_button">Dividi</string>
+    <string name="shizuku_split_pick_prompt">Scegli un\'app per il secondo pannello</string>
+    <string name="shizuku_split_swap">Scambia</string>
+    <string name="shizuku_split_single">Schermo singolo</string>
 </resources>

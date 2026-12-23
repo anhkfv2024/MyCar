@@ -225,4 +225,15 @@
     <string name="car_theme_keycap">Tecla</string>
     <string name="car_theme_tactile">Tátil</string>
     <string name="car_theme_flat">Plano</string>
+    <string name="car_wallpaper_custom">Personalizado</string>
+    <string name="car_wallpaper_external_label">Fonte externa</string>
+    <string name="car_wallpaper_pick_gallery">Galeria</string>
+    <string name="car_wallpaper_bing_daily">Online HD (Bing)</string>
+    <string name="car_wallpaper_from_url">De URL</string>
+    <string name="car_wallpaper_auto_daily">Atualizar Bing diariamente</string>
+    <string name="car_wallpaper_dim">Escurecer: %1$d%%</string>
+    <string name="car_wallpaper_blur">Desfoque: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">URL do fundo</string>
+    <string name="car_wallpaper_url_hint">URL da imagem (https://…)</string>
+    <string name="car_wallpaper_load_failed">Não foi possível carregar a imagem.</string>
 </resources>

@@ -60,4 +60,17 @@ class ShizukuDisplayFlagsTest {
             ),
         )
     }
+
+    @Test
+    fun splitRatioCyclingAndFormatting() {
+        assertEquals(0.6f, ShizukuVirtualDisplay.nextSplitRatio(0.5f), 0.001f)
+        assertEquals(0.7f, ShizukuVirtualDisplay.nextSplitRatio(0.6f), 0.001f)
+        assertEquals(0.4f, ShizukuVirtualDisplay.nextSplitRatio(0.7f), 0.001f)
+        assertEquals(0.5f, ShizukuVirtualDisplay.nextSplitRatio(0.4f), 0.001f)
+
+        assertEquals("50:50", ShizukuVirtualDisplay.formatSplitRatio(0.5f))
+        assertEquals("60:40", ShizukuVirtualDisplay.formatSplitRatio(0.6f))
+        assertEquals("70:30", ShizukuVirtualDisplay.formatSplitRatio(0.7f))
+        assertEquals("40:60", ShizukuVirtualDisplay.formatSplitRatio(0.4f))
+    }
 }

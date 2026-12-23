@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">直接在 Shizuku 虚拟屏上运行，无需共享手机屏幕。</string>
     <string name="shizuku_stage_apps">应用</string>
     <string name="shizuku_stage_touch_denied">触摸被系统拦截。在小米/MIUI/HyperOS 设备上，请在开发者选项中开启 USB 调试（安全设置）。</string>
+    <string name="shizuku_split_button">分屏</string>
+    <string name="shizuku_split_pick_prompt">选择第二个分屏应用</string>
+    <string name="shizuku_split_swap">互换</string>
+    <string name="shizuku_split_single">单屏</string>
 </resources>

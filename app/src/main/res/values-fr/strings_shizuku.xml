@@ -36,4 +36,8 @@
     <string name="shizuku_stage_subtitle">Exécuté directement sur un écran virtuel Shizuku - aucun partage d\'écran requis.</string>
     <string name="shizuku_stage_apps">Apps</string>
     <string name="shizuku_stage_touch_denied">Tactile bloqué par le système. Sur Xiaomi/MIUI/HyperOS, activez le débogage USB (Paramètres de sécurité) dans les Options pour les développeurs.</string>
+    <string name="shizuku_split_button">Diviser</string>
+    <string name="shizuku_split_pick_prompt">Choisir une app pour le second panneau</string>
+    <string name="shizuku_split_swap">Inverser</string>
+    <string name="shizuku_split_single">Écran unique</string>
 </resources>

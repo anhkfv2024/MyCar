@@ -327,4 +327,15 @@
     <!-- With a light bevel and a soft shadow, pressed in when tapped -->
     <string name="car_theme_tactile">Tactile</string>
     <string name="car_theme_flat">Flat</string>
+    <string name="car_wallpaper_custom">Custom</string>
+    <string name="car_wallpaper_external_label">External source</string>
+    <string name="car_wallpaper_pick_gallery">Gallery</string>
+    <string name="car_wallpaper_bing_daily">Online HD (Bing)</string>
+    <string name="car_wallpaper_from_url">From URL</string>
+    <string name="car_wallpaper_auto_daily">Auto-refresh Bing wallpaper daily</string>
+    <string name="car_wallpaper_dim">Dim: %1$d%%</string>
+    <string name="car_wallpaper_blur">Blur: %1$d</string>
+    <string name="car_wallpaper_url_dialog_title">Wallpaper URL</string>
+    <string name="car_wallpaper_url_hint">Image URL (https://…)</string>
+    <string name="car_wallpaper_load_failed">Could not load image.</string>
 </resources>
