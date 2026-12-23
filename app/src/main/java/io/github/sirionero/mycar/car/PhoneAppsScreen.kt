@@ -101,7 +101,8 @@ fun PhoneAppsScreen() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(12.dp))
-        if (!TouchRelayService.enabled) {
+        val shizukuReady = remember(context) { ShizukuHelper.status(context) == ShizukuHelper.Status.READY }
+        if (!TouchRelayService.enabled && !shizukuReady) {
             TouchRelayWarning()
             Spacer(Modifier.height(12.dp))
         }

@@ -122,7 +122,12 @@ object PhoneMirror {
         if (display != null) {
             MyCarLog.i("mirroring the phone into ${width}x$height")
             // The phone turns to the shape of the car's picture while it's shown there.
-            TouchRelayService.instance?.holdTurned(upright)
+            val relay = TouchRelayService.instance
+            if (relay != null) {
+                relay.holdTurned(upright)
+            } else {
+                io.github.sirionero.mycar.shizuku.ShizukuHelper.holdTurned(upright)
+            }
         }
     }
 
@@ -138,6 +143,7 @@ object PhoneMirror {
 
     fun end() {
         TouchRelayService.instance?.letTurn()
+        io.github.sirionero.mycar.shizuku.ShizukuHelper.letTurn()
         runCatching { display?.release() }
         runCatching { media?.stop() }
         display = null

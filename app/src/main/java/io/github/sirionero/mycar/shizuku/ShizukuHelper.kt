@@ -5,8 +5,12 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.view.MotionEvent
 import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.MyCarLog
+import java.util.concurrent.Executors
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -198,5 +202,91 @@ internal object ShizukuHelper {
             context.startActivity(intent)
             true
         }.getOrDefault(false)
+    }
+
+    // ---- Shizuku touch & rotation fallback (replaces Accessibility when Shizuku is READY) ----
+
+    private val shellExecutor = Executors.newSingleThreadExecutor()
+
+    private var touchDownX = 0f
+    private var touchDownY = 0f
+    private var touchDownMs = 0L
+    private var touchActive = false
+
+    @Volatile
+    private var rotationLocked = false
+    private var prevAccelRotation = "1"
+    private var prevUserRotation = "0"
+
+    /** Lightweight check whether Shizuku binder is alive and permission is granted. */
+    fun isReady(): Boolean = runCatching {
+        Shizuku.pingBinder() &&
+            !Shizuku.isPreV11() &&
+            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    }.getOrDefault(false)
+
+    /**
+     * Dispatches a head-unit touch stream via Shizuku shell (`input tap` / `input swipe`).
+     * Events run sequentially on a single background thread so the UI thread never blocks.
+     */
+    fun dispatchTouch(action: Int, x: Float, y: Float) {
+        when (action) {
+            MotionEvent.ACTION_DOWN -> {
+                touchDownX = x
+                touchDownY = y
+                touchDownMs = System.currentTimeMillis()
+                touchActive = true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                touchActive = false
+            }
+            MotionEvent.ACTION_UP -> {
+                if (!touchActive) return
+                touchActive = false
+                val x1 = touchDownX.roundToInt()
+                val y1 = touchDownY.roundToInt()
+                val x2 = x.roundToInt()
+                val y2 = y.roundToInt()
+                val dist = hypot((x2 - x1).toDouble(), (y2 - y1).toDouble())
+                val elapsed = (System.currentTimeMillis() - touchDownMs).coerceIn(60L, 600L)
+                val cmd = if (dist < 18.0) {
+                    "input tap $x2 $y2"
+                } else {
+                    "input swipe $x1 $y1 $x2 $y2 $elapsed"
+                }
+                shellExecutor.execute {
+                    if (isReady()) runShell(cmd)
+                }
+            }
+        }
+    }
+
+    /** Locks the phone orientation via Shizuku shell while mirroring to match the car frame. */
+    fun holdTurned(upright: Boolean) {
+        if (rotationLocked || !isReady()) return
+        rotationLocked = true
+        val target = if (upright) "0" else "1"
+        shellExecutor.execute {
+            val (c1, o1) = runShell("settings get system accelerometer_rotation")
+            val (c2, o2) = runShell("settings get system user_rotation")
+            if (c1 == 0 && o1.isNotBlank() && o1 != "null") prevAccelRotation = o1.trim()
+            if (c2 == 0 && o2.isNotBlank() && o2 != "null") prevUserRotation = o2.trim()
+            runShell("settings put system accelerometer_rotation 0 && settings put system user_rotation $target")
+            MyCarLog.i("mirror: phone held ${if (upright) "upright" else "landscape"} via Shizuku")
+        }
+    }
+
+    /** Restores the phone orientation settings saved by [holdTurned]. */
+    fun letTurn() {
+        if (!rotationLocked) return
+        rotationLocked = false
+        val accel = prevAccelRotation
+        val user = prevUserRotation
+        shellExecutor.execute {
+            if (isReady()) {
+                runShell("settings put system user_rotation $user && settings put system accelerometer_rotation $accel")
+                MyCarLog.i("mirror: phone rotation restored via Shizuku")
+            }
+        }
     }
 }

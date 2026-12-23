@@ -713,11 +713,15 @@ class MyCarActivity : ComponentActivity(), Projection {
             if (action == MotionEvent.ACTION_UP) PhoneMirror.requestStop()
             return
         }
-        val relay = TouchRelayService.instance ?: return
-        when (action) {
-            MotionEvent.ACTION_DOWN -> relay.down(point.x, point.y)
-            MotionEvent.ACTION_MOVE -> relay.move(point.x, point.y)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> relay.up(point.x, point.y)
+        val relay = TouchRelayService.instance
+        if (relay != null) {
+            when (action) {
+                MotionEvent.ACTION_DOWN -> relay.down(point.x, point.y)
+                MotionEvent.ACTION_MOVE -> relay.move(point.x, point.y)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> relay.up(point.x, point.y)
+            }
+        } else if (io.github.sirionero.mycar.shizuku.ShizukuHelper.isReady()) {
+            io.github.sirionero.mycar.shizuku.ShizukuHelper.dispatchTouch(action, point.x, point.y)
         }
     }
 
