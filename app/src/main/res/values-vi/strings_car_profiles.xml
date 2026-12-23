@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Giống mọi xe</string>
     <string name="car_settings_this_car_own">Cài đặt riêng</string>
     <string name="car_settings_this_car_note">%1$s: các thay đổi từ bây giờ sẽ lưu riêng cho xe này. Trên điện thoại: Cài đặt &gt; Xe của tôi.</string>
+    <string name="vehicles_json_title">Hồ sơ hiển thị (vehicles.json)</string>
+    <string name="vehicles_json_footer">Tuỳ chỉnh độ phân giải và căn lề màn hình (insets) cho từng đầu xe ngay trên điện thoại. Có hiệu lực ở lần kết nối tiếp theo.</string>
+    <string name="vehicles_json_empty">Chưa có hồ sơ nào</string>
+    <string name="vehicles_json_add">Thêm hồ sơ hiển thị</string>
+    <string name="vehicles_json_edit">Sửa hồ sơ hiển thị</string>
+    <string name="vehicles_json_raw">Sửa JSON trực tiếp</string>
+    <string name="vehicles_json_resolution">Độ phân giải (VD: 1280x720)</string>
+    <string name="vehicles_json_saved">Đã lưu vehicles.json</string>
+    <string name="vehicles_json_invalid">JSON không hợp lệ: cần một đối tượng chứa mảng \"vehicles\".</string>
 </resources>

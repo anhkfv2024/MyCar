@@ -33,4 +33,13 @@
     <string name="car_settings_this_car_all">Same as every car</string>
     <string name="car_settings_this_car_own">Its own</string>
     <string name="car_settings_this_car_note">%1$s: what you change from here on stays with this car. On the phone, Settings &gt; My cars.</string>
+    <string name="vehicles_json_title">Display profiles (vehicles.json)</string>
+    <string name="vehicles_json_footer">Override video resolution and screen margins (insets) per head unit directly on your phone. Changes take effect on the next connection.</string>
+    <string name="vehicles_json_empty">No profiles yet</string>
+    <string name="vehicles_json_add">Add display profile</string>
+    <string name="vehicles_json_edit">Edit display profile</string>
+    <string name="vehicles_json_raw">Edit raw JSON</string>
+    <string name="vehicles_json_resolution">Resolution (e.g. 1280x720)</string>
+    <string name="vehicles_json_saved">Saved vehicles.json</string>
+    <string name="vehicles_json_invalid">Invalid JSON: expected an object containing a \"vehicles\" array.</string>
 </resources>

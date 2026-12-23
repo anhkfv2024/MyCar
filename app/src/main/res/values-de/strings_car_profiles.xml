@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Wie alle Autos</string>
     <string name="car_settings_this_car_own">Eigene</string>
     <string name="car_settings_this_car_note">%1$s: Was du ab jetzt änderst, bleibt bei diesem Auto. Auf dem Handy: Einstellungen &gt; Meine Autos.</string>
+    <string name="vehicles_json_title">Anzeigeprofile (vehicles.json)</string>
+    <string name="vehicles_json_footer">Auflösung und Ränder (insets) je Radio direkt auf dem Telefon anpassen. Wirksam bei der nächsten Verbindung.</string>
+    <string name="vehicles_json_empty">Noch keine Profile</string>
+    <string name="vehicles_json_add">Anzeigeprofil hinzufügen</string>
+    <string name="vehicles_json_edit">Anzeigeprofil bearbeiten</string>
+    <string name="vehicles_json_raw">JSON bearbeiten</string>
+    <string name="vehicles_json_resolution">Auflösung (z. B. 1280x720)</string>
+    <string name="vehicles_json_saved">vehicles.json gespeichert</string>
+    <string name="vehicles_json_invalid">Ungültiges JSON: erwartet wird ein Objekt mit dem Array \"vehicles\".</string>
 </resources>

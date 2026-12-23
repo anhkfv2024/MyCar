@@ -1,0 +1,170 @@
+package io.github.sirionero.mycar.shizuku
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import io.github.sirionero.mycar.MyCarLog
+import rikka.shizuku.Shizuku
+
+/** An installed Android app listed through Shizuku (or PackageManager fallback). */
+internal data class ShizukuAppEntry(
+    val packageName: String,
+    val label: String,
+    val isSystem: Boolean,
+)
+
+/**
+ * Optional Shizuku integration for myCar:
+ * 1. Check whether Shizuku is installed, running, and authorized.
+ * 2. Grant adb-level permissions (`PROJECT_MEDIA`, `WRITE_SECURE_SETTINGS`) in one tap.
+ * 3. List and launch installed Android apps using Shizuku shell privileges.
+ */
+internal object ShizukuHelper {
+    const val PACKAGE_NAME = "moe.shizuku.privileged.api"
+    const val REQUEST_CODE = 1001
+    private const val SHIZUKU_GITHUB_URL = "https://github.com/RikkaApps/Shizuku/releases"
+
+    enum class Status {
+        NOT_INSTALLED,
+        NOT_RUNNING,
+        NEEDS_PERMISSION,
+        READY,
+    }
+
+    fun status(context: Context): Status {
+        val installed = runCatching {
+            context.packageManager.getApplicationInfo(PACKAGE_NAME, 0)
+        }.isSuccess
+        if (!installed) return Status.NOT_INSTALLED
+        val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        if (!alive) return Status.NOT_RUNNING
+        val granted = runCatching {
+            !Shizuku.isPreV11() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        }.getOrDefault(false)
+        return if (granted) Status.READY else Status.NEEDS_PERMISSION
+    }
+
+    fun requestPermission() {
+        runCatching {
+            if (!Shizuku.isPreV11()) {
+                Shizuku.requestPermission(REQUEST_CODE)
+            }
+        }.onFailure {
+            MyCarLog.w("shizuku: requestPermission failed: ${it.message}")
+        }
+    }
+
+    fun openShizukuApp(context: Context) {
+        val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE_NAME)
+            ?: Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_GITHUB_URL))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
+
+    /** Executes a shell command through Shizuku (`uid=2000` shell or `uid=0` root). */
+    fun runShell(command: String): Pair<Int, String> = runCatching {
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java,
+        )
+        method.isAccessible = true
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val output = process.inputStream.bufferedReader().readText()
+        val error = process.errorStream.bufferedReader().readText()
+        val code = process.waitFor()
+        code to (output + error).trim()
+    }.getOrElse { e ->
+        MyCarLog.w("shizuku: shell failed for '$command': ${e.message}")
+        -1 to (e.message ?: "error")
+    }
+
+    /** Grants `PROJECT_MEDIA` and `WRITE_SECURE_SETTINGS` to myCar in one tap via Shizuku. */
+    fun grantCarAudioPermissions(context: Context): Pair<Boolean, String> {
+        val pkg = context.packageName
+        val (c1, o1) = runShell("appops set $pkg PROJECT_MEDIA allow")
+        val (c2, o2) = runShell("pm grant $pkg android.permission.WRITE_SECURE_SETTINGS")
+        val ok = c1 == 0 && c2 == 0
+        val detail = listOfNotNull(
+            o1.takeIf { it.isNotBlank() },
+            o2.takeIf { it.isNotBlank() },
+        ).joinToString("\n")
+        MyCarLog.i("shizuku: grant permissions ok=$ok (c1=$c1, c2=$c2)")
+        return ok to detail
+    }
+
+    /**
+     * Lists Android apps. When Shizuku is ready, uses `cmd package list packages` through Shizuku
+     * so even packages hidden from normal `<queries>` appear.
+     */
+    fun listApps(context: Context, includeSystem: Boolean): List<ShizukuAppEntry> {
+        val pm = context.packageManager
+        val systemSet = runCatching {
+            val (code, out) = runShell("cmd package list packages -s")
+            if (code == 0) {
+                out.lineSequence()
+                    .mapNotNull { it.removePrefix("package:").trim().takeIf(String::isNotEmpty) }
+                    .toSet()
+            } else {
+                emptySet()
+            }
+        }.getOrDefault(emptySet())
+
+        val packages = if (status(context) == Status.READY) {
+            val flag = if (includeSystem) "" else "-3"
+            val (code, out) = runShell("cmd package list packages $flag".trim())
+            if (code == 0 && out.isNotBlank()) {
+                out.lineSequence()
+                    .mapNotNull { it.removePrefix("package:").trim().takeIf(String::isNotEmpty) }
+                    .distinct()
+                    .toList()
+            } else {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+
+        val fallback = if (packages.isEmpty()) {
+            pm.getInstalledApplications(0)
+                .filter { info ->
+                    val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                    includeSystem || !isSys
+                }
+                .map { it.packageName }
+                .distinct()
+        } else {
+            packages
+        }
+
+        return fallback.map { pkg ->
+            val appInfo = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
+            val label = appInfo?.let {
+                runCatching { pm.getApplicationLabel(it).toString() }.getOrNull()
+            }?.takeIf { it.isNotBlank() } ?: pkg
+            val isSys = if (systemSet.isNotEmpty()) {
+                pkg in systemSet
+            } else {
+                appInfo != null && (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            }
+            ShizukuAppEntry(packageName = pkg, label = label, isSystem = isSys)
+        }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+    }
+
+    /** Launches [packageName], preferring Shizuku shell and falling back to PackageManager. */
+    fun launchApp(context: Context, packageName: String): Boolean {
+        if (status(context) == Status.READY) {
+            val (code, _) = runShell("monkey -p $packageName -c android.intent.category.LAUNCHER 1")
+            if (code == 0) return true
+        }
+        val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching {
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
+}

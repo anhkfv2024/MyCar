@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_shizuku_detail">Permessi con un tocco ed elenco app Android</string>
+    <string name="shizuku_status_title">Stato di Shizuku</string>
+    <string name="shizuku_status_footer">Shizuku permette a myCar di concedere permessi adb senza computer e di elencare le app Android. Puoi disattivare il debug dopo.</string>
+    <string name="shizuku_status_not_installed">Shizuku non è installato</string>
+    <string name="shizuku_status_not_running">Shizuku non è in esecuzione</string>
+    <string name="shizuku_status_needs_permission">Permesso richiesto</string>
+    <string name="shizuku_status_ready">Connesso e pronto</string>
+    <string name="shizuku_action_install_hint">Installa Shizuku dalle release di GitHub per usare permessi rapidi ed elenco app.</string>
+    <string name="shizuku_action_start_hint">Apri Shizuku e avvia il servizio (debug wireless o adb), poi aggiorna qui.</string>
+    <string name="shizuku_action_permission_hint">Concedi a myCar l\'accesso a Shizuku.</string>
+    <string name="shizuku_action_ready_hint">Pronto per concedere i permessi audio o elencare le app Android.</string>
+    <string name="shizuku_refresh">Aggiorna</string>
+    <string name="shizuku_get_app">Ottieni Shizuku</string>
+    <string name="shizuku_open_app">Apri Shizuku</string>
+    <string name="shizuku_request_permission">Concedi accesso</string>
+    <string name="shizuku_grant_audio_perms">Concedi permessi audio</string>
+    <string name="shizuku_grant_done">Concessi PROJECT_MEDIA e WRITE_SECURE_SETTINGS.</string>
+    <string name="shizuku_grant_failed">Errore: %1$s</string>
+    <string name="shizuku_apps_title">App Android (%1$d)</string>
+    <string name="shizuku_apps_footer_ready">Caricate tramite Shizuku. Tocca un\'app per aprirla.</string>
+    <string name="shizuku_apps_footer_fallback">Shizuku non pronto: elenco tramite PackageManager.</string>
+    <string name="shizuku_include_system">Mostra app di sistema</string>
+    <string name="shizuku_include_system_detail">Includi i pacchetti di sistema preinstallati</string>
+    <string name="shizuku_search_apps">Cerca app</string>
+    <string name="shizuku_apps_empty">Nessuna app trovata.</string>
+    <string name="shizuku_system_tag">Sistema</string>
+    <string name="shizuku_launch_failed">Impossibile aprire %1$s</string>
+</resources>

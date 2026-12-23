@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">与所有汽车相同</string>
     <string name="car_settings_this_car_own">独立</string>
     <string name="car_settings_this_car_note">%1$s：从现在起你做的更改只属于这辆车。在手机上：设置 &gt; 我的汽车。</string>
+    <string name="vehicles_json_title">显示配置 (vehicles.json)</string>
+    <string name="vehicles_json_footer">直接在手机上为每台车机设置分辨率和边距 (insets)，下次连接时生效。</string>
+    <string name="vehicles_json_empty">暂无配置</string>
+    <string name="vehicles_json_add">添加显示配置</string>
+    <string name="vehicles_json_edit">编辑显示配置</string>
+    <string name="vehicles_json_raw">编辑原始 JSON</string>
+    <string name="vehicles_json_resolution">分辨率（如 1280x720）</string>
+    <string name="vehicles_json_saved">已保存 vehicles.json</string>
+    <string name="vehicles_json_invalid">JSON 无效：需要包含 \"vehicles\" 数组的对象。</string>
 </resources>

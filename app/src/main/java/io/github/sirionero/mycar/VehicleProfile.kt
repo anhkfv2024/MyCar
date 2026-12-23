@@ -82,6 +82,53 @@ object VehicleProfiles {
         }.onFailure { MyCarLog.e("could not save insets to $FILE", it) }.getOrDefault(false)
     }
 
+    /** Returns the raw JSON text of `vehicles.json`, creating the default file if missing. */
+    fun readRaw(context: Context): String {
+        val file = context.getExternalFilesDir(null)?.let { File(it, FILE) } ?: return DEFAULT_JSON
+        if (!file.isFile) runCatching { file.writeText(DEFAULT_JSON) }
+        return runCatching { file.readText() }.getOrDefault(DEFAULT_JSON)
+    }
+
+    /** Validates and writes raw [json] text to `vehicles.json`. Returns true on success. */
+    fun writeRaw(context: Context, json: String): Boolean {
+        val file = context.getExternalFilesDir(null)?.let { File(it, FILE) } ?: return false
+        return runCatching {
+            val root = JSONObject(json)
+            if (root.optJSONArray("vehicles") == null) return false
+            file.writeText(root.toString(2))
+            true
+        }.onFailure { MyCarLog.e("could not write $FILE", it) }.getOrDefault(false)
+    }
+
+    /** Writes [profiles] to `vehicles.json`. Returns true on success. */
+    fun saveAll(context: Context, profiles: List<VehicleProfile>): Boolean {
+        val file = context.getExternalFilesDir(null)?.let { File(it, FILE) } ?: return false
+        return runCatching {
+            val arr = JSONArray()
+            for (p in profiles) {
+                val obj = JSONObject().put("name", p.name)
+                val matchObj = JSONObject()
+                p.match.forEach { (k, v) -> if (v.isNotBlank()) matchObj.put(k, v.trim()) }
+                obj.put("match", matchObj)
+                if (!p.resolution.isNullOrBlank()) obj.put("resolution", p.resolution.trim())
+                p.insets?.let { ins ->
+                    obj.put(
+                        "insets",
+                        JSONObject()
+                            .put("top", ins.top).put("bottom", ins.bottom)
+                            .put("left", ins.left).put("right", ins.right),
+                    )
+                }
+                arr.put(obj)
+            }
+            val root = JSONObject()
+                .put("_comment", "Per-vehicle display tuning. match keys: headUnitName, carModel, carYear, headUnitMake, headUnitModel.")
+                .put("vehicles", arr)
+            file.writeText(root.toString(2))
+            true
+        }.onFailure { MyCarLog.e("could not save $FILE", it) }.getOrDefault(false)
+    }
+
     fun parse(json: String): List<VehicleProfile> {
         val vehicles: JSONArray = JSONObject(json).optJSONArray("vehicles") ?: return emptyList()
         return (0 until vehicles.length()).map { i ->

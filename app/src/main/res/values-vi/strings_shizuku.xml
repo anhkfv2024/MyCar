@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_shizuku_detail">Cấp quyền 1 chạm và danh sách ứng dụng Android</string>
+    <string name="shizuku_status_title">Trạng thái Shizuku</string>
+    <string name="shizuku_status_footer">Shizuku giúp myCar cấp quyền kiểu adb không cần máy tính và liệt kê ứng dụng Android. Sau khi cấp quyền bạn có thể tắt gỡ lỗi.</string>
+    <string name="shizuku_status_not_installed">Chưa cài đặt Shizuku</string>
+    <string name="shizuku_status_not_running">Shizuku chưa chạy</string>
+    <string name="shizuku_status_needs_permission">Cần cấp quyền cho myCar</string>
+    <string name="shizuku_status_ready">Đã kết nối và sẵn sàng</string>
+    <string name="shizuku_action_install_hint">Cài đặt Shizuku từ GitHub releases để dùng cấp quyền 1 chạm và liệt kê ứng dụng.</string>
+    <string name="shizuku_action_start_hint">Mở Shizuku và khởi động dịch vụ (gỡ lỗi không dây hoặc adb), sau đó bấm Làm mới.</string>
+    <string name="shizuku_action_permission_hint">Cho phép myCar truy cập Shizuku.</string>
+    <string name="shizuku_action_ready_hint">Sẵn sàng cấp quyền âm thanh xe hoặc xem danh sách ứng dụng Android.</string>
+    <string name="shizuku_refresh">Làm mới</string>
+    <string name="shizuku_get_app">Tải Shizuku</string>
+    <string name="shizuku_open_app">Mở Shizuku</string>
+    <string name="shizuku_request_permission">Cấp quyền</string>
+    <string name="shizuku_grant_audio_perms">Cấp quyền âm thanh xe</string>
+    <string name="shizuku_grant_done">Đã cấp PROJECT_MEDIA và WRITE_SECURE_SETTINGS.</string>
+    <string name="shizuku_grant_failed">Thất bại: %1$s</string>
+    <string name="shizuku_apps_title">Ứng dụng Android (%1$d)</string>
+    <string name="shizuku_apps_footer_ready">Lấy qua Shizuku. Chạm vào ứng dụng để mở.</string>
+    <string name="shizuku_apps_footer_fallback">Shizuku chưa sẵn sàng: đang hiện các ứng dụng qua PackageManager.</string>
+    <string name="shizuku_include_system">Hiện ứng dụng hệ thống</string>
+    <string name="shizuku_include_system_detail">Bao gồm các gói hệ thống cài sẵn trong danh sách</string>
+    <string name="shizuku_search_apps">Tìm ứng dụng</string>
+    <string name="shizuku_apps_empty">Không tìm thấy ứng dụng phù hợp.</string>
+    <string name="shizuku_system_tag">Hệ thống</string>
+    <string name="shizuku_launch_failed">Không mở được %1$s</string>
+</resources>

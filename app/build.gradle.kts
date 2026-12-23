@@ -190,6 +190,9 @@ dependencies {
     // Xonos inside myCar: Music Assistant's player, a Media3 library service as in the Xonos app.
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)
+    // Shizuku: optional shell access for one-tap adb permissions and listing/launching Android apps.
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     testImplementation(libs.junit)
 }
 

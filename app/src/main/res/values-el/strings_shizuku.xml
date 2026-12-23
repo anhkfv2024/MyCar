@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_shizuku_detail">Άδειες με ένα πάτημα και λίστα εφαρμογών Android</string>
+    <string name="shizuku_status_title">Κατάσταση Shizuku</string>
+    <string name="shizuku_status_footer">Το Shizuku δίνει άδειες adb χωρίς υπολογιστή και εμφανίζει τις εφαρμογές Android. Μπορείτε να απενεργοποιήσετε τον εντοπισμό σφαλμάτων μετά.</string>
+    <string name="shizuku_status_not_installed">Το Shizuku δεν είναι εγκατεστημένο</string>
+    <string name="shizuku_status_not_running">Το Shizuku δεν εκτελείται</string>
+    <string name="shizuku_status_needs_permission">Απαιτείται άδεια</string>
+    <string name="shizuku_status_ready">Συνδεδεμένο και έτοιμο</string>
+    <string name="shizuku_action_install_hint">Εγκαταστήστε το Shizuku από το GitHub για γρήγορες άδειες και λίστα εφαρμογών.</string>
+    <string name="shizuku_action_start_hint">Ανοίξτε το Shizuku και ξεκινήστε την υπηρεσία, έπειτα πατήστε ανανέωση.</string>
+    <string name="shizuku_action_permission_hint">Δώστε στο myCar πρόσβαση στο Shizuku.</string>
+    <string name="shizuku_action_ready_hint">Έτοιμο για άδειες ήχου ή εμφάνιση εφαρμογών Android.</string>
+    <string name="shizuku_refresh">Ανανέωση</string>
+    <string name="shizuku_get_app">Λήψη Shizuku</string>
+    <string name="shizuku_open_app">Άνοιγμα Shizuku</string>
+    <string name="shizuku_request_permission">Παροχή πρόσβασης</string>
+    <string name="shizuku_grant_audio_perms">Άδειες ήχου</string>
+    <string name="shizuku_grant_done">Δόθηκαν PROJECT_MEDIA και WRITE_SECURE_SETTINGS.</string>
+    <string name="shizuku_grant_failed">Αποτυχία: %1$s</string>
+    <string name="shizuku_apps_title">Εφαρμογές Android (%1$d)</string>
+    <string name="shizuku_apps_footer_ready">Φόρτωση μέσω Shizuku. Πατήστε για άνοιγμα.</string>
+    <string name="shizuku_apps_footer_fallback">Το Shizuku δεν είναι έτοιμο: εμφάνιση μέσω PackageManager.</string>
+    <string name="shizuku_include_system">Εμφάνιση εφαρμογών συστήματος</string>
+    <string name="shizuku_include_system_detail">Συμπερίληψη προεγκατεστημένων πακέτων</string>
+    <string name="shizuku_search_apps">Αναζήτηση εφαρμογών</string>
+    <string name="shizuku_apps_empty">Δεν βρέθηκαν εφαρμογές.</string>
+    <string name="shizuku_system_tag">Σύστημα</string>
+    <string name="shizuku_launch_failed">Δεν ήταν δυνατό το άνοιγμα του %1$s</string>
+</resources>

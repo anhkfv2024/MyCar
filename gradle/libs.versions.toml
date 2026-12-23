@@ -19,6 +19,7 @@ ossLicenses = "17.5.1"
 webkit = "1.16.0"
 androidxMedia = "1.6.0"
 media3 = "1.11.1"
+shizuku = "13.1.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,6 +57,8 @@ androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "w
 # Xonos inside myCar: its player is a Media3 MediaLibraryService, as in the Xonos app.
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

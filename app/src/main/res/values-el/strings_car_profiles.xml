@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Όπως όλα τα αυτοκίνητα</string>
     <string name="car_settings_this_car_own">Δικές του</string>
     <string name="car_settings_this_car_note">%1$s: ό,τι αλλάζετε από εδώ και πέρα μένει σε αυτό το αυτοκίνητο. Στο τηλέφωνο, Ρυθμίσεις &gt; Τα αυτοκίνητά μου.</string>
+    <string name="vehicles_json_title">Προφίλ οθόνης (vehicles.json)</string>
+    <string name="vehicles_json_footer">Ορίστε ανάλυση και περιθώρια (insets) ανά μονάδα απευθείας στο τηλέφωνο. Ισχύει στην επόμενη σύνδεση.</string>
+    <string name="vehicles_json_empty">Δεν υπάρχουν προφίλ</string>
+    <string name="vehicles_json_add">Προσθήκη προφίλ οθόνης</string>
+    <string name="vehicles_json_edit">Επεξεργασία προφίλ οθόνης</string>
+    <string name="vehicles_json_raw">Επεξεργασία JSON</string>
+    <string name="vehicles_json_resolution">Ανάλυση (π.χ. 1280x720)</string>
+    <string name="vehicles_json_saved">Το vehicles.json αποθηκεύτηκε</string>
+    <string name="vehicles_json_invalid">Μη έγκυρο JSON: αναμένεται αντικείμενο με πίνακα \"vehicles\".</string>
 </resources>

@@ -1,0 +1,266 @@
+package io.github.sirionero.mycar.ui
+
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.mycar.R
+import io.github.sirionero.mycar.shizuku.ShizukuAppEntry
+import io.github.sirionero.mycar.shizuku.ShizukuHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import rikka.shizuku.Shizuku
+
+/**
+ * Dedicated Shizuku page in Settings:
+ * - Connection status & permission request
+ * - One-tap grant for PROJECT_MEDIA & WRITE_SECURE_SETTINGS (replaces adb)
+ * - Searchable list of installed Android apps queried & launched via Shizuku
+ */
+@Composable
+internal fun ShizukuSettings() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf(ShizukuHelper.status(context)) }
+    var includeSystem by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var apps by remember { mutableStateOf<List<ShizukuAppEntry>>(emptyList()) }
+    var loadingApps by remember { mutableStateOf(false) }
+    var granting by remember { mutableStateOf(false) }
+
+    fun refreshStatus() {
+        status = ShizukuHelper.status(context)
+    }
+
+    fun loadApps() {
+        loadingApps = true
+        scope.launch {
+            apps = withContext(Dispatchers.IO) {
+                ShizukuHelper.listApps(context, includeSystem = includeSystem)
+            }
+            loadingApps = false
+        }
+    }
+
+    DisposableEffect(Unit) {
+        val permListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+            if (requestCode == ShizukuHelper.REQUEST_CODE) {
+                refreshStatus()
+                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                    loadApps()
+                }
+            }
+        }
+        val binderReceived = Shizuku.OnBinderReceivedListener { refreshStatus() }
+        val binderDead = Shizuku.OnBinderDeadListener { refreshStatus() }
+        runCatching {
+            Shizuku.addRequestPermissionResultListener(permListener)
+            Shizuku.addBinderReceivedListener(binderReceived)
+            Shizuku.addBinderDeadListener(binderDead)
+        }
+        onDispose {
+            runCatching {
+                Shizuku.removeRequestPermissionResultListener(permListener)
+                Shizuku.removeBinderReceivedListener(binderReceived)
+                Shizuku.removeBinderDeadListener(binderDead)
+            }
+        }
+    }
+
+    LaunchedEffect(status, includeSystem) {
+        loadApps()
+    }
+
+    // Section 1: Status & Permission
+    SettingsSection(
+        title = stringResource(R.string.shizuku_status_title),
+        footer = stringResource(R.string.shizuku_status_footer),
+    ) {
+        val statusText = when (status) {
+            ShizukuHelper.Status.NOT_INSTALLED -> stringResource(R.string.shizuku_status_not_installed)
+            ShizukuHelper.Status.NOT_RUNNING -> stringResource(R.string.shizuku_status_not_running)
+            ShizukuHelper.Status.NEEDS_PERMISSION -> stringResource(R.string.shizuku_status_needs_permission)
+            ShizukuHelper.Status.READY -> stringResource(R.string.shizuku_status_ready)
+        }
+        SettingsRow(
+            title = statusText,
+            subtitle = when (status) {
+                ShizukuHelper.Status.NOT_INSTALLED -> stringResource(R.string.shizuku_action_install_hint)
+                ShizukuHelper.Status.NOT_RUNNING -> stringResource(R.string.shizuku_action_start_hint)
+                ShizukuHelper.Status.NEEDS_PERMISSION -> stringResource(R.string.shizuku_action_permission_hint)
+                ShizukuHelper.Status.READY -> stringResource(R.string.shizuku_action_ready_hint)
+            },
+            trailing = {
+                IconButton(onClick = {
+                    refreshStatus()
+                    loadApps()
+                }) {
+                    Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.shizuku_refresh))
+                }
+            },
+        )
+        SettingsDivider()
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (status) {
+                ShizukuHelper.Status.NOT_INSTALLED -> Button(
+                    onClick = { ShizukuHelper.openShizukuApp(context) },
+                ) { Text(stringResource(R.string.shizuku_get_app)) }
+                ShizukuHelper.Status.NOT_RUNNING -> Button(
+                    onClick = { ShizukuHelper.openShizukuApp(context) },
+                ) { Text(stringResource(R.string.shizuku_open_app)) }
+                ShizukuHelper.Status.NEEDS_PERMISSION -> Button(
+                    onClick = { ShizukuHelper.requestPermission() },
+                ) { Text(stringResource(R.string.shizuku_request_permission)) }
+                ShizukuHelper.Status.READY -> Button(
+                    onClick = {
+                        granting = true
+                        scope.launch {
+                            val (ok, detail) = withContext(Dispatchers.IO) {
+                                ShizukuHelper.grantCarAudioPermissions(context)
+                            }
+                            granting = false
+                            val msg = if (ok) {
+                                context.getString(R.string.shizuku_grant_done)
+                            } else {
+                                context.getString(R.string.shizuku_grant_failed, detail)
+                            }
+                            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    enabled = !granting,
+                ) { Text(stringResource(R.string.shizuku_grant_audio_perms)) }
+            }
+            if (status == ShizukuHelper.Status.READY) {
+                OutlinedButton(onClick = { ShizukuHelper.openShizukuApp(context) }) {
+                    Text(stringResource(R.string.shizuku_open_app))
+                }
+            }
+        }
+    }
+
+    // Section 2: Android Apps List via Shizuku
+    val filtered = remember(apps, query) {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) apps
+        else apps.filter { it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
+    }
+
+    SettingsSection(
+        title = stringResource(R.string.shizuku_apps_title, filtered.size),
+        footer = stringResource(
+            if (status == ShizukuHelper.Status.READY) R.string.shizuku_apps_footer_ready
+            else R.string.shizuku_apps_footer_fallback,
+        ),
+    ) {
+        SwitchRow(
+            title = stringResource(R.string.shizuku_include_system),
+            checked = includeSystem,
+            subtitle = stringResource(R.string.shizuku_include_system_detail),
+        ) { includeSystem = it }
+        SettingsDivider()
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text(stringResource(R.string.shizuku_search_apps)) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (loadingApps) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.padding(4.dp))
+                Text(stringResource(R.string.common_loading))
+            }
+        } else if (filtered.isEmpty()) {
+            SettingsRow(
+                title = stringResource(R.string.shizuku_apps_empty),
+            )
+        } else {
+            filtered.forEachIndexed { index, app ->
+                SettingsDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val ok = ShizukuHelper.launchApp(context, app.packageName)
+                            if (!ok) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.shizuku_launch_failed, app.label),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            app.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            if (app.isSystem) "${app.packageName} · ${stringResource(R.string.shizuku_system_tag)}"
+                            else app.packageName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = stringResource(R.string.common_open),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
+}

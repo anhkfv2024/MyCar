@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Igual a todos os carros</string>
     <string name="car_settings_this_car_own">Próprias</string>
     <string name="car_settings_this_car_note">%1$s: o que você mudar a partir de agora fica com este carro. No celular, Configurações &gt; Meus carros.</string>
+    <string name="vehicles_json_title">Perfis de ecrã (vehicles.json)</string>
+    <string name="vehicles_json_footer">Ajuste a resolução e as margens (insets) por rádio diretamente no telemóvel. Ativo na próxima ligação.</string>
+    <string name="vehicles_json_empty">Ainda sem perfis</string>
+    <string name="vehicles_json_add">Adicionar perfil de ecrã</string>
+    <string name="vehicles_json_edit">Editar perfil de ecrã</string>
+    <string name="vehicles_json_raw">Editar JSON</string>
+    <string name="vehicles_json_resolution">Resolução (ex. 1280x720)</string>
+    <string name="vehicles_json_saved">vehicles.json guardado</string>
+    <string name="vehicles_json_invalid">JSON inválido: esperado um objeto com uma lista \"vehicles\".</string>
 </resources>

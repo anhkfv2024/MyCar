@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_shizuku_detail">Права в одно касание и список приложений Android</string>
+    <string name="shizuku_status_title">Статус Shizuku</string>
+    <string name="shizuku_status_footer">Shizuku выдаёт права adb без ПК и показывает список приложений Android. После этого отладку можно выключить.</string>
+    <string name="shizuku_status_not_installed">Shizuku не установлен</string>
+    <string name="shizuku_status_not_running">Shizuku не запущен</string>
+    <string name="shizuku_status_needs_permission">Требуется разрешение</string>
+    <string name="shizuku_status_ready">Подключено и готово</string>
+    <string name="shizuku_action_install_hint">Установите Shizuku с GitHub для быстрой выдачи прав и списка приложений.</string>
+    <string name="shizuku_action_start_hint">Откройте Shizuku и запустите службу (беспроводная отладка или adb), затем обновите.</string>
+    <string name="shizuku_action_permission_hint">Разрешите myCar доступ к Shizuku.</string>
+    <string name="shizuku_action_ready_hint">Готово к выдаче прав звука и показу списка приложений Android.</string>
+    <string name="shizuku_refresh">Обновить</string>
+    <string name="shizuku_get_app">Скачать Shizuku</string>
+    <string name="shizuku_open_app">Открыть Shizuku</string>
+    <string name="shizuku_request_permission">Выдать доступ</string>
+    <string name="shizuku_grant_audio_perms">Выдать права звука</string>
+    <string name="shizuku_grant_done">Выданы PROJECT_MEDIA и WRITE_SECURE_SETTINGS.</string>
+    <string name="shizuku_grant_failed">Ошибка: %1$s</string>
+    <string name="shizuku_apps_title">Приложения Android (%1$d)</string>
+    <string name="shizuku_apps_footer_ready">Загружено через Shizuku. Нажмите для запуска.</string>
+    <string name="shizuku_apps_footer_fallback">Shizuku не готов: список через PackageManager.</string>
+    <string name="shizuku_include_system">Системные приложения</string>
+    <string name="shizuku_include_system_detail">Включить предустановленные системные пакеты</string>
+    <string name="shizuku_search_apps">Поиск приложений</string>
+    <string name="shizuku_apps_empty">Приложения не найдены.</string>
+    <string name="shizuku_system_tag">Система</string>
+    <string name="shizuku_launch_failed">Не удалось открыть %1$s</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_shizuku_detail">一键授权与 Android 应用列表</string>
+    <string name="shizuku_status_title">Shizuku 状态</string>
+    <string name="shizuku_status_footer">Shizuku 可无需电脑授予 adb 权限并列出 Android 应用，授权后可关闭调试。</string>
+    <string name="shizuku_status_not_installed">未安装 Shizuku</string>
+    <string name="shizuku_status_not_running">Shizuku 未运行</string>
+    <string name="shizuku_status_needs_permission">需要授权</string>
+    <string name="shizuku_status_ready">已连接并就绪</string>
+    <string name="shizuku_action_install_hint">从 GitHub 安装 Shizuku 以使用一键授权和应用列表。</string>
+    <string name="shizuku_action_start_hint">打开 Shizuku 并启动服务（无线调试或 adb），然后刷新。</string>
+    <string name="shizuku_action_permission_hint">允许 myCar 访问 Shizuku。</string>
+    <string name="shizuku_action_ready_hint">已可授予车载音频权限或查看 Android 应用列表。</string>
+    <string name="shizuku_refresh">刷新</string>
+    <string name="shizuku_get_app">获取 Shizuku</string>
+    <string name="shizuku_open_app">打开 Shizuku</string>
+    <string name="shizuku_request_permission">授予访问权限</string>
+    <string name="shizuku_grant_audio_perms">授予音频权限</string>
+    <string name="shizuku_grant_done">已授予 PROJECT_MEDIA 和 WRITE_SECURE_SETTINGS。</string>
+    <string name="shizuku_grant_failed">失败：%1$s</string>
+    <string name="shizuku_apps_title">Android 应用 (%1$d)</string>
+    <string name="shizuku_apps_footer_ready">通过 Shizuku 加载，点击即可打开。</string>
+    <string name="shizuku_apps_footer_fallback">Shizuku 未就绪：通过 PackageManager 显示。</string>
+    <string name="shizuku_include_system">显示系统应用</string>
+    <string name="shizuku_include_system_detail">在列表中包含预装系统应用</string>
+    <string name="shizuku_search_apps">搜索应用</string>
+    <string name="shizuku_apps_empty">未找到匹配的应用。</string>
+    <string name="shizuku_system_tag">系统</string>
+    <string name="shizuku_launch_failed">无法打开 %1$s</string>
+</resources>

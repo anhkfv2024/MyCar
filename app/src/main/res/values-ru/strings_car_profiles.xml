@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Как у всех автомобилей</string>
     <string name="car_settings_this_car_own">Собственные</string>
     <string name="car_settings_this_car_note">%1$s: то, что вы меняете с этого момента, остаётся за этим автомобилем. На телефоне: Настройки &gt; Мои автомобили.</string>
+    <string name="vehicles_json_title">Профили экрана (vehicles.json)</string>
+    <string name="vehicles_json_footer">Настройте разрешение и отступы (insets) для каждого ГУ прямо на телефоне. Применится при следующем подключении.</string>
+    <string name="vehicles_json_empty">Профилей пока нет</string>
+    <string name="vehicles_json_add">Добавить профиль экрана</string>
+    <string name="vehicles_json_edit">Изменить профиль экрана</string>
+    <string name="vehicles_json_raw">Изменить JSON</string>
+    <string name="vehicles_json_resolution">Разрешение (напр. 1280x720)</string>
+    <string name="vehicles_json_saved">vehicles.json сохранён</string>
+    <string name="vehicles_json_invalid">Неверный JSON: ожидается объект с массивом \"vehicles\".</string>
 </resources>

@@ -32,4 +32,13 @@
     <string name="car_settings_this_car_all">Comme toutes les voitures</string>
     <string name="car_settings_this_car_own">Propres</string>
     <string name="car_settings_this_car_note">%1$s : ce que vous changez désormais reste à cette voiture. Sur le téléphone, Paramètres &gt; Mes voitures.</string>
+    <string name="vehicles_json_title">Profils d\'affichage (vehicles.json)</string>
+    <string name="vehicles_json_footer">Réglez la résolution et les marges (insets) par autoradio directement sur le téléphone. Actif à la prochaine connexion.</string>
+    <string name="vehicles_json_empty">Aucun profil pour l\'instant</string>
+    <string name="vehicles_json_add">Ajouter un profil d\'affichage</string>
+    <string name="vehicles_json_edit">Modifier le profil d\'affichage</string>
+    <string name="vehicles_json_raw">Modifier le JSON</string>
+    <string name="vehicles_json_resolution">Résolution (ex. 1280x720)</string>
+    <string name="vehicles_json_saved">vehicles.json enregistré</string>
+    <string name="vehicles_json_invalid">JSON invalide : un objet contenant un tableau \"vehicles\" est attendu.</string>
 </resources>

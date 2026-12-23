@@ -81,6 +81,7 @@ private fun CarList(cars: List<CarProfileRules.Car>, onOpen: (String) -> Unit) {
             )
         }
     }
+    VehicleProfilesSection()
 }
 
 @Composable
