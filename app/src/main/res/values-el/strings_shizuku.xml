@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Φιλτράρισμα λίστας στις επιλεγμένες εφαρμογές</string>
     <string name="shizuku_car_show_selected">Επιλεγμένες</string>
     <string name="shizuku_car_show_all">Όλες</string>
+    <string name="shizuku_stage_subtitle">Εκτελείται σε εικονική οθόνη Shizuku - δεν απαιτείται κοινοποίηση οθόνης.</string>
+    <string name="shizuku_stage_apps">Εφαρμογές</string>
+    <string name="shizuku_stage_touch_denied">Η αφή μπλοκαρίστηκε από το σύστημα. Σε Xiaomi/MIUI/HyperOS, ενεργοποιήστε το USB debugging (Ρυθμίσεις ασφαλείας) στις Επιλογές προγραμματιστή.</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Показать только отмеченные для авто приложения</string>
     <string name="shizuku_car_show_selected">Выбранные</string>
     <string name="shizuku_car_show_all">Все</string>
+    <string name="shizuku_stage_subtitle">Запускается на виртуальном экране Shizuku — трансляция экрана телефона не нужна.</string>
+    <string name="shizuku_stage_apps">Приложения</string>
+    <string name="shizuku_stage_touch_denied">Касания заблокированы системой. На Xiaomi/MIUI/HyperOS включите Отладку по USB (Настройки безопасности) в параметрах разработчика.</string>
 </resources>

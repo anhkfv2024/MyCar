@@ -172,7 +172,10 @@ fun CarUi() {
     // Ask for the phone's sound as soon as the car connects, not only when a media app opens:
     // a video in the web browser or a map's voice needs it too. Asks once, after the car offers
     // somewhere to play it.
-    LaunchedEffect(Unit) { if (CarSettings.pipeAudio.value) io.github.sirionero.mycar.audio.CarAudio.request() }
+    LaunchedEffect(Unit) {
+        io.github.sirionero.mycar.shizuku.ShizukuHelper.ensurePermissionsIfReady(appContext)
+        if (CarSettings.pipeAudio.value) io.github.sirionero.mycar.audio.CarAudio.request()
+    }
     // A new version gets one card in the top right, a few seconds in and only while parked.
     LaunchedEffect(Unit) { io.github.sirionero.mycar.update.UpdateChecker.onCarConnected(appContext) }
     // The map follows the light outside, whatever the app's own theme is set to.

@@ -91,6 +91,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        aidl = true
     }
 
     // Games: mGBA (third-party/mgba, a git submodule) and its JNI bridge, in src/main/cpp.
@@ -193,6 +194,7 @@ dependencies {
     // Shizuku: optional shell access for one-tap adb permissions and listing/launching Android apps.
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    implementation(libs.lsposed.hiddenapibypass)
     testImplementation(libs.junit)
 }
 

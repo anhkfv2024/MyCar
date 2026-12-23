@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Filtra l\'elenco sulle app scelte per l\'auto</string>
     <string name="shizuku_car_show_selected">Selezionate</string>
     <string name="shizuku_car_show_all">Tutte</string>
+    <string name="shizuku_stage_subtitle">Si esegue su uno schermo virtuale Shizuku - nessuna condivisione schermo necessaria.</string>
+    <string name="shizuku_stage_apps">App</string>
+    <string name="shizuku_stage_touch_denied">Tocco bloccato dal sistema. Su Xiaomi/MIUI/HyperOS, attiva Debug USB (Impostazioni di sicurezza) nelle Opzioni sviluppatore.</string>
 </resources>

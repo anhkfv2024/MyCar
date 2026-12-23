@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Filter this list to apps checked for the car screen</string>
     <string name="shizuku_car_show_selected">Selected</string>
     <string name="shizuku_car_show_all">All apps</string>
+    <string name="shizuku_stage_subtitle">Runs directly on a Shizuku virtual display - no phone screen sharing needed.</string>
+    <string name="shizuku_stage_apps">Apps</string>
+    <string name="shizuku_stage_touch_denied">Touch blocked by system. On Xiaomi/MIUI/HyperOS, enable USB debugging (Security settings) in Developer options.</string>
 </resources>

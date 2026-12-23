@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Lọc danh sách này theo các ứng dụng đã tích chọn cho màn xe</string>
     <string name="shizuku_car_show_selected">Đã chọn</string>
     <string name="shizuku_car_show_all">Tất cả</string>
+    <string name="shizuku_stage_subtitle">Chạy trực tiếp trên màn hình ảo Shizuku - không cần chia sẻ màn hình điện thoại.</string>
+    <string name="shizuku_stage_apps">Ứng dụng</string>
+    <string name="shizuku_stage_touch_denied">Hệ thống chặn cảm ứng. Trên máy Xiaomi/MIUI/HyperOS, hãy bật Gỡ lỗi USB (Cài đặt bảo mật) trong Tùy chọn nhà phát triển.</string>
 </resources>

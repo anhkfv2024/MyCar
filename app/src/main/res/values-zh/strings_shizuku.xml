@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">仅筛选已勾选在车机显示的应用</string>
     <string name="shizuku_car_show_selected">已选</string>
     <string name="shizuku_car_show_all">全部</string>
+    <string name="shizuku_stage_subtitle">直接在 Shizuku 虚拟屏上运行，无需共享手机屏幕。</string>
+    <string name="shizuku_stage_apps">应用</string>
+    <string name="shizuku_stage_touch_denied">触摸被系统拦截。在小米/MIUI/HyperOS 设备上，请在开发者选项中开启 USB 调试（安全设置）。</string>
 </resources>

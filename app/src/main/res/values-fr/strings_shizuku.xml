@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Filtrer cette liste sur les apps choisies pour la voiture</string>
     <string name="shizuku_car_show_selected">Sélection</string>
     <string name="shizuku_car_show_all">Toutes</string>
+    <string name="shizuku_stage_subtitle">Exécuté directement sur un écran virtuel Shizuku - aucun partage d\'écran requis.</string>
+    <string name="shizuku_stage_apps">Apps</string>
+    <string name="shizuku_stage_touch_denied">Tactile bloqué par le système. Sur Xiaomi/MIUI/HyperOS, activez le débogage USB (Paramètres de sécurité) dans les Options pour les développeurs.</string>
 </resources>

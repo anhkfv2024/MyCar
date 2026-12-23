@@ -884,6 +884,7 @@ object CarServices {
         speechWarm.removeCallbacks(warmSpeech)
         speechWarm.removeCallbacks(warmFinal)
         io.github.sirionero.mycar.speech.SpeechEngine.unloadAfterDrive(context)
+        io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay.close()
         CarAudio.release()
         _mediaApp.value = null
         _mediaDecided.value = false

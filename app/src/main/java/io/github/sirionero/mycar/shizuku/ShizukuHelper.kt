@@ -218,6 +218,24 @@ internal object ShizukuHelper {
     private var prevAccelRotation = "1"
     private var prevUserRotation = "0"
 
+    @Volatile
+    private var autoCheckedPerms = false
+
+    /**
+     * Automatically grants `PROJECT_MEDIA` and `WRITE_SECURE_SETTINGS` once per session when
+     * Shizuku is authorized, so `CarAudio` (and any mirror fallback) never shows a consent dialog.
+     */
+    suspend fun ensurePermissionsIfReady(context: Context) {
+        if (autoCheckedPerms) return
+        if (!isReady()) return
+        autoCheckedPerms = true
+        if (!io.github.sirionero.mycar.audio.LockedAudioAsk.answeredWithoutWindow(context)) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                grantCarAudioPermissions(context.applicationContext)
+            }
+        }
+    }
+
     /** Lightweight check whether Shizuku binder is alive and permission is granted. */
     fun isReady(): Boolean = runCatching {
         Shizuku.pingBinder() &&

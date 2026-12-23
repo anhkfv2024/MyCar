@@ -33,4 +33,7 @@
     <string name="shizuku_only_selected_detail">Filtrar esta lista para as apps escolhidas</string>
     <string name="shizuku_car_show_selected">Selecionadas</string>
     <string name="shizuku_car_show_all">Todas</string>
+    <string name="shizuku_stage_subtitle">Executa diretamente num ecrã virtual Shizuku - sem partilha de ecrã.</string>
+    <string name="shizuku_stage_apps">Apps</string>
+    <string name="shizuku_stage_touch_denied">Toque bloqueado pelo sistema. Em Xiaomi/MIUI/HyperOS, ative a Depuração USB (Definições de segurança) nas Opções de programador.</string>
 </resources>

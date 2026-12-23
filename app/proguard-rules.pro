@@ -11,3 +11,6 @@
 
 # Speech-to-text: the native library calls back into these classes by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
+
+# Shizuku UserService: instantiated by reflection inside Shizuku's privileged app_process.
+-keep class io.github.sirionero.mycar.shizuku.ShizukuDisplayService { *; }
