@@ -1,22 +1,14 @@
-# myCar v1.0.0 (Custom Build)
+# myCar v1.1.0
 
-Bản phát hành tùy chỉnh đầu tiên từ `v0.8.3-alpha2`, tập trung vào trải nghiệm tiếng Việt, Shizuku và giao diện màn hình xe linh hoạt.
+Bản phát hành tùy chỉnh tiếp theo của myCar, bổ sung ứng dụng Shizuku ngay trên màn hình chính, trợ lý giọng nói tiếng Việt, nhạc/truyền hình Việt Nam và chữ ký release cố định.
 
-## Tính năng mới nổi bật
-- **Ngôn ngữ Tiếng Việt (`vi`)**: Việt hóa đầy đủ toàn bộ giao diện điện thoại và màn hình xe (2034 chuỗi, 32 số nhiều).
-- **Đăng nhập YouTube Music & YouTube (Cinema)**: Sửa lỗi đăng nhập Google trên WebView + thêm tính năng **Nhập Cookie** (Netscape `cookies.txt`, JSON, header `Cookie:`).
-- **Dashboard tùy chỉnh**:
-  - Ngày **Âm lịch Việt Nam** (offline, UTC+7).
-  - Đồng hồ tốc độ **GPS** trực tiếp với cảnh báo quá tốc độ (chạm để đổi mốc `0/50/60/80/100/120 km/h`).
-  - Hàng phím tắt nhanh (**Bản đồ, Nhạc, Cinema, Điện thoại**).
-- **Chỉnh sửa `vehicles.json` trực tiếp trong app**: Quản lý hồ sơ xe ngay trong **Cài đặt → Xe của tôi**.
-- **Tích hợp Shizuku chuyên sâu**:
-  - Trang **Cài đặt → Shizuku** riêng với kiểm tra trạng thái, cấp quyền 1 chạm (`PROJECT_MEDIA`, `WRITE_SECURE_SETTINGS`) và tự động cấp khi mở xe.
-  - Danh sách ứng dụng Android có ô tìm kiếm và tích chọn app hiện lên màn xe.
-  - **Chiếu trực tiếp app Android lên `VirtualDisplay` qua Shizuku**: Không cần hộp thoại chia sẻ màn hình (`MediaProjection`) và không cần bật **Hỗ trợ tiếp cận (Accessibility)**.
-  - **Chia đôi màn hình 2 ứng dụng Android**: Chạy song song 2 app (VD: Vietmap Live / Google Maps + YouTube / Spotify), chỉnh tỉ lệ `50:50 / 60:40 / 70:30 / 40:60` và **⇄ Đổi bên** 1 chạm không reload.
-- **Hình nền từ nguồn bên ngoài**:
-  - Chọn ảnh từ **Thư viện máy**, tải **Ảnh Online (Bing HD)** (tùy chọn tự đổi mỗi ngày), hoặc nhập từ **URL trực tiếp** (lưu cache offline).
-  - Thanh trượt **Độ tối (`0%–80%`)** và **Độ mờ (`0–25`)** đồng bộ xuyên suốt thanh Dock, Dashboard và Launcher.
-
-> **Lưu ý:** Trên máy Xiaomi / MIUI / HyperOS, nếu cảm ứng trong màn ảo Shizuku bị chặn, hãy vào **Tùy chọn nhà phát triển → bật "Gỡ lỗi USB (Cài đặt bảo mật)"**.
+## Tính năng mới
+- **Ứng dụng Shizuku ngay trên Launcher & thanh Dock**: Các ứng dụng đã tích chọn trong **Cài đặt → Shizuku** xuất hiện trực tiếp trên màn hình ứng dụng xe (nhóm *Chia sẻ màn hình*), ghim được lên thanh Dock, mở thẳng vào màn hình ảo `VirtualDisplay` (tự chuyển sang phản chiếu nếu Shizuku chưa sẵn sàng) và mở được bằng giọng nói (*"Mở …"*).
+- **Trợ lý giọng nói Tiếng Việt rảnh tay**: Hỗ trợ nhận lệnh và phản hồi tiếng Việt đầy đủ (dẫn đường, gọi điện, điều khiển nhạc, đọc & trả lời tin nhắn, hỏi giờ/thời tiết, mở ứng dụng, trợ giúp) qua mô hình Whisper small (offline) hoặc bộ nhận diện giọng nói của điện thoại.
+- **Nhạc & Truyền hình Việt Nam**:
+  - Thêm **Zing MP3** và **NhacCuaTui** vào danh sách dịch vụ nhạc Web.
+  - Thêm phím chọn nhanh danh sách IPTV công khai (**Truyền hình Việt Nam** và **iptv-org · Tiếng Việt**) trong mục **Cinema → Truyền hình**.
+- **Chữ ký Release cố định & Tự động kiểm tra cập nhật**:
+  - Ký APK bằng khóa `release` cố định từ GitHub Secrets: từ bản `v1.1.0` trở đi, mọi bản cập nhật sau đều cài đè trực tiếp và **giữ nguyên toàn bộ cài đặt**.
+  - Trỏ bộ kiểm tra cập nhật trong ứng dụng về `anhkfv2024/MyCar`.
+  - *Lưu ý khi nâng cấp từ `v1.0.1`*: Do chuyển sang chữ ký cố định mới, bạn cần gỡ bản `v1.0.1` đúng 1 lần duy nhất trước khi cài `v1.1.0`. Từ các bản sau (`v1.1.1+`) chỉ cần cài đè.

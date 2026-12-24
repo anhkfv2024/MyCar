@@ -57,12 +57,8 @@ jobs:
             exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > mycar-release.jks
-          cat > keystore.properties <<EOF
-          storeFile=mycar-release.jks
-          storePassword=$KEYSTORE_STORE_PASSWORD
-          keyAlias=$KEYSTORE_KEY_ALIAS
-          keyPassword=$KEYSTORE_KEY_PASSWORD
-          EOF
+          printf 'storeFile=mycar-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_STORE_PASSWORD" "$KEYSTORE_KEY_ALIAS" "$KEYSTORE_KEY_PASSWORD" > keystore.properties
 
       - name: Build release APK
         env:
