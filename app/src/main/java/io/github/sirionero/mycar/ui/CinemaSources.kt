@@ -170,6 +170,26 @@ internal fun CinemaTvSection() {
             )
             SettingsDivider()
         }
+        // Vietnamese public IPTV lists (iptv-org), added with a tap.
+        val presets = listOf(
+            TvList("Truyền hình Việt Nam", "https://iptv-org.github.io/iptv/countries/vn.m3u"),
+            TvList("iptv-org · Tiếng Việt", "https://iptv-org.github.io/iptv/languages/vie.m3u"),
+        ).filter { preset -> lists.none { it.url == preset.url } }
+        if (presets.isNotEmpty()) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                presets.forEach { preset ->
+                    AssistChip(
+                        onClick = { askLocalNetwork(listOf(preset.url)) { TvLists.add(preset) } },
+                        label = { Text(preset.name) },
+                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    )
+                }
+            }
+        }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The name a list gets when none is typed, and the field's example.
             val defaultName = stringResource(R.string.settings_cinema_tv_default_name)

@@ -85,13 +85,13 @@ object SpeechModels {
             640, "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
             "encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", modelType = "nemo_transducer",
             // The European ones: Chinese is Whisper's.
-            languages = VoiceLanguage.entries.toSet() - VoiceLanguage.ZH,
+            languages = VoiceLanguage.entries.toSet() - setOf(VoiceLanguage.ZH, VoiceLanguage.VI),
         ),
         WHISPER(
             Role.FINAL, "whisper-small", "Whisper small", R.string.voice_model_whisper, R.string.voice_model_whisper_detail, 358,
             "sherpa-onnx-whisper-small",
             "small-encoder.int8.onnx", "small-decoder.int8.onnx", "", modelType = "whisper",
-            languages = setOf(VoiceLanguage.ZH), tokens = "small-tokens.txt",
+            languages = setOf(VoiceLanguage.ZH, VoiceLanguage.VI), tokens = "small-tokens.txt",
         ),
         ;
 

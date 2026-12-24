@@ -144,6 +144,8 @@ class DeezerMusicService : WebMusicMediaService("deezer")
 class TidalMusicService : WebMusicMediaService("tidal")
 class SoundCloudMusicService : WebMusicMediaService("soundcloud")
 class QobuzMusicService : WebMusicMediaService("qobuz")
+class ZingMp3MusicService : WebMusicMediaService("zing-mp3")
+class NhacCuaTuiMusicService : WebMusicMediaService("nhaccuatui")
 
 /** The player class of the service [id] (one of [WebMusic.CATALOG]'s). */
 internal fun serviceClass(id: String): Class<out WebMusicMediaService> = when (id) {
@@ -155,6 +157,8 @@ internal fun serviceClass(id: String): Class<out WebMusicMediaService> = when (i
     "tidal" -> TidalMusicService::class.java
     "soundcloud" -> SoundCloudMusicService::class.java
     "qobuz" -> QobuzMusicService::class.java
+    "zing-mp3" -> ZingMp3MusicService::class.java
+    "nhaccuatui" -> NhacCuaTuiMusicService::class.java
     else -> error("no web music service $id")
 }
 

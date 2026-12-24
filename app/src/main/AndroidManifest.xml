@@ -468,6 +468,8 @@
         <service android:name=".webmusic.TidalMusicService" android:exported="false" />
         <service android:name=".webmusic.SoundCloudMusicService" android:exported="false" />
         <service android:name=".webmusic.QobuzMusicService" android:exported="false" />
+        <service android:name=".webmusic.ZingMp3MusicService" android:exported="false" />
+        <service android:name=".webmusic.NhacCuaTuiMusicService" android:exported="false" />
 
         <!--
           A music service's sign-in on the phone, in a page of myCar's own: the same web engine as the

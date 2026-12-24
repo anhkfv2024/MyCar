@@ -87,7 +87,9 @@ object AssistantCommands {
         val builtIn = BuiltInApps.entries.filter { it.builtIn !== BuiltInApps.VehicleData || vehicleData }
         // The music services' web players turned on come before the apps: "open Spotify" opens the one
         // the driver turned on in myCar, whose sound reaches the car.
-        return builtIn + webMusicEntries(context) + (LauncherCache.entries ?: withContext(Dispatchers.IO) { LauncherCache.load(context) })
+        return builtIn + webMusicEntries(context) +
+            withContext(Dispatchers.IO) { shizukuEntries(context) } +
+            (LauncherCache.entries ?: withContext(Dispatchers.IO) { LauncherCache.load(context) })
     }
 
     /**

@@ -16,6 +16,7 @@ enum class VoiceLanguage(val code: String, /** Its own name, as the phone's sett
     EL("el", "Ελληνικά"),
     RU("ru", "Русский"),
     ZH("zh", "中文"),
+    VI("vi", "Tiếng Việt"),
     ;
 
     val locale: Locale get() = Locale.forLanguageTag(code)

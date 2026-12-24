@@ -147,6 +147,8 @@ internal fun rememberRunningApps(): Map<String, RunningSlot> {
     val playing by remember { CarServices.media.now.map { it.isActive }.distinctUntilChanged() }
         .collectAsState(CarServices.media.now.value.isActive)
     val current = LocalCarNavigator.current.current
+    val shizukuPrimary by io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay.primaryPackage.collectAsState()
+    val shizukuSecondary by io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay.secondaryPackage.collectAsState()
 
     fun CarAppConnection.liveId(phase: CarAppConnection.Phase) =
         connectedComponent?.flattenToString()?.takeIf {
@@ -167,6 +169,9 @@ internal fun rememberRunningApps(): Map<String, RunningSlot> {
         (BuiltInApps.all + BuiltInApps.Plancia).firstOrNull { it.screen != null && it.screen == current }
             ?.let { put(BUILT_IN_PREFIX + it.id, RunningSlot.SCREEN) }
         (current as? CarScreen.Messages)?.let { put(MESSAGING_PREFIX + it.packageName, RunningSlot.SCREEN) }
+        if (current == CarScreen.App("phone")) {
+            listOfNotNull(shizukuPrimary, shizukuSecondary).forEach { put(SHIZUKU_PREFIX + it, RunningSlot.SCREEN) }
+        }
     }
 }
 

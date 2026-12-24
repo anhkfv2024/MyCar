@@ -24,6 +24,7 @@ internal object AssistantLanguage {
         VoiceLanguage.EL -> GreekPhrases
         VoiceLanguage.RU -> RussianPhrases
         VoiceLanguage.ZH -> ChinesePhrases
+        VoiceLanguage.VI -> VietnamesePhrases
     }
 
     /** What the driver said, as the English command it means. English, or anything unknown, passes as it was. */

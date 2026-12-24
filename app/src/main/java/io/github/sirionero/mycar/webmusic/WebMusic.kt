@@ -215,6 +215,20 @@ object WebMusic {
             needs = R.string.music_needs_qobuz,
             search = "https://play.qobuz.com/search?q={q}",
         ),
+        WebMusicService(
+            "zing-mp3", "Zing MP3", "https://zingmp3.vn/",
+            appPackage = "com.zing.mp3",
+            origins = listOf("https://zingmp3.vn"),
+            domains = listOf("zingmp3.vn", "zing.vn"),
+            search = "https://zingmp3.vn/tim-kiem/tat-ca?q={q}",
+        ),
+        WebMusicService(
+            "nhaccuatui", "NhacCuaTui", "https://www.nhaccuatui.com/",
+            appPackage = "ht.nct",
+            origins = listOf("https://www.nhaccuatui.com"),
+            domains = listOf("nhaccuatui.com"),
+            search = "https://www.nhaccuatui.com/tim-kiem?q={q}",
+        ),
     )
 
     fun byId(id: String): WebMusicService? = CATALOG.firstOrNull { it.id == id }

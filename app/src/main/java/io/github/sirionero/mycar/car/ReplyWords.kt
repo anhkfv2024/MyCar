@@ -130,6 +130,7 @@ internal object ReplyWords {
         VoiceLanguage.PT to Negation(setOf("não", "nunca")),
         VoiceLanguage.EL to Negation(setOf("μη", "μην", "δεν", "δε")),
         VoiceLanguage.RU to Negation(setOf("не")),
+        VoiceLanguage.VI to Negation(setOf("không", "đừng", "chưa", "chẳng")),
     )
 
     private val SEND = mapOf(
@@ -144,6 +145,7 @@ internal object ReplyWords {
         VoiceLanguage.PT to Verbs(setOf("envia", "envie", "envio", "manda", "mande", "mando")),
         VoiceLanguage.EL to Verbs(setOf("στειλ", "στελν", "αποστολ", "αποστειλ")),
         VoiceLanguage.RU to Verbs(setOf("отправ", "посыл"), exact = setOf("шли", "шлите")),
+        VoiceLanguage.VI to Verbs(setOf("gửi", "gởi")),
     )
 
     private val REPLY = mapOf(
@@ -155,6 +157,7 @@ internal object ReplyWords {
         VoiceLanguage.PT to Verbs(setOf("respond")),
         VoiceLanguage.EL to Verbs(setOf("απαντ")),
         VoiceLanguage.RU to Verbs(setOf("ответ", "отвеч")),
+        VoiceLanguage.VI to Verbs(setOf("nhắn"), exact = setOf("trả", "phản")),
     )
 
     /** 不/别 (and 不要, 别再, 别给他…) right before 发 as sending: 发送, 发出, 发给, 发了, 发吧, or 发 at the end. */

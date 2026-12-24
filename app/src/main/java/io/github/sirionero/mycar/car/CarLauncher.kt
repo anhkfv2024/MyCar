@@ -122,11 +122,14 @@ internal class Entry(
     val messaging: MessagingApp? = null,
     /** A music service's web player inside myCar (see webmusic/WebMusic): a music app with [media] too. */
     val webMusic: WebMusicService? = null,
+    /** A phone app picked in the Shizuku settings, opened in the car's own display (see ShizukuEntries). */
+    val shizukuPackage: String? = null,
 ) {
     /** What a pin or a nav-bar shortcut remembers this entry as; null for nothing pinnable. */
     val componentId: String?
         get() = builtIn?.let { BUILT_IN_PREFIX + it.id }
             ?: messaging?.let { MESSAGING_PREFIX + it.packageName }
+            ?: shizukuPackage?.let { SHIZUKU_PREFIX + it }
             ?: (template?.component ?: media?.component)?.flattenToString()
 
     val packageName: String?
@@ -228,6 +231,7 @@ internal fun rememberAllEntries(): List<Entry> {
     val xonosOn by Xonos.enabled.collectAsState()
     val xonos = xonosOn && xonosSetUp && !xonosApp
     val webMusic = rememberWebMusicEntries()
+    val shizuku = rememberShizukuEntries()
     LaunchedEffect(context, xonos, xonosOn) {
         val entries = LauncherCache.entries
         // Xonos set up on the phone, or removed, or turned on or off in the car, since the last scan:
@@ -240,8 +244,8 @@ internal fun rememberAllEntries(): List<Entry> {
     // left its page, as its page goes with it (see CarUi and LeaveWithoutFocus.kt).
     val view = LocalView.current
     val planciaInside = afterFocusLeaves(home.isComplete && !planciaApp, holds = true) { view.dropInteropFocus() }
-    return remember(installed, planciaInside, webMusic) {
-        withPlancia(BuiltInApps.entries + installed.orEmpty(), planciaInside) + webMusic
+    return remember(installed, planciaInside, webMusic, shizuku) {
+        withPlancia(BuiltInApps.entries + installed.orEmpty(), planciaInside) + webMusic + shizuku
     }
 }
 
@@ -267,6 +271,7 @@ private fun groupOf(entry: Entry, mediaPackages: Set<String>): AppGroup {
             else -> AppGroup.SETTINGS
         }
     }
+    if (entry.shizukuPackage != null) return AppGroup.SCREEN_SHARING
     if (entry.media != null) return AppGroup.MUSIC
     if (entry.messaging != null) return AppGroup.MESSAGING
     val app = entry.template ?: return AppGroup.OTHER
@@ -312,6 +317,8 @@ internal fun findEntry(id: String): Entry? =
         }
         // A music service's web player, while it's on in the car.
         ?: webMusicEntry(id)
+        // A phone app opened in the car's own display (Shizuku).
+        ?: shizukuEntryFor(id)
 
 /** Rescans the car and media apps now, replacing the cached list; the launcher keeps showing the old one meanwhile. */
 fun warmLauncherApps(context: Context) { LauncherCache.load(context, force = true) }
@@ -323,6 +330,7 @@ fun warmLauncherApps(context: Context) { LauncherCache.load(context, force = tru
  */
 internal fun launchEntry(entry: Entry, navigator: CarNavigator, frame: CarEnvironment.Frame) {
     entry.builtIn?.let { it.open(navigator); return }
+    entry.shizukuPackage?.let { launchShizukuApp(it, navigator); return }
     entry.template?.let {
         if (it.isNavigation) {
             CarServices.connectNav(it, frame)
