@@ -1,0 +1,52 @@
+# MyCar Custom Fork — Context Map
+
+Concise map for token-efficient sessions. Keep updated when features or releases change.
+
+## Project & Branch
+- **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
+- **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
+- **Latest release:** `v1.1.0` (`versionCode = 62` in `app/build.gradle.kts`).
+
+## Token-Efficiency Rules
+- **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.
+- Run Gradle quietly: `./gradlew ... -q --no-daemon`.
+- **NEVER use `gh run watch`** (prints thousands of TUI redraw lines). Poll quietly instead:
+  `while [ "$(gh run view $ID -R anhkfv2024/MyCar --json status -q .status)" != "completed" ]; do sleep 20; done && gh run view $ID -R anhkfv2024/MyCar`
+- Stage specific paths (`git add <paths>`); never commit symlinks or scratch files in repo root.
+
+## Custom Feature & File Index
+All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
+- **Shizuku, VirtualDisplay, Split-Screen, Launcher & Dock:**
+  - `shizuku/ShizukuHelper.kt` (`selectedApps`), `shizuku/ShizukuVirtualDisplay.kt` (`Slot.PRIMARY`/`SECONDARY`, `openInSlot`), `shizuku/ShizukuDisplayService.kt`, `shizuku/ShizukuDisplayFlags.kt`
+  - `ui/ShizukuSettings.kt`, `car/PhoneAppsScreen.kt`, `car/ShizukuEntries.kt` (`SHIZUKU_PREFIX = "shizuku:"`), `car/CarLauncher.kt`, `car/NavApps.kt`
+- **External Wallpapers (Gallery / URL / Bing HD + Dim & Blur):**
+  - `car/design/ExternalWallpaper.kt`, `car/design/Wallpapers.kt`, `car/WallpaperPicker.kt`, `ui/CarScreenSettings.kt`
+- **Vietnamese UI & Voice Assistant:**
+  - `AppLanguage.kt`, `app/src/main/res/values-vi/strings*.xml`
+  - `speech/VoiceLanguage.kt` (`VI`), `speech/SpeechModels.kt` (`WHISPER` = `ZH, VI`)
+  - `car/AssistantVietnamese.kt` (`VietnamesePhrases`), `car/AssistantLanguage.kt`, `car/ReplyWords.kt`, `car/AssistantCommands.kt`
+  - *Known minor note:* `voice_model_whisper_detail` in `strings_settings.xml` still says "For Chinese" across all 10 locales even though Whisper small handles both ZH & VI.
+- **Web Music (YouTube Cookie Import, Zing MP3, NhacCuaTui) & Cinema VN IPTV:**
+  - `webmusic/WebMusic.kt` (`zing-mp3`, `nhaccuatui`), `webmusic/WebMusicMediaService.kt`, `app/src/main/AndroidManifest.xml`
+  - `webmusic/CookieImport.kt`, `webmusic/CookieImporter.kt`, `ui/MusicSettings.kt`, `ui/CinemaSettings.kt`, `ui/CinemaSources.kt` (iptv-org VN presets)
+- **Dashboard & Vehicle Profiles Editor:**
+  - `car/CarDashboardScreen.kt` (offline VN Lunar calendar + GPS speed/limit), `car/LunarCalendar.kt`
+  - `VehicleProfile.kt`, `ui/VehicleProfilesSettings.kt` (`vehicles.json` editor)
+- **Custom Unit Tests** (`app/src/test/java/io/github/sirionero/mycar/`):
+  - `car/AssistantVietnameseTest.kt`, `car/LunarCalendarTest.kt`, `car/design/ExternalWallpaperTest.kt`, `shizuku/ShizukuDisplayFlagsTest.kt`, `webmusic/CookieImportTest.kt`
+
+## Build, Localization & Release Rules
+- **10-locale string parity:** Any edit in `app/src/main/res/values*` must match all 10 locales (`values`, `values-{it,es,de,fr,pt,el,ru,zh,vi}`), escape `'` → `\'` and `"` → `\"`, preserve placeholders, and pass `python3 tools/check_strings.py`.
+- **Codebase quirks:**
+  - `AppSettings` only supports `getString` / `putString`.
+  - Native mGBA requires `git submodule update --init --depth 1`.
+  - Unit tests run on JVM (`isReturnDefaultValues = true`).
+  - `update/UpdateChecker.kt` points to `anhkfv2024/MyCar` (keep it pointing to the fork).
+- **Releases & Signing:**
+  - Signed via 4 GitHub Secrets: `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`, `KEYSTORE_KEY_ALIAS`, `KEYSTORE_KEY_PASSWORD`.
+  - **Never** upload binary APKs from the VM — GitHub Actions `.github/workflows/release.yml` builds & attaches `myCar-release.apk` and `myCar-vX.Y.Z-mapping.txt`.
+  - To release `vX.Y.Z`:
+    1. Bump `versionCode` & `versionName` in `app/build.gradle.kts`.
+    2. Update `.github/release-notes.md` (and `CUSTOM.md` latest release line).
+    3. Verify `bash .github/release-kind.sh vX.Y.Z app/build.gradle.kts` and `python3 tools/check_workflows.py` (+ `python3 tools/check_strings.py` if strings changed).
+    4. Commit & push `custom/youtube-signin-vi`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
