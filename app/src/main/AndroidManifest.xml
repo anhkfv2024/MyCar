@@ -111,6 +111,11 @@
          whether the package is installed at all. -->
     <package android:name="com.google.android.projection.gearhead" />
     <package android:name="moe.shizuku.privileged.api" />
+    <package android:name="vn.vietmap.live" />
+    <package android:name="vn.vietmap.live.feed" />
+    <intent>
+        <action android:name="org.ungoogled.VM_FEED" />
+    </intent>
     <!-- The opt-in usage note names the OS: GrapheneOS's setup app and /e/OS's app store give
          them away (UsageStats.osName). -->
     <package android:name="app.grapheneos.setupwizard" />
@@ -165,6 +170,7 @@
     -->
     <application
         android:name=".MyCarApplication"
+        android:forceQueryable="true"
         android:localeConfig="@xml/locales_config"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
@@ -411,6 +417,14 @@
         <receiver
             android:name=".notify.TestMessageReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".vmfeed.VmFeedManifestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.ungoogled.VM_FEED" />
+            </intent-filter>
+        </receiver>
 
         <!--
           The drive, in the foreground for as long as a car is connected: without it Android 17

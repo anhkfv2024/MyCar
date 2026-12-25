@@ -242,4 +242,7 @@
     <string name="vm_feed_bubble_title">Bulle d\'alerte flottante</string>
     <string name="vm_feed_bubble_detail">Afficher une bulle déplaçable de vitesse et d\'alertes au-dessus des applications et de Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">En attente de org.ungoogled.VM_FEED (activez la fenêtre flottante de Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Réception en direct : %1$d km/h · limite %2$d · %3$d alertes</string>
+    <string name="vm_feed_test_button">Envoyer une alerte test</string>
 </resources>

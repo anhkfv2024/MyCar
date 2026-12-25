@@ -5,7 +5,7 @@ Concise map for token-efficient sessions. Keep updated when features or releases
 ## Project & Branch
 - **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
 - **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
-- **Latest release:** `v1.2.0` (`versionCode = 63` in `app/build.gradle.kts`).
+- **Latest release:** `v1.2.1` (`versionCode = 64` in `app/build.gradle.kts`).
 
 ## Token-Efficiency Rules
 - **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.

@@ -1,17 +1,18 @@
-# myCar v1.2.0
+# myCar v1.2.1
 
-Bản phát hành tích hợp cảnh báo giao thông trực tiếp từ **Vietmap Live Feed** lên Dashboard và bong bóng cảnh báo nổi kéo thả được trên mọi màn hình ứng dụng (bao gồm Google Maps mở qua Shizuku).
+Bản sửa lỗi giúp nhận tín hiệu **Vietmap Live Feed (`org.ungoogled.VM_FEED`)** ổn định trên Android 11–17, giữ bong bóng cảnh báo luôn hiển thị và bổ sung công cụ kiểm tra nhanh.
 
-## Tính năng mới
-- **Tích hợp Vietmap Live Feed (`org.ungoogled.VM_FEED`)**:
-  - Nhận tốc độ thực tế, biển giới hạn tốc độ, trạng thái vượt tốc độ và danh sách cảnh báo giao thông (camera phạt nguội, biển báo sắp tới/đang hiệu lực kèm icon và khoảng cách).
-  - Tự động ẩn/chuyển về tốc độ GPS mặc định sau 30 giây nếu ngừng nhận dữ liệu từ Vietmap Live.
-- **Nâng cấp thẻ Tốc độ trên Dashboard**: Hiển thị biển tốc độ giới hạn, đổi nền đỏ khi quá tốc độ và liệt kê đầy đủ các icon cảnh báo + khoảng cách ngay trên Dashboard.
-- **Bong bóng cảnh báo nổi kéo di chuyển được**:
-  - Hiển thị nổi đè lên các ứng dụng trong myCar và ứng dụng mở qua **Shizuku (`VirtualDisplay`)** (như Google Maps).
-  - Hỗ trợ chạm giữ và kéo để di chuyển vị trí tự do trên màn hình xe, tự động lưu lại vị trí đã đặt.
-- **Cài đặt bật/tắt linh hoạt (hỗ trợ đủ 10 ngôn ngữ)**:
-  - Bổ sung mục **Vietmap Live Feed** trong **Cài đặt** (trên cả điện thoại và màn hình xe) với 2 công tắc độc lập: **Cảnh báo từ Vietmap Live** (mặc định tắt — khi tắt mọi thứ hoạt động nguyên bản như cũ) và **Bong bóng cảnh báo nổi**.
+## Khắc phục & Cải tiến
+- **Khắc phục không nhận broadcast trên Android 11–17**:
+  - Thêm `android:forceQueryable="true"`, khai báo `<queries>` cho `vn.vietmap.live` / `vn.vietmap.live.feed` / `org.ungoogled.VM_FEED` và bổ sung `VmFeedManifestReceiver` (`exported="true"`).
+  - Tăng cường đọc danh sách `alerts` (`Bundle[]` / fallback `Parcelable[]` / `ArrayList`) an toàn trên mọi phiên bản Android.
+- **Bong bóng cảnh báo luôn hiển thị khi bật**:
+  - Không còn biến mất khi chưa nhận gói tin đầu tiên hoặc khi dừng đèn đỏ: hiển thị tốc độ GPS hiện tại kèm huy hiệu `VM` trong lúc chờ tín hiệu `org.ungoogled.VM_FEED`, kéo thả mượt mà và không bị gián đoạn khi số lượng cảnh báo thay đổi.
+  - TTL thông minh dùng đồng hồ đơn điệu (`elapsedRealtime`): 30 giây khi xe chạy (`> 3 km/h`), 5 phút khi xe dừng (`<= 3 km/h`).
+- **Mặc định bật & dễ tìm hơn**:
+  - Mặc định bật **Cảnh báo từ Vietmap Live** và **Bong bóng cảnh báo nổi** (vẫn có công tắc tắt hoàn toàn để về nguyên bản).
+  - Hiển thị công tắc ngay trong **Dashboard → Tùy chỉnh (⚙️)**, **Cài đặt → Shizuku** và **Cài đặt → Màn hình xe**.
+  - Thêm dòng trạng thái nhận tín hiệu trực tiếp và nút **Thử cảnh báo mẫu** để kiểm tra ngay khi đỗ xe.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: người dùng đang ở `v1.1.0` có thể cài đè trực tiếp hoặc cập nhật qua trình kiểm tra cập nhật trong ứng dụng mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.0` / `v1.1.0` mà **giữ nguyên toàn bộ cài đặt**.

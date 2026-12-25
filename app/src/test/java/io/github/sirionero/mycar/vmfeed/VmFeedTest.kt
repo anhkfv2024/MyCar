@@ -7,12 +7,24 @@ import org.junit.Test
 
 class VmFeedTest {
     @Test
-    fun `isFresh respects 30s ttl`() {
-        assertFalse(VmFeedState(updatedAtMs = 0L).isFresh(nowMs = 10_000L))
-        assertTrue(VmFeedState(updatedAtMs = 10_000L).isFresh(nowMs = 10_000L))
-        assertTrue(VmFeedState(updatedAtMs = 10_000L).isFresh(nowMs = 40_000L))
-        assertFalse(VmFeedState(updatedAtMs = 10_000L).isFresh(nowMs = 40_001L))
-        assertFalse(VmFeedState(updatedAtMs = 20_000L).isFresh(nowMs = 10_000L))
+    fun `isFresh respects moving 30s ttl`() {
+        assertFalse(VmFeedState(speedKmh = 45, updatedAtMs = 0L).isFresh(nowMs = 10_000L))
+        assertTrue(VmFeedState(speedKmh = 45, updatedAtMs = 10_000L).isFresh(nowMs = 10_000L))
+        assertTrue(VmFeedState(speedKmh = 45, updatedAtMs = 10_000L).isFresh(nowMs = 40_000L))
+        assertFalse(VmFeedState(speedKmh = 45, updatedAtMs = 10_000L).isFresh(nowMs = 40_001L))
+    }
+
+    @Test
+    fun `isFresh keeps stationary feed alive for 5 minutes`() {
+        assertTrue(VmFeedState(speedKmh = 0, updatedAtMs = 10_000L).isFresh(nowMs = 130_000L))
+        assertTrue(VmFeedState(speedKmh = 3, updatedAtMs = 10_000L).isFresh(nowMs = 310_000L))
+        assertFalse(VmFeedState(speedKmh = 0, updatedAtMs = 10_000L).isFresh(nowMs = 310_001L))
+    }
+
+    @Test
+    fun `isFresh tolerates slight negative clock skew`() {
+        assertTrue(VmFeedState(speedKmh = 40, updatedAtMs = 10_000L).isFresh(nowMs = 8_500L))
+        assertFalse(VmFeedState(speedKmh = 40, updatedAtMs = 10_000L).isFresh(nowMs = 7_999L))
     }
 
     @Test

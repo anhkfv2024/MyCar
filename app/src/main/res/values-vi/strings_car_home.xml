@@ -241,4 +241,7 @@
     <string name="vm_feed_bubble_title">Bong bóng cảnh báo nổi</string>
     <string name="vm_feed_bubble_detail">Hiển thị bong bóng tốc độ &amp; cảnh báo có thể kéo di chuyển đè lên ứng dụng và Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Đang chờ tín hiệu org.ungoogled.VM_FEED (hãy bật cửa sổ nổi trong Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Đang nhận tín hiệu: %1$d km/h · giới hạn %2$d · %3$d cảnh báo</string>
+    <string name="vm_feed_test_button">Thử cảnh báo mẫu</string>
 </resources>

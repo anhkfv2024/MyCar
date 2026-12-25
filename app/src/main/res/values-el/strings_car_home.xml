@@ -242,4 +242,7 @@
     <string name="vm_feed_bubble_title">Αιωρούμενη φούσκα ειδοποίησης</string>
     <string name="vm_feed_bubble_detail">Εμφάνιση μετακινούμενης φούσκας ταχύτητας &amp; ειδοποιήσεων πάνω από εφαρμογές και Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Αναμονή για org.ungoogled.VM_FEED (ενεργοποιήστε το αιωρούμενο παράθυρο στο Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Λήψη ζωντανών δεδομένων: %1$d km/h · όριο %2$d · %3$d ειδοποιήσεις</string>
+    <string name="vm_feed_test_button">Αποστολή δοκιμαστικής ειδοποίησης</string>
 </resources>

@@ -242,4 +242,7 @@
     <string name="vm_feed_bubble_title">Schwebende Warnblase</string>
     <string name="vm_feed_bubble_detail">Verschiebbare Geschwindigkeits- &amp; Warnblase über Apps und Shizuku-Bildschirmen anzeigen.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Warte auf org.ungoogled.VM_FEED (schwebendes Fenster in Vietmap Live Feed aktivieren)</string>
+    <string name="vm_feed_status_receiving">Live-Daten empfangen: %1$d km/h · Limit %2$d · %3$d Warnungen</string>
+    <string name="vm_feed_test_button">Testwarnung senden</string>
 </resources>

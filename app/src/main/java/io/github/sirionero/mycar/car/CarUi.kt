@@ -422,7 +422,9 @@ fun CarUi() {
                         }
                         // Draggable Vietmap Live alert bubble over apps (including Shizuku) and map.
                         VmAlertBubbleOverlay(
-                            visible = screen != CarScreen.Dashboard && screen != CarScreen.Settings,
+                            visible = screen != CarScreen.Dashboard &&
+                                screen != CarScreen.Settings &&
+                                (screen !is CarScreen.Notifications || screen.replyTo != null),
                         )
                         // The dock as bubbles, over every screen and the map: under the call's pill and the cards.
                         if (!dockPlace.bar) DockBubbles(navigator)

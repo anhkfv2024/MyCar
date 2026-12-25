@@ -449,12 +449,13 @@ private fun CarDriveSection() {
 
 /** Vietmap Live Feed broadcast alerts for Dashboard and the draggable floating bubble. */
 @Composable
-private fun VmFeedSection() {
+internal fun VmFeedSection() {
     val context = LocalContext.current.applicationContext
     val enabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled
         .also { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.init(context) }
         .collectAsState()
     val bubbleEnabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleEnabled.collectAsState()
+    val feed by io.github.sirionero.mycar.vmfeed.VmFeedReceiver.state.collectAsState()
     SettingsSection(stringResource(R.string.vm_feed_section_title)) {
         SwitchRow(
             stringResource(R.string.vm_feed_enable_title),
@@ -468,6 +469,27 @@ private fun VmFeedSection() {
                 bubbleEnabled,
                 subtitle = stringResource(R.string.vm_feed_bubble_detail),
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
+            SettingsDivider()
+            val statusText = if (feed.packetsReceived > 0 && feed.isFresh()) {
+                stringResource(
+                    R.string.vm_feed_status_receiving,
+                    feed.speedKmh,
+                    feed.speedLimitKmh,
+                    feed.alerts.size,
+                )
+            } else {
+                stringResource(R.string.vm_feed_status_waiting)
+            }
+            SettingsRow(
+                title = statusText,
+                trailing = {
+                    OutlinedButton(
+                        onClick = { io.github.sirionero.mycar.vmfeed.VmFeedReceiver.sendSampleAlert(context) },
+                    ) {
+                        Text(stringResource(R.string.vm_feed_test_button))
+                    }
+                },
+            )
         }
     }
 }

@@ -244,4 +244,7 @@
     <string name="vm_feed_bubble_title">Плавающий пузырь оповещений</string>
     <string name="vm_feed_bubble_detail">Показывать перетаскиваемый пузырь скорости и оповещений поверх приложений и экранов Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Ожидание org.ungoogled.VM_FEED (включите плавающее окно в Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Приём данных: %1$d км/ч · лимит %2$d · %3$d оповещений</string>
+    <string name="vm_feed_test_button">Отправить тест</string>
 </resources>

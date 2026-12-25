@@ -241,4 +241,7 @@
     <string name="vm_feed_bubble_title">悬浮提醒气泡</string>
     <string name="vm_feed_bubble_detail">在应用与 Shizuku 画面上方显示可拖动的速度与提醒气泡。</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">等待 org.ungoogled.VM_FEED（请开启 Vietmap Live Feed 的悬浮窗）</string>
+    <string name="vm_feed_status_receiving">正在接收实时信号：%1$d km/h · 限速 %2$d · %3$d 条提醒</string>
+    <string name="vm_feed_test_button">发送测试提醒</string>
 </resources>

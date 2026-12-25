@@ -4,8 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Base64
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
@@ -14,10 +20,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.MyCarLog
+import java.io.ByteArrayOutputStream
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
 
 data class VmAlert(
     val distanceMeters: Int,
@@ -32,12 +39,21 @@ data class VmFeedState(
     val overspeed: Boolean = false,
     val alerts: List<VmAlert> = emptyList(),
     val updatedAtMs: Long = 0L,
+    val packetsReceived: Int = 0,
 ) {
-    fun isFresh(nowMs: Long = System.currentTimeMillis(), ttlMs: Long = DEFAULT_TTL_MS): Boolean =
-        updatedAtMs > 0L && (nowMs - updatedAtMs) in 0L..ttlMs
+    fun effectiveTtlMs(): Long = if (speedKmh <= 3) STATIONARY_TTL_MS else MOVING_TTL_MS
+
+    fun isFresh(nowMs: Long = SystemClock.elapsedRealtime(), ttlMs: Long = effectiveTtlMs()): Boolean {
+        if (updatedAtMs <= 0L) return false
+        val ageMs = nowMs - updatedAtMs
+        return ageMs >= -CLOCK_SKEW_TOLERANCE_MS && ageMs <= ttlMs
+    }
 
     companion object {
-        const val DEFAULT_TTL_MS = 30_000L
+        const val MOVING_TTL_MS = 30_000L
+        const val STATIONARY_TTL_MS = 300_000L
+        const val DEFAULT_TTL_MS = MOVING_TTL_MS
+        private const val CLOCK_SKEW_TOLERANCE_MS = 2_000L
     }
 }
 
@@ -70,7 +86,7 @@ internal fun formatAlertDistance(meters: Int): String {
 }
 
 object VmFeedPrefs {
-    private const val KEY_ENABLED = "vm_feed_enabled"
+    private const val KEY_ENABLED = "vm_feed_v2_enabled"
     private const val KEY_BUBBLE_ENABLED = "vm_feed_bubble_enabled"
     private const val KEY_BUBBLE_X = "vm_feed_bubble_x_frac"
     private const val KEY_BUBBLE_Y = "vm_feed_bubble_y_frac"
@@ -78,7 +94,7 @@ object VmFeedPrefs {
     private const val DEFAULT_X = 0.03f
     private const val DEFAULT_Y = 0.14f
 
-    private val _enabled = MutableStateFlow(false)
+    private val _enabled = MutableStateFlow(true)
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
     private val _bubbleEnabled = MutableStateFlow(true)
@@ -93,7 +109,7 @@ object VmFeedPrefs {
         if (initialized) return
         initialized = true
         val app = context.applicationContext
-        _enabled.value = AppSettings.getString(app, KEY_ENABLED, "false") == "true"
+        _enabled.value = AppSettings.getString(app, KEY_ENABLED, "true") != "false"
         _bubbleEnabled.value = AppSettings.getString(app, KEY_BUBBLE_ENABLED, "true") != "false"
         val x = AppSettings.getString(app, KEY_BUBBLE_X, DEFAULT_X.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_X
         val y = AppSettings.getString(app, KEY_BUBBLE_Y, DEFAULT_Y.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_Y
@@ -120,8 +136,15 @@ object VmFeedPrefs {
     }
 }
 
+class VmFeedManifestReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        VmFeedReceiver.ingest(intent)
+    }
+}
+
 object VmFeedReceiver {
     const val ACTION_VM_FEED = "org.ungoogled.VM_FEED"
+    private val VIETMAP_PACKAGES = listOf("vn.vietmap.live.feed", "vn.vietmap.live")
 
     private val _state = MutableStateFlow(VmFeedState())
     val state: StateFlow<VmFeedState> = _state.asStateFlow()
@@ -130,24 +153,7 @@ object VmFeedReceiver {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != ACTION_VM_FEED) return
-            val rawAlerts = IntentCompat.getParcelableArrayExtra(intent, "alerts", Bundle::class.java)
-            val parsedAlerts = rawAlerts.orEmpty().mapNotNull { item ->
-                val b = item as? Bundle ?: return@mapNotNull null
-                VmAlert(
-                    distanceMeters = b.getInt("distance_m", 0),
-                    speedLimitValue = b.getInt("value", 0),
-                    type = b.getInt("type", 4),
-                    iconBase64 = b.getString("icon_base64").orEmpty(),
-                )
-            }
-            _state.value = VmFeedState(
-                speedKmh = intent.getIntExtra("speed", 0),
-                speedLimitKmh = intent.getIntExtra("speed_limit", 0),
-                overspeed = intent.getBooleanExtra("overspeed", false),
-                alerts = parsedAlerts,
-                updatedAtMs = System.currentTimeMillis(),
-            )
+            ingest(intent)
         }
     }
 
@@ -168,4 +174,118 @@ object VmFeedReceiver {
             MyCarLog.w("vm feed register failed: ${it.message}")
         }
     }
+
+    fun ingest(intent: Intent) {
+        if (intent.action != ACTION_VM_FEED) return
+        runCatching {
+            val alerts = extractAlerts(intent)
+            val prev = _state.value
+            val speed = intent.getIntExtra("speed", 0)
+            val limit = intent.getIntExtra("speed_limit", 0)
+            val overspeed = intent.getBooleanExtra("overspeed", false)
+            val next = VmFeedState(
+                speedKmh = speed,
+                speedLimitKmh = limit,
+                overspeed = overspeed,
+                alerts = alerts,
+                updatedAtMs = SystemClock.elapsedRealtime(),
+                packetsReceived = prev.packetsReceived + 1,
+            )
+            _state.value = next
+            if (prev.packetsReceived == 0 ||
+                prev.speedLimitKmh != limit ||
+                prev.overspeed != overspeed ||
+                prev.alerts.size != alerts.size
+            ) {
+                MyCarLog.i(
+                    "vm feed #${next.packetsReceived}: speed=$speed limit=$limit overspeed=$overspeed alerts=${alerts.size}",
+                )
+            }
+        }.onFailure {
+            MyCarLog.w("vm feed ingest failed: ${it.message}")
+        }
+    }
+
+    private fun extractAlerts(intent: Intent): List<VmAlert> {
+        val rawArray: Array<*>? = runCatching {
+            IntentCompat.getParcelableArrayExtra(intent, "alerts", Bundle::class.java)
+        }.getOrNull() ?: runCatching {
+            @Suppress("DEPRECATION")
+            intent.getParcelableArrayExtra("alerts")
+        }.getOrNull()
+
+        val bundles: List<Bundle> = if (rawArray != null) {
+            rawArray.mapNotNull { it as? Bundle }
+        } else {
+            runCatching {
+                IntentCompat.getParcelableArrayListExtra(intent, "alerts", Bundle::class.java)
+            }.getOrNull().orEmpty()
+        }
+
+        return bundles.map { b ->
+            VmAlert(
+                distanceMeters = b.getInt("distance_m", 0),
+                speedLimitValue = b.getInt("value", 0),
+                type = b.getInt("type", 4),
+                iconBase64 = b.getString("icon_base64").orEmpty(),
+            )
+        }
+    }
+
+    fun sendSampleAlert(context: Context) {
+        val app = context.applicationContext
+        val alert1 = Bundle().apply {
+            putInt("distance_m", 180)
+            putInt("value", 50)
+            putInt("type", 4)
+            putString("icon_base64", "")
+        }
+        val alert2 = Bundle().apply {
+            putInt("distance_m", 450)
+            putInt("value", 0)
+            putInt("type", 4)
+            putString("icon_base64", sampleCameraIconBase64())
+        }
+        val intent = Intent(ACTION_VM_FEED).apply {
+            setPackage(app.packageName)
+            putExtra("speed", 64)
+            putExtra("speed_limit", 60)
+            putExtra("overspeed", true)
+            putExtra("alerts", arrayOf(alert1, alert2))
+        }
+        ingest(intent)
+        runCatching { app.sendBroadcast(intent) }
+    }
+
+    fun isVietmapInstalled(context: Context): Boolean {
+        val pm = context.packageManager
+        return VIETMAP_PACKAGES.any { pkg ->
+            runCatching {
+                pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
+                true
+            }.getOrDefault(false)
+        }
+    }
+
+    private fun sampleCameraIconBase64(): String = runCatching {
+        val bmp = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(245, 158, 11) }
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(211, 47, 47)
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        val lens = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 24, 31) }
+        val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        canvas.drawCircle(24f, 24f, 21f, bg)
+        canvas.drawCircle(24f, 24f, 21f, ring)
+        canvas.drawRoundRect(12f, 17f, 36f, 33f, 4f, 4f, body)
+        canvas.drawRoundRect(18f, 13f, 30f, 19f, 2f, 2f, body)
+        canvas.drawCircle(24f, 25f, 5f, lens)
+        val out = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bmp.recycle()
+        Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }.getOrDefault("")
 }

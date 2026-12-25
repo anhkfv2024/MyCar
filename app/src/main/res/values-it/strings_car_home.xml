@@ -242,4 +242,7 @@
     <string name="vm_feed_bubble_title">Bolla di avviso mobile</string>
     <string name="vm_feed_bubble_detail">Mostra una bolla trascinabile di velocità e avvisi sopra le app e gli schermi Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">In attesa di org.ungoogled.VM_FEED (attiva la finestra mobile in Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Ricezione in diretta: %1$d km/h · limite %2$d · %3$d avvisi</string>
+    <string name="vm_feed_test_button">Invia avviso di prova</string>
 </resources>

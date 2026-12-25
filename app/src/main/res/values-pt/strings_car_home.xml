@@ -242,4 +242,7 @@
     <string name="vm_feed_bubble_title">Bolha flutuante de alerta</string>
     <string name="vm_feed_bubble_detail">Exibir uma bolha arrastável de velocidade e alertas sobre aplicativos e telas do Shizuku.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Aguardando org.ungoogled.VM_FEED (ative a janela flutuante do Vietmap Live Feed)</string>
+    <string name="vm_feed_status_receiving">Recebendo sinal ao vivo: %1$d km/h · limite %2$d · %3$d alertas</string>
+    <string name="vm_feed_test_button">Enviar alerta de teste</string>
 </resources>

@@ -344,4 +344,7 @@
     <string name="vm_feed_bubble_title">Floating alert bubble</string>
     <string name="vm_feed_bubble_detail">Show a draggable speed &amp; alert bubble over apps and Shizuku screens.</string>
     <string name="vm_feed_source_label">Vietmap Live</string>
+    <string name="vm_feed_status_waiting">Waiting for org.ungoogled.VM_FEED (turn on Vietmap Live Feed\'s floating window)</string>
+    <string name="vm_feed_status_receiving">Receiving live feed: %1$d km/h · limit %2$d · %3$d alerts</string>
+    <string name="vm_feed_test_button">Send sample alert</string>
 </resources>

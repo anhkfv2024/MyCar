@@ -100,6 +100,9 @@ fun CarDashboardScreen() {
     var showShortcuts by remember { mutableStateOf(DashboardPrefs.showShortcuts(context)) }
     var speedLimit by remember { mutableIntStateOf(DashboardPrefs.speedLimit(context)) }
     var customizeOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(context) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.init(context) }
+    val vmFeedOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled.collectAsState()
+    val vmBubbleOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleEnabled.collectAsState()
 
     Column(
         Modifier
@@ -184,6 +187,18 @@ fun CarDashboardScreen() {
                         checked = showShortcuts,
                         onChange = { showShortcuts = it; DashboardPrefs.setShowShortcuts(context, it) },
                     )
+                    DashboardToggleRow(
+                        label = stringResource(R.string.vm_feed_enable_title),
+                        checked = vmFeedOn,
+                        onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) },
+                    )
+                    if (vmFeedOn) {
+                        DashboardToggleRow(
+                            label = stringResource(R.string.vm_feed_bubble_title),
+                            checked = vmBubbleOn,
+                            onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) },
+                        )
+                    }
                 }
             },
             confirmButton = {

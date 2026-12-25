@@ -175,6 +175,8 @@ internal fun ShizukuSettings() {
         }
     }
 
+    VmFeedSection()
+
     // Section 2: Android Apps List via Shizuku
     remember { ShizukuHelper.loadSelected(context) }
     val selectedApps by ShizukuHelper.selectedApps.collectAsState()
