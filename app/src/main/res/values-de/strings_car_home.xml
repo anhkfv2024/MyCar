@@ -248,4 +248,9 @@
     <string name="vm_feed_bubble_size_title">Blasengröße</string>
     <string name="vm_feed_sound_title">Warntöne</string>
     <string name="vm_feed_sound_detail">Signalton bei Geschwindigkeitsüberschreitung oder nahenden Warnungen</string>
+    <string name="vm_feed_bubble_style_title">Blasenstil</string>
+    <string name="vm_feed_style_compact">Kompakt</string>
+    <string name="vm_feed_style_vertical">Vertikal</string>
+    <string name="vm_feed_style_horizontal">Horizontal</string>
+    <string name="vm_feed_style_card">2-reihige Karte</string>
 </resources>

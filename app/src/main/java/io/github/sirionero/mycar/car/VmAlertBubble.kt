@@ -18,16 +18,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +59,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.mycar.vmfeed.VmAlert
+import io.github.sirionero.mycar.vmfeed.VmBubbleStyle
 import io.github.sirionero.mycar.vmfeed.VmFeedPrefs
 import io.github.sirionero.mycar.vmfeed.VmFeedReceiver
 import io.github.sirionero.mycar.vmfeed.VmFeedState
@@ -154,6 +161,7 @@ internal fun VmAlertItemChip(
     alert: VmAlert,
     compact: Boolean = false,
     scale: Float = 1f,
+    transparent: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val iconBitmap = remember(alert.iconBase64) { VmIconCache.decode(alert.iconBase64) }
@@ -162,11 +170,18 @@ internal fun VmAlertItemChip(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape((10f * scale).dp))
-            .background(Color.Black.copy(alpha = 0.22f))
-            .padding(
-                horizontal = ((if (compact) 6f else 10f) * scale).dp,
-                vertical = ((if (compact) 4f else 6f) * scale).dp,
+            .then(
+                if (transparent) {
+                    Modifier.padding(horizontal = (4f * scale).dp, vertical = (2f * scale).dp)
+                } else {
+                    Modifier
+                        .clip(RoundedCornerShape((10f * scale).dp))
+                        .background(Color.Black.copy(alpha = 0.18f))
+                        .padding(
+                            horizontal = ((if (compact) 6f else 10f) * scale).dp,
+                            vertical = ((if (compact) 4f else 6f) * scale).dp,
+                        )
+                },
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy((2f * scale).dp),
@@ -199,10 +214,68 @@ internal fun VmAlertItemChip(
     }
 }
 
+@Composable
+private fun VmSpeedReadout(
+    speedKmh: Int,
+    overspeed: Boolean,
+    scale: Float,
+) {
+    val speedColor = if (overspeed) Color(0xFFFF5252) else Color.White
+    val unitColor = if (overspeed) Color(0xFFFF8A80) else Color.White.copy(alpha = 0.72f)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "$speedKmh",
+            color = speedColor,
+            fontSize = (24f * scale).sp,
+            fontWeight = FontWeight.ExtraBold,
+            lineHeight = (26f * scale).sp,
+            maxLines = 1,
+        )
+        Text(
+            text = "km/h",
+            color = unitColor,
+            fontSize = (10f * scale).sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun VmLimitOrBadge(
+    live: VmFeedState?,
+    scale: Float,
+    sizeDp: Int = 38,
+) {
+    if (live != null && live.speedLimitKmh > 0) {
+        VmSpeedLimitSign(
+            limitKmh = live.speedLimitKmh,
+            sizeDp = (sizeDp * scale).roundToInt(),
+        )
+    } else if (live == null) {
+        Box(
+            modifier = Modifier
+                .size((34f * scale).dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f))
+                .border(1.5.dp, Color.White.copy(alpha = 0.30f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "VM",
+                color = Color.White.copy(alpha = 0.78f),
+                fontSize = (11f * scale).sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
 /**
- * Draggable floating alert bubble shown over apps (including Shizuku VirtualDisplay apps)
- * whenever VM Feed and the bubble toggle are enabled. Falls back to live GPS speed + a muted
- * "VM" badge while waiting for `org.ungoogled.VM_FEED` broadcasts so it stays visible and usable.
+ * Draggable translucent floating alert bubble shown over apps (including Shizuku VirtualDisplay
+ * apps) whenever VM Feed and the bubble toggle are enabled. Supports 4 Vietmap-inspired layouts
+ * ([VmBubbleStyle]): Compact, Vertical, Horizontal, and 2-tier Card.
  */
 @Composable
 internal fun VmAlertBubbleOverlay(
@@ -214,6 +287,7 @@ internal fun VmAlertBubbleOverlay(
     val enabled by VmFeedPrefs.enabled.collectAsState()
     val bubbleOn by VmFeedPrefs.bubbleEnabled.collectAsState()
     val bubbleSizePref by VmFeedPrefs.bubbleSize.collectAsState()
+    val bubbleStyle by VmFeedPrefs.bubbleStyle.collectAsState()
     val savedPos by VmFeedPrefs.bubblePos.collectAsState()
     val live = rememberLiveVmFeed()
 
@@ -243,9 +317,18 @@ internal fun VmAlertBubbleOverlay(
         }
 
         val overspeed = live?.overspeed == true
-        val bgColor = if (overspeed) Color(0xFFB71C1C).copy(alpha = 0.92f)
-        else Color(0xFF14181F).copy(alpha = 0.88f)
-        val borderColor = if (overspeed) Color(0xFFFF5252) else Color.White.copy(alpha = 0.22f)
+        val shownSpeed = live?.speedKmh ?: gpsSpeedKmh
+        val alerts = live?.alerts.orEmpty().take(3)
+        val glassBg = Color(0xFF151922).copy(alpha = 0.72f)
+        val borderColor = if (overspeed) Color(0xFFFF4D4F).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.18f)
+        val dividerColor = Color.White.copy(alpha = 0.14f)
+        val shape = RoundedCornerShape(
+            if (bubbleStyle == VmBubbleStyle.COMPACT || bubbleStyle == VmBubbleStyle.HORIZONTAL) {
+                (26f * scale).dp
+            } else {
+                (18f * scale).dp
+            },
+        )
 
         Surface(
             modifier = Modifier
@@ -269,62 +352,102 @@ internal fun VmAlertBubbleOverlay(
                         },
                     )
                 },
-            shape = RoundedCornerShape((18f * scale).dp),
-            color = bgColor,
-            shadowElevation = 8.dp,
-            border = BorderStroke(1.5.dp, borderColor),
+            shape = shape,
+            color = glassBg,
+            shadowElevation = 6.dp,
+            border = BorderStroke(if (overspeed) 1.8.dp else 1.dp, borderColor),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = (12f * scale).dp, vertical = (8f * scale).dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy((10f * scale).dp),
-            ) {
-                val shownSpeed = live?.speedKmh ?: gpsSpeedKmh
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "$shownSpeed",
-                        color = Color.White,
-                        fontSize = (24f * scale).sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        lineHeight = (26f * scale).sp,
-                    )
-                    Text(
-                        text = "km/h",
-                        color = Color.White.copy(alpha = 0.72f),
-                        fontSize = (10f * scale).sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-                if (live != null) {
-                    if (live.speedLimitKmh > 0) {
-                        VmSpeedLimitSign(
-                            limitKmh = live.speedLimitKmh,
-                            sizeDp = (38f * scale).roundToInt(),
-                        )
+            when (bubbleStyle) {
+                VmBubbleStyle.COMPACT -> {
+                    Row(
+                        modifier = Modifier.padding(horizontal = (12f * scale).dp, vertical = (7f * scale).dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy((10f * scale).dp),
+                    ) {
+                        VmSpeedReadout(shownSpeed, overspeed, scale)
+                        VmLimitOrBadge(live, scale, sizeDp = 38)
                     }
-                    if (live.alerts.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)) {
-                            live.alerts.take(3).forEach { alert ->
-                                VmAlertItemChip(alert = alert, compact = true, scale = scale)
+                }
+
+                VmBubbleStyle.VERTICAL -> {
+                    Column(
+                        modifier = Modifier
+                            .width(IntrinsicSize.Max)
+                            .padding(horizontal = (10f * scale).dp, vertical = (9f * scale).dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy((7f * scale).dp),
+                    ) {
+                        VmLimitOrBadge(live, scale, sizeDp = 36)
+                        VmSpeedReadout(shownSpeed, overspeed, scale)
+                        if (alerts.isNotEmpty()) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 0.8.dp,
+                                color = dividerColor,
+                            )
+                            alerts.forEach { alert ->
+                                VmAlertItemChip(alert = alert, compact = true, scale = scale, transparent = true)
                             }
                         }
                     }
-                } else {
-                    Box(
+                }
+
+                VmBubbleStyle.HORIZONTAL -> {
+                    Row(
                         modifier = Modifier
-                            .size((34f * scale).dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.10f))
-                            .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
-                        contentAlignment = Alignment.Center,
+                            .height(IntrinsicSize.Min)
+                            .padding(horizontal = (12f * scale).dp, vertical = (7f * scale).dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy((10f * scale).dp),
                     ) {
-                        Text(
-                            text = "VM",
-                            color = Color.White.copy(alpha = 0.78f),
-                            fontSize = (11f * scale).sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                        )
+                        VmSpeedReadout(shownSpeed, overspeed, scale)
+                        VmLimitOrBadge(live, scale, sizeDp = 38)
+                        if (alerts.isNotEmpty()) {
+                            VerticalDivider(
+                                modifier = Modifier.fillMaxHeight().padding(vertical = (4f * scale).dp),
+                                thickness = 0.8.dp,
+                                color = dividerColor,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)) {
+                                alerts.forEach { alert ->
+                                    VmAlertItemChip(alert = alert, compact = true, scale = scale, transparent = true)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VmBubbleStyle.CARD -> {
+                    Column(
+                        modifier = Modifier
+                            .width(IntrinsicSize.Max)
+                            .padding(horizontal = (12f * scale).dp, vertical = (9f * scale).dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy((8f * scale).dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy((14f * scale).dp, Alignment.CenterHorizontally),
+                        ) {
+                            VmLimitOrBadge(live, scale, sizeDp = 40)
+                            VmSpeedReadout(shownSpeed, overspeed, scale)
+                        }
+                        if (alerts.isNotEmpty()) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 0.8.dp,
+                                color = dividerColor,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy((8f * scale).dp, Alignment.CenterHorizontally),
+                            ) {
+                                alerts.forEach { alert ->
+                                    VmAlertItemChip(alert = alert, compact = true, scale = scale, transparent = true)
+                                }
+                            }
+                        }
                     }
                 }
             }

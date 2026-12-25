@@ -248,4 +248,9 @@
     <string name="vm_feed_bubble_size_title">Dimensione bolla</string>
     <string name="vm_feed_sound_title">Suoni di avviso</string>
     <string name="vm_feed_sound_detail">Emetti un segnale acustico in caso di eccesso di velocità o avvisi vicini</string>
+    <string name="vm_feed_bubble_style_title">Stile bolla</string>
+    <string name="vm_feed_style_compact">Compatto</string>
+    <string name="vm_feed_style_vertical">Verticale</string>
+    <string name="vm_feed_style_horizontal">Orizzontale</string>
+    <string name="vm_feed_style_card">Scheda a 2 righe</string>
 </resources>

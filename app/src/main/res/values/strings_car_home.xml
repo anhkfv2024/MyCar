@@ -350,4 +350,9 @@
     <string name="vm_feed_bubble_size_title">Bubble size</string>
     <string name="vm_feed_sound_title">Alert sounds</string>
     <string name="vm_feed_sound_detail">Play chimes when speeding or approaching road alerts</string>
+    <string name="vm_feed_bubble_style_title">Bubble style</string>
+    <string name="vm_feed_style_compact">Compact</string>
+    <string name="vm_feed_style_vertical">Vertical</string>
+    <string name="vm_feed_style_horizontal">Horizontal</string>
+    <string name="vm_feed_style_card">2-row card</string>
 </resources>

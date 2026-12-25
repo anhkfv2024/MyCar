@@ -250,4 +250,9 @@
     <string name="vm_feed_bubble_size_title">Размер пузыря</string>
     <string name="vm_feed_sound_title">Звуковые оповещения</string>
     <string name="vm_feed_sound_detail">Звуковой сигнал при превышении скорости и приближении к камерам</string>
+    <string name="vm_feed_bubble_style_title">Стиль пузыря</string>
+    <string name="vm_feed_style_compact">Компактный</string>
+    <string name="vm_feed_style_vertical">Вертикальный</string>
+    <string name="vm_feed_style_horizontal">Горизонтальный</string>
+    <string name="vm_feed_style_card">Карточка (2 ряда)</string>
 </resources>

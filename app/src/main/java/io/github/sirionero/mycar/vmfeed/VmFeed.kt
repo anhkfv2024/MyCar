@@ -42,6 +42,19 @@ enum class VmBubbleSize(val id: String, val scale: Float) {
     }
 }
 
+enum class VmBubbleStyle(val id: String) {
+    COMPACT("compact"),
+    VERTICAL("vertical"),
+    HORIZONTAL("horizontal"),
+    CARD("card"),
+    ;
+
+    companion object {
+        fun fromId(id: String): VmBubbleStyle =
+            entries.firstOrNull { it.id == id } ?: CARD
+    }
+}
+
 data class VmAlert(
     val distanceMeters: Int,
     val speedLimitValue: Int,
@@ -105,6 +118,7 @@ object VmFeedPrefs {
     private const val KEY_ENABLED = "vm_feed_v2_enabled"
     private const val KEY_BUBBLE_ENABLED = "vm_feed_bubble_enabled"
     private const val KEY_BUBBLE_SIZE = "vm_feed_bubble_size"
+    private const val KEY_BUBBLE_STYLE = "vm_feed_bubble_style"
     private const val KEY_SOUND_ENABLED = "vm_feed_sound_enabled"
     private const val KEY_BUBBLE_X = "vm_feed_bubble_x_frac"
     private const val KEY_BUBBLE_Y = "vm_feed_bubble_y_frac"
@@ -121,6 +135,9 @@ object VmFeedPrefs {
     private val _bubbleSize = MutableStateFlow(VmBubbleSize.MEDIUM)
     val bubbleSize: StateFlow<VmBubbleSize> = _bubbleSize.asStateFlow()
 
+    private val _bubbleStyle = MutableStateFlow(VmBubbleStyle.CARD)
+    val bubbleStyle: StateFlow<VmBubbleStyle> = _bubbleStyle.asStateFlow()
+
     private val _soundEnabled = MutableStateFlow(true)
     val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
 
@@ -136,6 +153,7 @@ object VmFeedPrefs {
         _enabled.value = AppSettings.getString(app, KEY_ENABLED, "true") != "false"
         _bubbleEnabled.value = AppSettings.getString(app, KEY_BUBBLE_ENABLED, "true") != "false"
         _bubbleSize.value = VmBubbleSize.fromId(AppSettings.getString(app, KEY_BUBBLE_SIZE, VmBubbleSize.MEDIUM.id))
+        _bubbleStyle.value = VmBubbleStyle.fromId(AppSettings.getString(app, KEY_BUBBLE_STYLE, VmBubbleStyle.CARD.id))
         _soundEnabled.value = AppSettings.getString(app, KEY_SOUND_ENABLED, "true") != "false"
         val x = AppSettings.getString(app, KEY_BUBBLE_X, DEFAULT_X.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_X
         val y = AppSettings.getString(app, KEY_BUBBLE_Y, DEFAULT_Y.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_Y
@@ -155,6 +173,11 @@ object VmFeedPrefs {
     fun setBubbleSize(context: Context, size: VmBubbleSize) {
         _bubbleSize.value = size
         AppSettings.putString(context.applicationContext, KEY_BUBBLE_SIZE, size.id)
+    }
+
+    fun setBubbleStyle(context: Context, style: VmBubbleStyle) {
+        _bubbleStyle.value = style
+        AppSettings.putString(context.applicationContext, KEY_BUBBLE_STYLE, style.id)
     }
 
     fun setSoundEnabled(context: Context, on: Boolean) {

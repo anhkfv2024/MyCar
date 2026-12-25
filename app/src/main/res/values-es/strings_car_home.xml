@@ -248,4 +248,9 @@
     <string name="vm_feed_bubble_size_title">Tamaño de la burbuja</string>
     <string name="vm_feed_sound_title">Sonidos de alerta</string>
     <string name="vm_feed_sound_detail">Reproducir avisos al superar el límite o acercarse a alertas</string>
+    <string name="vm_feed_bubble_style_title">Estilo de burbuja</string>
+    <string name="vm_feed_style_compact">Compacto</string>
+    <string name="vm_feed_style_vertical">Vertical</string>
+    <string name="vm_feed_style_horizontal">Horizontal</string>
+    <string name="vm_feed_style_card">Tarjeta de 2 filas</string>
 </resources>

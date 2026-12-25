@@ -472,6 +472,18 @@ internal fun VmFeedSection() {
                 subtitle = stringResource(R.string.vm_feed_bubble_detail),
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
             if (bubbleEnabled) {
+                val bubbleStyle by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleStyle.collectAsState()
+                SettingsDivider()
+                PickRow(
+                    stringResource(R.string.vm_feed_bubble_style_title),
+                    listOf(
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleStyle.CARD, stringResource(R.string.vm_feed_style_card)),
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleStyle.HORIZONTAL, stringResource(R.string.vm_feed_style_horizontal)),
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleStyle.VERTICAL, stringResource(R.string.vm_feed_style_vertical)),
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleStyle.COMPACT, stringResource(R.string.vm_feed_style_compact)),
+                    ),
+                    bubbleStyle,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleStyle(context, it) }
                 SettingsDivider()
                 PickRow(
                     stringResource(R.string.vm_feed_bubble_size_title),

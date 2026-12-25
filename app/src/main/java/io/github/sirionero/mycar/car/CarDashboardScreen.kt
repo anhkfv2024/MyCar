@@ -224,6 +224,31 @@ fun CarDashboardScreen() {
                                     Text(sizeLabel)
                                 }
                             }
+                            val vmBubbleStyle by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleStyle.collectAsState()
+                            val styleLabel = when (vmBubbleStyle) {
+                                io.github.sirionero.mycar.vmfeed.VmBubbleStyle.COMPACT -> stringResource(R.string.vm_feed_style_compact)
+                                io.github.sirionero.mycar.vmfeed.VmBubbleStyle.VERTICAL -> stringResource(R.string.vm_feed_style_vertical)
+                                io.github.sirionero.mycar.vmfeed.VmBubbleStyle.HORIZONTAL -> stringResource(R.string.vm_feed_style_horizontal)
+                                io.github.sirionero.mycar.vmfeed.VmBubbleStyle.CARD -> stringResource(R.string.vm_feed_style_card)
+                            }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    stringResource(R.string.vm_feed_bubble_style_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = {
+                                    val entries = io.github.sirionero.mycar.vmfeed.VmBubbleStyle.entries
+                                    val next = entries[(entries.indexOf(vmBubbleStyle) + 1) % entries.size]
+                                    io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleStyle(context, next)
+                                }) {
+                                    Text(styleLabel)
+                                }
+                            }
                         }
                         DashboardToggleRow(
                             label = stringResource(R.string.vm_feed_sound_title),
@@ -355,8 +380,9 @@ private fun SpeedCard(
     val shownSpeed = liveVm?.speedKmh ?: gpsSpeedKmh
     val shownLimit = liveVm?.speedLimitKmh ?: limitKmh
     val overLimit = liveVm?.overspeed ?: (limitKmh > 0 && shownSpeed > limitKmh)
-    val bgColor = if (overLimit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    val fgColor = if (overLimit) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+    val bgColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val fgColor = MaterialTheme.colorScheme.onSurface
+    val speedColor = if (overLimit) MaterialTheme.colorScheme.error else fgColor
 
     GsIconBox(
         onClick = { if (liveVm == null) onCycleLimit() },
@@ -387,12 +413,12 @@ private fun SpeedCard(
                             "$shownSpeed",
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
-                            color = fgColor,
+                            color = speedColor,
                         )
                         Text(
                             stringResource(R.string.car_dashboard_speed_unit),
                             style = MaterialTheme.typography.titleMedium,
-                            color = fgColor,
+                            color = speedColor,
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }

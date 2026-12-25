@@ -248,4 +248,9 @@
     <string name="vm_feed_bubble_size_title">Μέγεθος φούσκας</string>
     <string name="vm_feed_sound_title">Ήχοι ειδοποίησης</string>
     <string name="vm_feed_sound_detail">Αναπαραγωγή ήχου σε υπέρβαση ορίου ή επερχόμενη ειδοποίηση</string>
+    <string name="vm_feed_bubble_style_title">Στυλ φούσκας</string>
+    <string name="vm_feed_style_compact">Συμπαγές</string>
+    <string name="vm_feed_style_vertical">Κάθετο</string>
+    <string name="vm_feed_style_horizontal">Οριζόντιο</string>
+    <string name="vm_feed_style_card">Κάρτα 2 σειρών</string>
 </resources>

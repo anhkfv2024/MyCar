@@ -44,4 +44,13 @@ class VmFeedTest {
         assertEquals(VmBubbleSize.LARGE, VmBubbleSize.fromId("large"))
         assertEquals(VmBubbleSize.MEDIUM, VmBubbleSize.fromId("unknown"))
     }
+
+    @Test
+    fun `bubbleStyle fromId resolves known and unknown ids`() {
+        assertEquals(VmBubbleStyle.COMPACT, VmBubbleStyle.fromId("compact"))
+        assertEquals(VmBubbleStyle.VERTICAL, VmBubbleStyle.fromId("vertical"))
+        assertEquals(VmBubbleStyle.HORIZONTAL, VmBubbleStyle.fromId("horizontal"))
+        assertEquals(VmBubbleStyle.CARD, VmBubbleStyle.fromId("card"))
+        assertEquals(VmBubbleStyle.CARD, VmBubbleStyle.fromId("unknown"))
+    }
 }

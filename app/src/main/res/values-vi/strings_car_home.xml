@@ -247,4 +247,9 @@
     <string name="vm_feed_bubble_size_title">Kích thước bong bóng</string>
     <string name="vm_feed_sound_title">Âm thanh cảnh báo</string>
     <string name="vm_feed_sound_detail">Phát âm báo khi quá tốc độ hoặc sắp tới biển báo, camera</string>
+    <string name="vm_feed_bubble_style_title">Kiểu hiển thị bong bóng</string>
+    <string name="vm_feed_style_compact">Gọn ngang</string>
+    <string name="vm_feed_style_vertical">Dọc</string>
+    <string name="vm_feed_style_horizontal">Ngang đầy đủ</string>
+    <string name="vm_feed_style_card">Thẻ 2 tầng</string>
 </resources>

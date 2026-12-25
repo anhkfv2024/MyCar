@@ -259,6 +259,17 @@ fun CarSettingsScreen() {
                 vmBubbleOn,
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
             if (vmBubbleOn) {
+                val vmBubbleStyle by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleStyle.collectAsState()
+                ChoiceRow(
+                    stringResource(R.string.vm_feed_bubble_style_title),
+                    listOf(
+                        io.github.sirionero.mycar.vmfeed.VmBubbleStyle.CARD to stringResource(R.string.vm_feed_style_card),
+                        io.github.sirionero.mycar.vmfeed.VmBubbleStyle.HORIZONTAL to stringResource(R.string.vm_feed_style_horizontal),
+                        io.github.sirionero.mycar.vmfeed.VmBubbleStyle.VERTICAL to stringResource(R.string.vm_feed_style_vertical),
+                        io.github.sirionero.mycar.vmfeed.VmBubbleStyle.COMPACT to stringResource(R.string.vm_feed_style_compact),
+                    ),
+                    vmBubbleStyle,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleStyle(context, it) }
                 ChoiceRow(
                     stringResource(R.string.vm_feed_bubble_size_title),
                     listOf(

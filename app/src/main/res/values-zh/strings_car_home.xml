@@ -247,4 +247,9 @@
     <string name="vm_feed_bubble_size_title">气泡大小</string>
     <string name="vm_feed_sound_title">警报提示音</string>
     <string name="vm_feed_sound_detail">超速或接近前方路况提醒时播放提示音</string>
+    <string name="vm_feed_bubble_style_title">气泡样式</string>
+    <string name="vm_feed_style_compact">精简横向</string>
+    <string name="vm_feed_style_vertical">竖向</string>
+    <string name="vm_feed_style_horizontal">完整横向</string>
+    <string name="vm_feed_style_card">双行卡片</string>
 </resources>
