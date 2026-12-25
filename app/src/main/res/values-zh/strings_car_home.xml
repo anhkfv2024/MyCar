@@ -244,4 +244,7 @@
     <string name="vm_feed_status_waiting">等待 org.ungoogled.VM_FEED（请开启 Vietmap Live Feed 的悬浮窗）</string>
     <string name="vm_feed_status_receiving">正在接收实时信号：%1$d km/h · 限速 %2$d · %3$d 条提醒</string>
     <string name="vm_feed_test_button">发送测试提醒</string>
+    <string name="vm_feed_bubble_size_title">气泡大小</string>
+    <string name="vm_feed_sound_title">警报提示音</string>
+    <string name="vm_feed_sound_detail">超速或接近前方路况提醒时播放提示音</string>
 </resources>

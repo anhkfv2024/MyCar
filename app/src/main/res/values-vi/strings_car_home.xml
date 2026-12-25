@@ -244,4 +244,7 @@
     <string name="vm_feed_status_waiting">Đang chờ tín hiệu org.ungoogled.VM_FEED (hãy bật cửa sổ nổi trong Vietmap Live Feed)</string>
     <string name="vm_feed_status_receiving">Đang nhận tín hiệu: %1$d km/h · giới hạn %2$d · %3$d cảnh báo</string>
     <string name="vm_feed_test_button">Thử cảnh báo mẫu</string>
+    <string name="vm_feed_bubble_size_title">Kích thước bong bóng</string>
+    <string name="vm_feed_sound_title">Âm thanh cảnh báo</string>
+    <string name="vm_feed_sound_detail">Phát âm báo khi quá tốc độ hoặc sắp tới biển báo, camera</string>
 </resources>

@@ -36,4 +36,12 @@ class VmFeedTest {
         assertEquals("1.0 km", formatAlertDistance(1000))
         assertEquals("1.5 km", formatAlertDistance(1500))
     }
+
+    @Test
+    fun `bubbleSize fromId resolves known and unknown ids`() {
+        assertEquals(VmBubbleSize.SMALL, VmBubbleSize.fromId("small"))
+        assertEquals(VmBubbleSize.MEDIUM, VmBubbleSize.fromId("medium"))
+        assertEquals(VmBubbleSize.LARGE, VmBubbleSize.fromId("large"))
+        assertEquals(VmBubbleSize.MEDIUM, VmBubbleSize.fromId("unknown"))
+    }
 }

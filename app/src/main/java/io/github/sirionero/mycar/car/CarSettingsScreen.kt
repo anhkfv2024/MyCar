@@ -251,11 +251,29 @@ fun CarSettingsScreen() {
             vmFeedOn,
         ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) }
         if (vmFeedOn) {
+            val vmBubbleSize by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleSize.collectAsState()
+            val vmSoundOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.soundEnabled.collectAsState()
             ChoiceRow(
                 stringResource(R.string.vm_feed_bubble_title),
                 listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
                 vmBubbleOn,
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
+            if (vmBubbleOn) {
+                ChoiceRow(
+                    stringResource(R.string.vm_feed_bubble_size_title),
+                    listOf(
+                        io.github.sirionero.mycar.vmfeed.VmBubbleSize.SMALL to stringResource(R.string.car_settings_size_small),
+                        io.github.sirionero.mycar.vmfeed.VmBubbleSize.MEDIUM to stringResource(R.string.car_settings_size_medium),
+                        io.github.sirionero.mycar.vmfeed.VmBubbleSize.LARGE to stringResource(R.string.car_settings_size_large),
+                    ),
+                    vmBubbleSize,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleSize(context, it) }
+            }
+            ChoiceRow(
+                stringResource(R.string.vm_feed_sound_title),
+                listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
+                vmSoundOn,
+            ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) }
         }
 
         ChoiceRow(

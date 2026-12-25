@@ -193,10 +193,42 @@ fun CarDashboardScreen() {
                         onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) },
                     )
                     if (vmFeedOn) {
+                        val vmSoundOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.soundEnabled.collectAsState()
+                        val vmBubbleSize by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleSize.collectAsState()
                         DashboardToggleRow(
                             label = stringResource(R.string.vm_feed_bubble_title),
                             checked = vmBubbleOn,
                             onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) },
+                        )
+                        if (vmBubbleOn) {
+                            val sizeLabel = when (vmBubbleSize) {
+                                io.github.sirionero.mycar.vmfeed.VmBubbleSize.SMALL -> stringResource(R.string.car_settings_size_small)
+                                io.github.sirionero.mycar.vmfeed.VmBubbleSize.MEDIUM -> stringResource(R.string.car_settings_size_medium)
+                                io.github.sirionero.mycar.vmfeed.VmBubbleSize.LARGE -> stringResource(R.string.car_settings_size_large)
+                            }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    stringResource(R.string.vm_feed_bubble_size_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = {
+                                    val entries = io.github.sirionero.mycar.vmfeed.VmBubbleSize.entries
+                                    val next = entries[(entries.indexOf(vmBubbleSize) + 1) % entries.size]
+                                    io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleSize(context, next)
+                                }) {
+                                    Text(sizeLabel)
+                                }
+                            }
+                        }
+                        DashboardToggleRow(
+                            label = stringResource(R.string.vm_feed_sound_title),
+                            checked = vmSoundOn,
+                            onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) },
                         )
                     }
                 }

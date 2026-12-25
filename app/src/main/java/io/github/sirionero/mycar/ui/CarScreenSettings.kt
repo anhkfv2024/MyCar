@@ -463,12 +463,32 @@ internal fun VmFeedSection() {
             subtitle = stringResource(R.string.vm_feed_enable_detail),
         ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) }
         if (enabled) {
+            val bubbleSize by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleSize.collectAsState()
+            val soundEnabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.soundEnabled.collectAsState()
             SettingsDivider()
             SwitchRow(
                 stringResource(R.string.vm_feed_bubble_title),
                 bubbleEnabled,
                 subtitle = stringResource(R.string.vm_feed_bubble_detail),
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
+            if (bubbleEnabled) {
+                SettingsDivider()
+                PickRow(
+                    stringResource(R.string.vm_feed_bubble_size_title),
+                    listOf(
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleSize.SMALL, stringResource(R.string.car_settings_size_small)),
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleSize.MEDIUM, stringResource(R.string.car_settings_size_medium)),
+                        Pick(io.github.sirionero.mycar.vmfeed.VmBubbleSize.LARGE, stringResource(R.string.car_settings_size_large)),
+                    ),
+                    bubbleSize,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleSize(context, it) }
+            }
+            SettingsDivider()
+            SwitchRow(
+                stringResource(R.string.vm_feed_sound_title),
+                soundEnabled,
+                subtitle = stringResource(R.string.vm_feed_sound_detail),
+            ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) }
             SettingsDivider()
             val statusText = if (feed.packetsReceived > 0 && feed.isFresh()) {
                 stringResource(

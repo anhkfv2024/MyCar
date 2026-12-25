@@ -245,4 +245,7 @@
     <string name="vm_feed_status_waiting">Aguardando org.ungoogled.VM_FEED (ative a janela flutuante do Vietmap Live Feed)</string>
     <string name="vm_feed_status_receiving">Recebendo sinal ao vivo: %1$d km/h · limite %2$d · %3$d alertas</string>
     <string name="vm_feed_test_button">Enviar alerta de teste</string>
+    <string name="vm_feed_bubble_size_title">Tamanho da bolha</string>
+    <string name="vm_feed_sound_title">Sons de alerta</string>
+    <string name="vm_feed_sound_detail">Emitir avisos ao exceder o limite ou aproximar-se de alertas</string>
 </resources>

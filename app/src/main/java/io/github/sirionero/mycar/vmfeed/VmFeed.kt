@@ -10,7 +10,11 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Base64
 import android.util.LruCache
@@ -25,6 +29,18 @@ import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+enum class VmBubbleSize(val id: String, val scale: Float) {
+    SMALL("small", 0.80f),
+    MEDIUM("medium", 1.0f),
+    LARGE("large", 1.25f),
+    ;
+
+    companion object {
+        fun fromId(id: String): VmBubbleSize =
+            entries.firstOrNull { it.id == id } ?: MEDIUM
+    }
+}
 
 data class VmAlert(
     val distanceMeters: Int,
@@ -88,6 +104,8 @@ internal fun formatAlertDistance(meters: Int): String {
 object VmFeedPrefs {
     private const val KEY_ENABLED = "vm_feed_v2_enabled"
     private const val KEY_BUBBLE_ENABLED = "vm_feed_bubble_enabled"
+    private const val KEY_BUBBLE_SIZE = "vm_feed_bubble_size"
+    private const val KEY_SOUND_ENABLED = "vm_feed_sound_enabled"
     private const val KEY_BUBBLE_X = "vm_feed_bubble_x_frac"
     private const val KEY_BUBBLE_Y = "vm_feed_bubble_y_frac"
 
@@ -100,6 +118,12 @@ object VmFeedPrefs {
     private val _bubbleEnabled = MutableStateFlow(true)
     val bubbleEnabled: StateFlow<Boolean> = _bubbleEnabled.asStateFlow()
 
+    private val _bubbleSize = MutableStateFlow(VmBubbleSize.MEDIUM)
+    val bubbleSize: StateFlow<VmBubbleSize> = _bubbleSize.asStateFlow()
+
+    private val _soundEnabled = MutableStateFlow(true)
+    val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
+
     private val _bubblePos = MutableStateFlow(DEFAULT_X to DEFAULT_Y)
     val bubblePos: StateFlow<Pair<Float, Float>> = _bubblePos.asStateFlow()
 
@@ -111,6 +135,8 @@ object VmFeedPrefs {
         val app = context.applicationContext
         _enabled.value = AppSettings.getString(app, KEY_ENABLED, "true") != "false"
         _bubbleEnabled.value = AppSettings.getString(app, KEY_BUBBLE_ENABLED, "true") != "false"
+        _bubbleSize.value = VmBubbleSize.fromId(AppSettings.getString(app, KEY_BUBBLE_SIZE, VmBubbleSize.MEDIUM.id))
+        _soundEnabled.value = AppSettings.getString(app, KEY_SOUND_ENABLED, "true") != "false"
         val x = AppSettings.getString(app, KEY_BUBBLE_X, DEFAULT_X.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_X
         val y = AppSettings.getString(app, KEY_BUBBLE_Y, DEFAULT_Y.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_Y
         _bubblePos.value = x to y
@@ -126,6 +152,16 @@ object VmFeedPrefs {
         AppSettings.putString(context.applicationContext, KEY_BUBBLE_ENABLED, on.toString())
     }
 
+    fun setBubbleSize(context: Context, size: VmBubbleSize) {
+        _bubbleSize.value = size
+        AppSettings.putString(context.applicationContext, KEY_BUBBLE_SIZE, size.id)
+    }
+
+    fun setSoundEnabled(context: Context, on: Boolean) {
+        _soundEnabled.value = on
+        AppSettings.putString(context.applicationContext, KEY_SOUND_ENABLED, on.toString())
+    }
+
     fun setBubblePos(context: Context, xFrac: Float, yFrac: Float) {
         val x = xFrac.coerceIn(0f, 1f)
         val y = yFrac.coerceIn(0f, 1f)
@@ -133,6 +169,55 @@ object VmFeedPrefs {
         val app = context.applicationContext
         AppSettings.putString(app, KEY_BUBBLE_X, x.toString())
         AppSettings.putString(app, KEY_BUBBLE_Y, y.toString())
+    }
+}
+
+internal object VmAlertSound {
+    private const val OVERSPEED_COOLDOWN_MS = 10_000L
+    private const val ALERT_COOLDOWN_MS = 15_000L
+    private const val NEAR_ALERT_METERS = 500
+    private const val TONE_VOLUME = 85
+    private const val OVERSPEED_MS = 220
+    private const val ALERT_MS = 150
+
+    private val main = Handler(Looper.getMainLooper())
+    private var lastOverspeedAt = 0L
+    private var lastAlertAt = 0L
+    private var lastAlertKey: String? = null
+
+    fun onFeed(state: VmFeedState, nowMs: Long = SystemClock.elapsedRealtime()) {
+        if (!VmFeedPrefs.enabled.value || !VmFeedPrefs.soundEnabled.value) return
+        if (state.overspeed) {
+            if (nowMs - lastOverspeedAt >= OVERSPEED_COOLDOWN_MS) {
+                lastOverspeedAt = nowMs
+                playTone(ToneGenerator.TONE_PROP_BEEP2, OVERSPEED_MS)
+                return
+            }
+        } else {
+            lastOverspeedAt = 0L
+        }
+
+        val near = state.alerts.firstOrNull { it.distanceMeters in 1..NEAR_ALERT_METERS }
+        if (near != null) {
+            val key = "${near.type}:${near.speedLimitValue}:${near.iconBase64.hashCode()}"
+            if (key != lastAlertKey || nowMs - lastAlertAt >= ALERT_COOLDOWN_MS) {
+                lastAlertKey = key
+                lastAlertAt = nowMs
+                playTone(ToneGenerator.TONE_PROP_BEEP, ALERT_MS)
+            }
+        } else if (state.alerts.isEmpty()) {
+            lastAlertKey = null
+        }
+    }
+
+    private fun playTone(toneType: Int, durationMs: Int) {
+        val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, TONE_VOLUME) }.getOrNull() ?: return
+        runCatching {
+            tone.startTone(toneType, durationMs)
+            main.postDelayed({ runCatching { tone.release() } }, durationMs + 100L)
+        }.onFailure {
+            runCatching { tone.release() }
+        }
     }
 }
 
@@ -192,6 +277,7 @@ object VmFeedReceiver {
                 packetsReceived = prev.packetsReceived + 1,
             )
             _state.value = next
+            VmAlertSound.onFeed(next, next.updatedAtMs)
             if (prev.packetsReceived == 0 ||
                 prev.speedLimitKmh != limit ||
                 prev.overspeed != overspeed ||

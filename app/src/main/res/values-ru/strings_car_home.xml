@@ -247,4 +247,7 @@
     <string name="vm_feed_status_waiting">Ожидание org.ungoogled.VM_FEED (включите плавающее окно в Vietmap Live Feed)</string>
     <string name="vm_feed_status_receiving">Приём данных: %1$d км/ч · лимит %2$d · %3$d оповещений</string>
     <string name="vm_feed_test_button">Отправить тест</string>
+    <string name="vm_feed_bubble_size_title">Размер пузыря</string>
+    <string name="vm_feed_sound_title">Звуковые оповещения</string>
+    <string name="vm_feed_sound_detail">Звуковой сигнал при превышении скорости и приближении к камерам</string>
 </resources>

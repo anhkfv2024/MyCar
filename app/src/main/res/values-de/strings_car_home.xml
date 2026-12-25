@@ -245,4 +245,7 @@
     <string name="vm_feed_status_waiting">Warte auf org.ungoogled.VM_FEED (schwebendes Fenster in Vietmap Live Feed aktivieren)</string>
     <string name="vm_feed_status_receiving">Live-Daten empfangen: %1$d km/h · Limit %2$d · %3$d Warnungen</string>
     <string name="vm_feed_test_button">Testwarnung senden</string>
+    <string name="vm_feed_bubble_size_title">Blasengröße</string>
+    <string name="vm_feed_sound_title">Warntöne</string>
+    <string name="vm_feed_sound_detail">Signalton bei Geschwindigkeitsüberschreitung oder nahenden Warnungen</string>
 </resources>

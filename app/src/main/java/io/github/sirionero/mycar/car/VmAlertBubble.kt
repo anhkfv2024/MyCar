@@ -153,19 +153,23 @@ internal fun VmSpeedLimitSign(
 internal fun VmAlertItemChip(
     alert: VmAlert,
     compact: Boolean = false,
+    scale: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val iconBitmap = remember(alert.iconBase64) { VmIconCache.decode(alert.iconBase64) }
     val distanceText = remember(alert.distanceMeters) { formatAlertDistance(alert.distanceMeters) }
-    val iconSize = if (compact) 30.dp else 38.dp
+    val iconSize = ((if (compact) 30f else 38f) * scale).dp
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape((10f * scale).dp))
             .background(Color.Black.copy(alpha = 0.22f))
-            .padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 4.dp else 6.dp),
+            .padding(
+                horizontal = ((if (compact) 6f else 10f) * scale).dp,
+                vertical = ((if (compact) 4f else 6f) * scale).dp,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy((2f * scale).dp),
     ) {
         when {
             iconBitmap != null -> {
@@ -179,14 +183,14 @@ internal fun VmAlertItemChip(
             alert.speedLimitValue > 0 -> {
                 VmSpeedLimitSign(
                     limitKmh = alert.speedLimitValue,
-                    sizeDp = if (compact) 28 else 34,
+                    sizeDp = ((if (compact) 28f else 34f) * scale).roundToInt(),
                 )
             }
         }
         if (distanceText.isNotEmpty()) {
             Text(
                 text = distanceText,
-                style = MaterialTheme.typography.labelSmall,
+                fontSize = (11f * scale).sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
@@ -209,11 +213,13 @@ internal fun VmAlertBubbleOverlay(
     LaunchedEffect(context) { VmFeedPrefs.init(context) }
     val enabled by VmFeedPrefs.enabled.collectAsState()
     val bubbleOn by VmFeedPrefs.bubbleEnabled.collectAsState()
+    val bubbleSizePref by VmFeedPrefs.bubbleSize.collectAsState()
     val savedPos by VmFeedPrefs.bubblePos.collectAsState()
     val live = rememberLiveVmFeed()
 
     if (!visible || !enabled || !bubbleOn) return
 
+    val scale = bubbleSizePref.scale
     val gpsSpeedKmh = rememberBubbleGpsSpeed(context, active = live == null)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -263,47 +269,50 @@ internal fun VmAlertBubbleOverlay(
                         },
                     )
                 },
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape((18f * scale).dp),
             color = bgColor,
             shadowElevation = 8.dp,
             border = BorderStroke(1.5.dp, borderColor),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = (12f * scale).dp, vertical = (8f * scale).dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy((10f * scale).dp),
             ) {
                 val shownSpeed = live?.speedKmh ?: gpsSpeedKmh
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "$shownSpeed",
                         color = Color.White,
-                        fontSize = 24.sp,
+                        fontSize = (24f * scale).sp,
                         fontWeight = FontWeight.ExtraBold,
-                        lineHeight = 26.sp,
+                        lineHeight = (26f * scale).sp,
                     )
                     Text(
                         text = "km/h",
                         color = Color.White.copy(alpha = 0.72f),
-                        fontSize = 10.sp,
+                        fontSize = (10f * scale).sp,
                         fontWeight = FontWeight.Medium,
                     )
                 }
                 if (live != null) {
                     if (live.speedLimitKmh > 0) {
-                        VmSpeedLimitSign(limitKmh = live.speedLimitKmh, sizeDp = 38)
+                        VmSpeedLimitSign(
+                            limitKmh = live.speedLimitKmh,
+                            sizeDp = (38f * scale).roundToInt(),
+                        )
                     }
                     if (live.alerts.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)) {
                             live.alerts.take(3).forEach { alert ->
-                                VmAlertItemChip(alert = alert, compact = true)
+                                VmAlertItemChip(alert = alert, compact = true, scale = scale)
                             }
                         }
                     }
                 } else {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size((34f * scale).dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.10f))
                             .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
@@ -312,7 +321,7 @@ internal fun VmAlertBubbleOverlay(
                         Text(
                             text = "VM",
                             color = Color.White.copy(alpha = 0.78f),
-                            fontSize = 11.sp,
+                            fontSize = (11f * scale).sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                         )

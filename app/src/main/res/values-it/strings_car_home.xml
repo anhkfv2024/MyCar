@@ -245,4 +245,7 @@
     <string name="vm_feed_status_waiting">In attesa di org.ungoogled.VM_FEED (attiva la finestra mobile in Vietmap Live Feed)</string>
     <string name="vm_feed_status_receiving">Ricezione in diretta: %1$d km/h · limite %2$d · %3$d avvisi</string>
     <string name="vm_feed_test_button">Invia avviso di prova</string>
+    <string name="vm_feed_bubble_size_title">Dimensione bolla</string>
+    <string name="vm_feed_sound_title">Suoni di avviso</string>
+    <string name="vm_feed_sound_detail">Emetti un segnale acustico in caso di eccesso di velocità o avvisi vicini</string>
 </resources>

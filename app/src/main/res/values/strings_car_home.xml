@@ -347,4 +347,7 @@
     <string name="vm_feed_status_waiting">Waiting for org.ungoogled.VM_FEED (turn on Vietmap Live Feed\'s floating window)</string>
     <string name="vm_feed_status_receiving">Receiving live feed: %1$d km/h · limit %2$d · %3$d alerts</string>
     <string name="vm_feed_test_button">Send sample alert</string>
+    <string name="vm_feed_bubble_size_title">Bubble size</string>
+    <string name="vm_feed_sound_title">Alert sounds</string>
+    <string name="vm_feed_sound_detail">Play chimes when speeding or approaching road alerts</string>
 </resources>
