@@ -1,13 +1,17 @@
-# myCar v1.2.2
+# myCar v1.2.3
 
-Bản cập nhật bổ sung tùy chỉnh kích thước bong bóng cảnh báo và âm thanh nhắc nhở cho **Vietmap Live Feed (`org.ungoogled.VM_FEED`)**.
+Bản cập nhật thiết kế lại giao diện bong bóng và thẻ cảnh báo **Vietmap Live Feed** theo phong cách kính tối bán trong suốt giống Vietmap Live, bổ sung 4 kiểu hiển thị linh hoạt.
 
-## Tính năng mới
-- **Chỉnh kích thước bong bóng cảnh báo nổi**:
-  - Hỗ trợ 3 kích thước **Nhỏ (`0.8x`) / Vừa (`1.0x`) / Lớn (`1.25x`)** đồng bộ trên cả **Cài đặt → Shizuku / Màn hình xe**, **Cài đặt trên xe** và **Dashboard → Tùy chỉnh (⚙️)**.
-- **Âm thanh cảnh báo (có công tắc bật/tắt riêng)**:
-  - **Quá tốc độ**: Phát tiếng bíp đôi khi vượt giới hạn tốc độ (lặp lại mỗi 10 giây nếu vẫn vượt).
-  - **Biển báo / camera sắp tới (`<= 500m`)**: Phát tiếng bíp nhẹ khi sắp tới biển báo hoặc camera mới trong tầm 500m (chống lặp 15 giây cho cùng một biển).
+## Cải tiến & Tính năng mới
+- **Bong bóng cảnh báo trong suốt & màu quá tốc độ tinh tế**:
+  - Sử dụng nền kính tối bán trong suốt (`alpha = 0.72`) nhìn xuyên bản đồ phía sau, bỏ khung tối quanh từng icon cảnh báo và dùng vạch ngăn mảnh.
+  - Khi vượt tốc độ cho phép: bỏ nền đỏ bệt, chỉ chuyển số tốc độ sang màu đỏ (`#FF5252`) kèm viền sáng đỏ (đồng bộ cả trên thẻ Tốc độ của **Dashboard**).
+- **4 kiểu hiển thị bong bóng giống Vietmap Live**:
+  - **Thẻ 2 tầng** *(mặc định)*: tầng trên hiển thị biển giới hạn + tốc độ, tầng dưới hiển thị các cảnh báo sắp tới.
+  - **Ngang đầy đủ**: tốc độ + biển giới hạn | vạch ngăn | các cảnh báo xếp ngang.
+  - **Dọc**: xếp dọc từ trên xuống (biển giới hạn → tốc độ → các cảnh báo).
+  - **Gọn ngang**: chỉ tốc độ + biển giới hạn.
+  - Đổi kiểu dễ dàng tại **Cài đặt → Shizuku / Màn hình xe**, **Cài đặt trên xe** và **Dashboard → Tùy chỉnh (⚙️)**.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.1` / `v1.2.0` / `v1.1.0` mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.2` / `v1.2.1` / `v1.2.0` / `v1.1.0` mà **giữ nguyên toàn bộ cài đặt**.
