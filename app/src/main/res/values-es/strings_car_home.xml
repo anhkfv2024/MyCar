@@ -236,4 +236,10 @@
     <string name="car_wallpaper_url_dialog_title">URL del fondo</string>
     <string name="car_wallpaper_url_hint">URL de imagen (https://…)</string>
     <string name="car_wallpaper_load_failed">No se pudo cargar la imagen.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Alertas de Vietmap Live</string>
+    <string name="vm_feed_enable_detail">Recibe velocidad, límites y alertas viales de Vietmap Live Feed en el panel.</string>
+    <string name="vm_feed_bubble_title">Burbuja flotante de alerta</string>
+    <string name="vm_feed_bubble_detail">Muestra una burbuja arrastrable de velocidad y alertas sobre aplicaciones y Shizuku.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

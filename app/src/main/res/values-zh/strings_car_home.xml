@@ -235,4 +235,10 @@
     <string name="car_wallpaper_url_dialog_title">壁纸链接</string>
     <string name="car_wallpaper_url_hint">图片链接 (https://…)</string>
     <string name="car_wallpaper_load_failed">无法加载图片。</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Vietmap Live 路况提醒</string>
+    <string name="vm_feed_enable_detail">在仪表盘接收来自 Vietmap Live Feed 的车速、限速与道路提醒。</string>
+    <string name="vm_feed_bubble_title">悬浮提醒气泡</string>
+    <string name="vm_feed_bubble_detail">在应用与 Shizuku 画面上方显示可拖动的速度与提醒气泡。</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

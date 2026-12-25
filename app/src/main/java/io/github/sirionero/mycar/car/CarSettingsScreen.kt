@@ -241,6 +241,23 @@ fun CarSettingsScreen() {
             autoplay,
         ) { CarSettings.setAutoplay(it) }
 
+        val vmFeedOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled
+            .also { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.init(context) }
+            .collectAsState()
+        val vmBubbleOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleEnabled.collectAsState()
+        ChoiceRow(
+            stringResource(R.string.vm_feed_enable_title),
+            listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
+            vmFeedOn,
+        ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) }
+        if (vmFeedOn) {
+            ChoiceRow(
+                stringResource(R.string.vm_feed_bubble_title),
+                listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
+                vmBubbleOn,
+            ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
+        }
+
         ChoiceRow(
             stringResource(R.string.car_settings_car_audio),
             listOf(

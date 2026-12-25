@@ -238,4 +238,10 @@
     <string name="car_wallpaper_url_dialog_title">URL обоев</string>
     <string name="car_wallpaper_url_hint">URL изображения (https://…)</string>
     <string name="car_wallpaper_load_failed">Не удалось загрузить изображение.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Оповещения Vietmap Live</string>
+    <string name="vm_feed_enable_detail">Получать скорость, ограничения и дорожные оповещения из Vietmap Live Feed на панель.</string>
+    <string name="vm_feed_bubble_title">Плавающий пузырь оповещений</string>
+    <string name="vm_feed_bubble_detail">Показывать перетаскиваемый пузырь скорости и оповещений поверх приложений и экранов Shizuku.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

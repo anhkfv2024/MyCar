@@ -338,4 +338,10 @@
     <string name="car_wallpaper_url_dialog_title">Wallpaper URL</string>
     <string name="car_wallpaper_url_hint">Image URL (https://…)</string>
     <string name="car_wallpaper_load_failed">Could not load image.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Vietmap Live alerts</string>
+    <string name="vm_feed_enable_detail">Receive live speed, speed limits, and road alerts from Vietmap Live Feed (org.ungoogled.VM_FEED) on Dashboard.</string>
+    <string name="vm_feed_bubble_title">Floating alert bubble</string>
+    <string name="vm_feed_bubble_detail">Show a draggable speed &amp; alert bubble over apps and Shizuku screens.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

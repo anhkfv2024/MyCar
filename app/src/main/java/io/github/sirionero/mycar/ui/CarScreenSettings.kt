@@ -92,6 +92,7 @@ internal fun CarScreenSettings() {
     CarLookSection()
     CarWallpaperSection()
     CarDriveSection()
+    VmFeedSection()
     CarWebPageSection()
     CarScreenFitSection()
     CarMoreSection()
@@ -443,6 +444,31 @@ private fun CarDriveSection() {
         SwitchRow(stringResource(R.string.car_settings_bluetooth_warning), bluetooth) { CarSettings.setBluetoothWarning(it) }
         SettingsDivider()
         SwitchRow(stringResource(R.string.car_settings_location_warning), location) { CarSettings.setLocationWarning(it) }
+    }
+}
+
+/** Vietmap Live Feed broadcast alerts for Dashboard and the draggable floating bubble. */
+@Composable
+private fun VmFeedSection() {
+    val context = LocalContext.current.applicationContext
+    val enabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled
+        .also { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.init(context) }
+        .collectAsState()
+    val bubbleEnabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleEnabled.collectAsState()
+    SettingsSection(stringResource(R.string.vm_feed_section_title)) {
+        SwitchRow(
+            stringResource(R.string.vm_feed_enable_title),
+            enabled,
+            subtitle = stringResource(R.string.vm_feed_enable_detail),
+        ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setEnabled(context, it) }
+        if (enabled) {
+            SettingsDivider()
+            SwitchRow(
+                stringResource(R.string.vm_feed_bubble_title),
+                bubbleEnabled,
+                subtitle = stringResource(R.string.vm_feed_bubble_detail),
+            ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setBubbleEnabled(context, it) }
+        }
     }
 }
 

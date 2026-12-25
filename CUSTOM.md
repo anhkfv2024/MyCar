@@ -5,7 +5,7 @@ Concise map for token-efficient sessions. Keep updated when features or releases
 ## Project & Branch
 - **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
 - **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
-- **Latest release:** `v1.1.0` (`versionCode = 62` in `app/build.gradle.kts`).
+- **Latest release:** `v1.2.0` (`versionCode = 63` in `app/build.gradle.kts`).
 
 ## Token-Efficiency Rules
 - **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.
@@ -29,11 +29,12 @@ All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
 - **Web Music (YouTube Cookie Import, Zing MP3, NhacCuaTui) & Cinema VN IPTV:**
   - `webmusic/WebMusic.kt` (`zing-mp3`, `nhaccuatui`), `webmusic/WebMusicMediaService.kt`, `app/src/main/AndroidManifest.xml`
   - `webmusic/CookieImport.kt`, `webmusic/CookieImporter.kt`, `ui/MusicSettings.kt`, `ui/CinemaSettings.kt`, `ui/CinemaSources.kt` (iptv-org VN presets)
-- **Dashboard & Vehicle Profiles Editor:**
-  - `car/CarDashboardScreen.kt` (offline VN Lunar calendar + GPS speed/limit), `car/LunarCalendar.kt`
+- **Dashboard, Vietmap Live Feed & Vehicle Profiles Editor:**
+  - `car/CarDashboardScreen.kt` (offline VN Lunar calendar + GPS/VM Feed speed/limit/alerts), `car/LunarCalendar.kt`
+  - `vmfeed/VmFeed.kt` (`org.ungoogled.VM_FEED` broadcast receiver, `VmFeedPrefs`, `VmIconCache`), `car/VmAlertBubble.kt` (draggable floating bubble over apps & Shizuku), `MyCarApplication.kt`
   - `VehicleProfile.kt`, `ui/VehicleProfilesSettings.kt` (`vehicles.json` editor)
 - **Custom Unit Tests** (`app/src/test/java/io/github/sirionero/mycar/`):
-  - `car/AssistantVietnameseTest.kt`, `car/LunarCalendarTest.kt`, `car/design/ExternalWallpaperTest.kt`, `shizuku/ShizukuDisplayFlagsTest.kt`, `webmusic/CookieImportTest.kt`
+  - `car/AssistantVietnameseTest.kt`, `car/LunarCalendarTest.kt`, `car/design/ExternalWallpaperTest.kt`, `shizuku/ShizukuDisplayFlagsTest.kt`, `webmusic/CookieImportTest.kt`, `vmfeed/VmFeedTest.kt`
 
 ## Build, Localization & Release Rules
 - **10-locale string parity:** Any edit in `app/src/main/res/values*` must match all 10 locales (`values`, `values-{it,es,de,fr,pt,el,ru,zh,vi}`), escape `'` → `\'` and `"` → `\"`, preserve placeholders, and pass `python3 tools/check_strings.py`.

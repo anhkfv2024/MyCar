@@ -13,5 +13,6 @@ class MyCarApplication : Application() {
         AppLanguage.init(this)
         Words.init(this)
         AppLanguage.applyToProcess(this)
+        io.github.sirionero.mycar.vmfeed.VmFeedReceiver.register(this)
     }
 }

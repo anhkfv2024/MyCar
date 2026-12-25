@@ -235,4 +235,10 @@
     <string name="car_wallpaper_url_dialog_title">URL hình nền</string>
     <string name="car_wallpaper_url_hint">Đường dẫn ảnh (https://…)</string>
     <string name="car_wallpaper_load_failed">Không tải được hình ảnh.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Cảnh báo từ Vietmap Live</string>
+    <string name="vm_feed_enable_detail">Nhận tốc độ, giới hạn và cảnh báo giao thông từ Vietmap Live Feed (org.ungoogled.VM_FEED) lên Dashboard.</string>
+    <string name="vm_feed_bubble_title">Bong bóng cảnh báo nổi</string>
+    <string name="vm_feed_bubble_detail">Hiển thị bong bóng tốc độ &amp; cảnh báo có thể kéo di chuyển đè lên ứng dụng và Shizuku.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

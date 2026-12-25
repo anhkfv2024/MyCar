@@ -236,4 +236,10 @@
     <string name="car_wallpaper_url_dialog_title">URL ταπετσαρίας</string>
     <string name="car_wallpaper_url_hint">URL εικόνας (https://…)</string>
     <string name="car_wallpaper_load_failed">Αδυναμία φόρτωσης εικόνας.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Ειδοποιήσεις Vietmap Live</string>
+    <string name="vm_feed_enable_detail">Λήψη ταχύτητας, ορίων και ειδοποιήσεων δρόμου από το Vietmap Live Feed στον πίνακα.</string>
+    <string name="vm_feed_bubble_title">Αιωρούμενη φούσκα ειδοποίησης</string>
+    <string name="vm_feed_bubble_detail">Εμφάνιση μετακινούμενης φούσκας ταχύτητας &amp; ειδοποιήσεων πάνω από εφαρμογές και Shizuku.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

@@ -236,4 +236,10 @@
     <string name="car_wallpaper_url_dialog_title">Hintergrund-URL</string>
     <string name="car_wallpaper_url_hint">Bild-URL (https://…)</string>
     <string name="car_wallpaper_load_failed">Bild konnte nicht geladen werden.</string>
+    <string name="vm_feed_section_title">Vietmap Live Feed</string>
+    <string name="vm_feed_enable_title">Vietmap Live-Warnungen</string>
+    <string name="vm_feed_enable_detail">Geschwindigkeit, Tempolimits und Verkehrswarnungen von Vietmap Live Feed auf dem Dashboard empfangen.</string>
+    <string name="vm_feed_bubble_title">Schwebende Warnblase</string>
+    <string name="vm_feed_bubble_detail">Verschiebbare Geschwindigkeits- &amp; Warnblase über Apps und Shizuku-Bildschirmen anzeigen.</string>
+    <string name="vm_feed_source_label">Vietmap Live</string>
 </resources>

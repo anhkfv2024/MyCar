@@ -277,18 +277,19 @@ private fun SpeedCard(
     limitKmh: Int,
     onCycleLimit: () -> Unit,
 ) {
+    val liveVm = rememberLiveVmFeed()
     val hasPermission = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-    var speedKmh by remember { mutableIntStateOf(0) }
+    var gpsSpeedKmh by remember { mutableIntStateOf(0) }
 
-    DisposableEffect(hasPermission) {
-        if (!hasPermission) {
+    DisposableEffect(hasPermission, liveVm != null) {
+        if (!hasPermission || liveVm != null) {
             onDispose {}
         } else {
             val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
             val listener = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
-                    speedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt().coerceAtLeast(0) else 0
+                    gpsSpeedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt().coerceAtLeast(0) else 0
                 }
                 @Deprecated("Deprecated in Java")
                 override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
@@ -304,61 +305,90 @@ private fun SpeedCard(
         }
     }
 
-    val overLimit = limitKmh > 0 && speedKmh > limitKmh
+    val shownSpeed = liveVm?.speedKmh ?: gpsSpeedKmh
+    val shownLimit = liveVm?.speedLimitKmh ?: limitKmh
+    val overLimit = liveVm?.overspeed ?: (limitKmh > 0 && shownSpeed > limitKmh)
     val bgColor = if (overLimit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val fgColor = if (overLimit) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
 
     GsIconBox(
-        onClick = onCycleLimit,
+        onClick = { if (liveVm == null) onCycleLimit() },
         colors = GsColors(bgColor, fgColor),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
-        Row(
+        Column(
             Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!hasPermission) {
-                Text(
-                    stringResource(R.string.car_dashboard_speed_no_permission),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                if (liveVm == null && !hasPermission) {
                     Text(
-                        "$speedKmh",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = fgColor,
+                        stringResource(R.string.car_dashboard_speed_no_permission),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        stringResource(R.string.car_dashboard_speed_unit),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = fgColor,
-                        modifier = Modifier.padding(bottom = 6.dp),
-                    )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            "$shownSpeed",
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = fgColor,
+                        )
+                        Text(
+                            stringResource(R.string.car_dashboard_speed_unit),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = fgColor,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (liveVm != null && shownLimit > 0) {
+                            VmSpeedLimitSign(limitKmh = shownLimit, sizeDp = 42)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                if (liveVm != null) {
+                                    stringResource(R.string.vm_feed_source_label)
+                                } else {
+                                    stringResource(R.string.car_dashboard_speed_label)
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = fgColor,
+                            )
+                            Text(
+                                if (overLimit && shownLimit > 0) {
+                                    stringResource(R.string.car_dashboard_speed_over, shownLimit)
+                                } else if (shownLimit > 0) {
+                                    stringResource(R.string.car_dashboard_speed_limit, shownLimit)
+                                } else {
+                                    stringResource(R.string.car_dashboard_speed_limit_off)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (overLimit) fgColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        stringResource(R.string.car_dashboard_speed_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = fgColor,
-                    )
-                    Text(
-                        if (overLimit) {
-                            stringResource(R.string.car_dashboard_speed_over, limitKmh)
-                        } else if (limitKmh > 0) {
-                            stringResource(R.string.car_dashboard_speed_limit, limitKmh)
-                        } else {
-                            stringResource(R.string.car_dashboard_speed_limit_off)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (overLimit) fgColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            }
+            if (liveVm != null && liveVm.alerts.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    liveVm.alerts.forEach { alert ->
+                        VmAlertItemChip(alert = alert, compact = false)
+                    }
                 }
             }
         }
