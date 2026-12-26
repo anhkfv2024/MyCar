@@ -192,7 +192,7 @@ object AssistantChoice {
         // Locked or asleep, the phone is opened first, and the assistant starts once it is. Unless
         // the driver's Home Assistant can answer: then myCar listens, and nothing opens on the phone.
         if (AssistantUnlock.needed(context)) {
-            if (AssistantBrain.ready) {
+            if ((GeminiBrain.ready || AssistantBrain.ready)) {
                 MyCarLog.i("assistant: the phone is locked, myCar listens and Home Assistant answers")
                 CarToasts.show(this, Words.get(R.string.assistant_locked_brain), CarToast.LENGTH_LONG)
                 return false

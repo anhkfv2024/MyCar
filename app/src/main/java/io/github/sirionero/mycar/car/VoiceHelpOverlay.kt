@@ -92,7 +92,7 @@ fun VoiceHelpOverlay(modifier: Modifier = Modifier) {
             ) {
                 // What isn't on the list goes to Home Assistant, when it's there to ask (AssistantBrain).
                 val (asked, answered) = ASK_HOME_ASSISTANT
-                val rest = if (AssistantBrain.ready) listOf(AssistantLanguage.label(asked) to AssistantLanguage.label(answered)) else emptyList()
+                val rest = if ((GeminiBrain.ready || AssistantBrain.ready)) listOf(AssistantLanguage.label(asked) to AssistantLanguage.label(answered)) else emptyList()
                 ((AssistantLanguage.help() ?: VoiceHelp.COMMANDS) + rest).forEach { (say, does) ->
                     Column(Modifier.fillMaxWidth()) {
                         Text(say, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

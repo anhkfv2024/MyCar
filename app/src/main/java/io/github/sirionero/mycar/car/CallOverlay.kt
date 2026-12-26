@@ -1,6 +1,10 @@
 package io.github.sirionero.mycar.car
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import io.github.sirionero.mycar.car.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,15 +62,26 @@ private fun IncomingCall(s: CallUiState.Ringing, onAnswer: () -> Unit, onDecline
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                ImageVector.vectorResource(R.drawable.sym_call),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MyCarPalette.Positive,
-            )
+            val avatar = s.avatar
+            if (avatar != null) {
+                Image(
+                    bitmap = avatar.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(88.dp).clip(CircleShape),
+                )
+            } else {
+                Icon(
+                    ImageVector.vectorResource(R.drawable.sym_call),
+                    contentDescription = null,
+                    modifier = Modifier.size(64.dp),
+                    tint = MyCarPalette.Positive,
+                )
+            }
             Spacer(Modifier.height(16.dp))
+            val incomingText = stringResource(R.string.call_incoming)
             Text(
-                stringResource(R.string.call_incoming),
+                if (!s.appLabel.isNullOrBlank()) "${s.appLabel} · $incomingText" else incomingText,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -89,9 +104,9 @@ private fun IncomingCall(s: CallUiState.Ringing, onAnswer: () -> Unit, onDecline
             Spacer(Modifier.height(56.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
                 CallButton(ImageVector.vectorResource(R.drawable.sym_call_end), stringResource(R.string.call_decline), MyCarPalette.Negative, enabled = s.canDecline, onClick = onDecline)
-                CallButton(ImageVector.vectorResource(R.drawable.sym_call), stringResource(R.string.call_answer), MyCarPalette.Positive, enabled = true, onClick = onAnswer)
+                CallButton(ImageVector.vectorResource(R.drawable.sym_call), stringResource(R.string.call_answer), MyCarPalette.Positive, enabled = s.canAnswer, onClick = onAnswer)
             }
-            if (!s.canDecline) {
+            if (!s.canDecline && s.appLabel == null) {
                 Spacer(Modifier.height(20.dp))
                 Text(
                     stringResource(R.string.call_ringing_aloud),

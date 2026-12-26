@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.notify.CarNotification
 import io.github.sirionero.mycar.notify.CarNotifications
 import io.github.sirionero.mycar.notify.ChatLine
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
@@ -154,9 +157,25 @@ private fun ConversationCard(n: CarNotification, onRead: () -> Unit, onReply: ()
                 shown.forEach { MessageLine(it, showSender = n.isGroup) }
                 if (quick) QuickReplies(n, Modifier.padding(top = 6.dp))
             }
+            val loc = n.location
+            val context = LocalContext.current
+            val navigator = LocalCarNavigator.current
+            val scope = rememberCoroutineScope()
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (n.replied) {
                     Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.message_replied), tint = MaterialTheme.colorScheme.primary)
+                }
+                if (loc != null) {
+                    GsButton(
+                        onClick = {
+                            scope.launch {
+                                LocationNavigator.navigateToLocation(context, navigator, CarEnvironment.frame.value, loc)
+                            }
+                        },
+                    ) {
+                        Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Text(stringResource(R.string.message_navigate_short), Modifier.padding(start = 8.dp))
+                    }
                 }
                 GsButton(onClick = onRead, tone = GsTone.Neutral) {
                     ReadGlyph(Modifier.size(20.dp))

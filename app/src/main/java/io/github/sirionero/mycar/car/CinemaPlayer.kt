@@ -97,22 +97,37 @@ private val CinemaMedia.logged: String
  * while the car moves and the sound carries on, as for the sites. Car's Back closes it.
  */
 @Composable
-internal fun CinemaPlayer(media: CinemaMedia, onClose: () -> Unit) {
+internal fun CinemaPlayer(
+    media: CinemaMedia,
+    onClose: () -> Unit,
+    adoptedPlayback: Playback? = null,
+    musicBefore: CinemaMusic.Playing? = null,
+) {
     val context = LocalContext.current
     val navigator = LocalCarNavigator.current
-    val playback = remember(media) { Playback(context.applicationContext, media) }
+    val playback = remember(media, adoptedPlayback) { adoptedPlayback ?: Playback(context.applicationContext, media) }
     val parkedOnly by Cinema.parkedOnly.collectAsState()
     val allowed = !parkedOnly || rememberVideoAllowed()
     var controls by remember { mutableStateOf(true) }
     // Touched last at: the controls go a few seconds after that, while playing.
     var touched by remember { mutableLongStateOf(0L) }
+    var transferredToPip by remember { mutableStateOf(false) }
+    val enterPip: () -> Unit = {
+        transferredToPip = true
+        CinemaPip.enterMedia(context, media, playback, musicBefore)
+        navigator.home()
+    }
 
     // Another app's sound has to reach the car: myCar's own player is one, as the sites are.
     // Opened by the driver: a "no" earlier in the drive is asked once more (once a drive).
     LaunchedEffect(Unit) { CarAudio.askAgainOnce(); CarAudio.captureNow() }
     DisposableEffect(playback) {
-        playback.open()
-        onDispose { playback.release() }
+        if (adoptedPlayback == null) playback.open()
+        onDispose {
+            if (!transferredToPip && !CinemaPip.ownsPlayback(playback)) {
+                playback.release()
+            }
+        }
     }
     DisposableEffect(Unit) {
         navigator.backInterceptor = {
@@ -181,7 +196,7 @@ internal fun CinemaPlayer(media: CinemaMedia, onClose: () -> Unit) {
         ) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
                 Column(Modifier.fillMaxSize()) {
-                    CinemaBar(media.title, onBack = onClose, onClose = onClose)
+                    CinemaBar(media.title, onBack = onClose, onClose = onClose, onPip = enterPip)
                     Spacer(Modifier.weight(1f))
                     if (problem == null) {
                         PlayerControls(media, playback, onTouch = touch)
@@ -192,7 +207,7 @@ internal fun CinemaPlayer(media: CinemaMedia, onClose: () -> Unit) {
         if (!allowed) {
             ParkedCover()
             // The way out stays in sight, as over a site.
-            Column(Modifier.fillMaxSize()) { CinemaBar(media.title, onBack = onClose, onClose = onClose) }
+            Column(Modifier.fillMaxSize()) { CinemaBar(media.title, onBack = onClose, onClose = onClose, onPip = enterPip) }
         }
     }
     LaunchedEffect(Unit) { MyCarLog.i("cinema: playing ${if (media.live) "a TV channel" else "a video"}" + if (BuildConfig.DEBUG) ": ${media.title}" else "") }
@@ -284,7 +299,7 @@ private fun PlayerProblem(problem: String, onRetry: () -> Unit) {
  * TextureView's surface, the phone's audio focus while playing (a call pauses it, and it goes on
  * after), and where a video was left.
  */
-private class Playback(private val context: Context, private val media: CinemaMedia) {
+internal class Playback(private val context: Context, private val media: CinemaMedia) {
 
     private val player = MediaPlayer()
     private val audio = context.getSystemService(AudioManager::class.java)

@@ -1,14 +1,19 @@
 package io.github.sirionero.mycar.call
 
 import android.Manifest
+import android.app.ActivityOptions
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.telephony.TelephonyCallback
@@ -27,9 +32,23 @@ data class Caller(val number: String, val name: String?) {
 
 sealed interface CallUiState {
     data object None : CallUiState
-    data class Ringing(val caller: Caller, val canDecline: Boolean) : CallUiState
+    data class Ringing(
+        val caller: Caller,
+        val canDecline: Boolean,
+        val appLabel: String? = null,
+        val avatar: Bitmap? = null,
+        val canAnswer: Boolean = true,
+    ) : CallUiState
     /** [since]: when it got under way, on [android.os.SystemClock.elapsedRealtime]'s clock (0: not known), for the time its pill shows. */
-    data class Active(val caller: Caller?, val since: Long = 0L) : CallUiState
+    data class Active(
+        val caller: Caller?,
+        val since: Long = 0L,
+        val appLabel: String? = null,
+        val avatar: Bitmap? = null,
+        val packageName: String? = null,
+        val contentIntent: PendingIntent? = null,
+        val canHangUp: Boolean = false,
+    ) : CallUiState
 }
 
 /**
@@ -83,6 +102,11 @@ object CarCalls {
     private var idleAt = 0L
     /** The application context, kept while call state is being watched. */
     private var appContext: Context? = null
+
+    /** Active/incoming VoIP call from a notification (Zalo, Messenger, Telegram, etc.). */
+    @Volatile private var activeOtt: OttCallEntry? = null
+    @Volatile private var ottSince: Long = 0L
+    @Volatile private var dismissedOttKey: Pair<String, Long>? = null
 
     /** [inCar] is true from the car screen, false from the phone's setup guide. */
     fun start(context: Context, inCar: Boolean = false) {
@@ -150,6 +174,9 @@ object CarCalls {
         ringingDuringCall = false
         activeSince = 0L
         dialed = null
+        activeOtt = null
+        ottSince = 0L
+        dismissedOttKey = null
         phoneState = TelephonyManager.CALL_STATE_IDLE
         _state.value = CallUiState.None
     }
@@ -168,7 +195,7 @@ object CarCalls {
                 activeCaller = null
                 activeSince = 0L
                 idleAt = android.os.SystemClock.elapsedRealtime()
-                _state.value = CallUiState.None
+                publishOttOrNone()
             }
             TelephonyManager.CALL_STATE_OFFHOOK -> {
                 pendingRespond = null
@@ -248,9 +275,89 @@ object CarCalls {
         }
     }
 
+    /** Updates or starts tracking an OTT VoIP call notification (SIM calls always take priority). */
+    fun onOttCallPosted(entry: OttCallEntry) {
+        if (dismissedOttKey == (entry.key to entry.postTime)) return
+        val prev = activeOtt
+        if (entry.phase == OttCallClassifier.Phase.ACTIVE) {
+            if (prev == null || prev.key != entry.key || prev.phase != OttCallClassifier.Phase.ACTIVE) {
+                ottSince = SystemClock.elapsedRealtime()
+            }
+        } else {
+            ottSince = 0L
+        }
+        activeOtt = entry
+        if (phoneState == TelephonyManager.CALL_STATE_IDLE && pendingRespond == null) {
+            publishOttOrNone()
+        }
+    }
+
+    /** Clears the tracked OTT call when its notification is dismissed by the app. */
+    fun onOttNotificationRemoved(key: String) {
+        if (dismissedOttKey?.first == key) dismissedOttKey = null
+        if (activeOtt?.key != key) return
+        activeOtt = null
+        ottSince = 0L
+        if (phoneState == TelephonyManager.CALL_STATE_IDLE && pendingRespond == null) {
+            _state.value = CallUiState.None
+        }
+    }
+
+    private fun publishOttOrNone() {
+        _state.value = ottCallUiState() ?: CallUiState.None
+    }
+
+    private fun ottCallUiState(): CallUiState? {
+        val ott = activeOtt ?: return null
+        val caller = Caller("", ott.callerName)
+        return when (ott.phase) {
+            OttCallClassifier.Phase.RINGING -> CallUiState.Ringing(
+                caller = caller,
+                canDecline = ott.declineIntent != null,
+                appLabel = ott.appLabel,
+                avatar = ott.avatar,
+                canAnswer = ott.answerIntent != null || ott.contentIntent != null,
+            )
+            OttCallClassifier.Phase.ACTIVE -> CallUiState.Active(
+                caller = caller,
+                since = ottSince,
+                appLabel = ott.appLabel,
+                avatar = ott.avatar,
+                packageName = ott.packageName,
+                contentIntent = ott.contentIntent,
+                canHangUp = ott.declineIntent != null,
+            )
+        }
+    }
+
+    private fun sendPendingIntent(pi: PendingIntent?) {
+        pi ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val opts = ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                    .toBundle()
+                pi.send(null, 0, null, null, null, null, opts)
+            } else {
+                pi.send()
+            }
+        }.onFailure {
+            MyCarLog.w("calls: OTT PendingIntent send failed: ${it.message}")
+        }
+    }
+
     fun decline() {
         val respond = pendingRespond
         if (respond == null) {
+            if (phoneState == TelephonyManager.CALL_STATE_IDLE) {
+                val ott = activeOtt ?: return
+                sendPendingIntent(ott.declineIntent)
+                dismissedOttKey = ott.key to ott.postTime
+                activeOtt = null
+                ottSince = 0L
+                _state.value = CallUiState.None
+                return
+            }
             // Past screening, the call rings like any other, and Telecom rejects it.
             val ringing = _state.value as? CallUiState.Ringing ?: return
             if (ringing.canDecline) appContext?.let(::endCall)
@@ -269,7 +376,8 @@ object CarCalls {
      * is (a second call waiting on it) - not nothing, which also took the car's hang-up away.
      */
     private fun afterScreened(): CallUiState =
-        if (phoneState == TelephonyManager.CALL_STATE_OFFHOOK) CallUiState.Active(activeCaller, activeSince) else CallUiState.None
+        if (phoneState == TelephonyManager.CALL_STATE_OFFHOOK) CallUiState.Active(activeCaller, activeSince)
+        else ottCallUiState() ?: CallUiState.None
 
     fun answer(context: Context) {
         // Still being screened, the call hasn't rung yet and there is nothing to pick up: let it
@@ -280,6 +388,16 @@ object CarCalls {
             answerWhenRinging = true
             runCatching { respond(true) }.onFailure { MyCarLog.w("calls: letting the call through failed: ${it.message}") }
             expectRinging()
+            return
+        }
+        if (phoneState == TelephonyManager.CALL_STATE_IDLE) {
+            val ott = activeOtt ?: return
+            if (ott.phase == OttCallClassifier.Phase.RINGING) {
+                sendPendingIntent(ott.answerIntent ?: ott.contentIntent)
+                ottSince = SystemClock.elapsedRealtime()
+                activeOtt = ott.copy(phase = OttCallClassifier.Phase.ACTIVE)
+                publishOttOrNone()
+            }
             return
         }
         acceptRingingCall(context)
@@ -308,6 +426,15 @@ object CarCalls {
 
     /** Ends the call under way, as the phone's own red button would. */
     fun hangUp(context: Context) {
+        if (phoneState == TelephonyManager.CALL_STATE_IDLE) {
+            val ott = activeOtt ?: return
+            sendPendingIntent(ott.declineIntent)
+            dismissedOttKey = ott.key to ott.postTime
+            activeOtt = null
+            ottSince = 0L
+            _state.value = CallUiState.None
+            return
+        }
         if (_state.value is CallUiState.Active) endCall(context)
     }
 

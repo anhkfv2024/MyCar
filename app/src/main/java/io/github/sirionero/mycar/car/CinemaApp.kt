@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.PermissionRequest
@@ -61,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -101,23 +103,31 @@ import kotlin.math.absoluteValue
 @Composable
 internal fun CinemaScreen() {
     val context = LocalContext.current
-    // Leaving Cinema, the music that was playing when it opened goes on (a film stopped it).
+    // Adopt an active PiP session back into full screen, keeping its WebView/MediaPlayer alive.
+    val initialAdopted = remember { CinemaPip.takeForFullScreen() }
+    val musicBefore = remember { CinemaPip.consumeHeldMusic() ?: CinemaMusic.opened() }
     DisposableEffect(Unit) {
-        val music = CinemaMusic.opened()
-        onDispose { CinemaMusic.closed(music) }
+        onDispose {
+            // Do not resume background music while a PiP video session keeps playing.
+            if (CinemaPip.session.value == null) {
+                CinemaMusic.closed(musicBefore)
+            }
+        }
     }
     val sites by Cinema.sites.collectAsState()
     val tvLists by TvLists.lists.collectAsState()
     LaunchedEffect(Unit) { CinemaContinue.load(context) }
     val last by CinemaContinue.last.collectAsState()
-    var openUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    var openUrl by rememberSaveable { mutableStateOf<String?>((initialAdopted as? PipSession.Web)?.site?.url) }
     // A site opened again from "Continue": at the page it was on.
-    var startPage by remember { mutableStateOf<String?>(null) }
+    var startPage by remember { mutableStateOf<String?>((initialAdopted as? PipSession.Web)?.currentUrl) }
     // The phone's videos (PHONE_SHELF) or a TV list (by its address), and what plays from there.
     var shelf by rememberSaveable { mutableStateOf<String?>(null) }
-    var playing by remember { mutableStateOf<CinemaMedia?>(null) }
+    var playing by remember { mutableStateOf<CinemaMedia?>((initialAdopted as? PipSession.Media)?.media) }
+    var adoptedPlayback by remember { mutableStateOf<Playback?>((initialAdopted as? PipSession.Media)?.playback) }
+    var adoptedWeb by remember { mutableStateOf<PipSession.Web?>(initialAdopted as? PipSession.Web) }
     // The site of a link another app shared (CinemaAsks) when it's none of the list's: opened as one of its own.
-    var shared by remember { mutableStateOf<CinemaSite?>(null) }
+    var shared by remember { mutableStateOf<CinemaSite?>((initialAdopted as? PipSession.Web)?.takeIf { it.shared }?.site) }
     // Links sent so far: a site opens afresh at the new one, even the site already on screen.
     var sent by remember { mutableIntStateOf(0) }
     // A shelf keeps its place in its grid while one of its videos plays.
@@ -126,6 +136,7 @@ internal fun CinemaScreen() {
     val list = tvLists.firstOrNull { it.url == shelf }
     val media = playing
     val play: (CinemaMedia) -> Unit = {
+        adoptedPlayback = null
         playing = it
         CinemaContinue.media(context, it)
     }
@@ -139,20 +150,36 @@ internal fun CinemaScreen() {
         shelf = null
         openUrl = null
         playing = null
+        adoptedPlayback = null
+        adoptedWeb = null
         when (ask) {
             is CinemaAsks.Video -> play(ask.media)
             is CinemaAsks.Page -> {
-                val site = OpenWith.siteFor(ask.url, sites) { it.url }
-                shared = if (site == null) CinemaSite(OpenWith.nameFor(ask.url), ask.url) else null
-                startPage = ask.url
-                openUrl = (site ?: shared)?.url
-                sent++
+                if (isDirectStreamUrl(ask.url)) {
+                    play(CinemaMedia(OpenWith.nameFor(ask.url), Uri.parse(ask.url), live = !ask.url.substringBefore('?').endsWith(".mp4", ignoreCase = true)))
+                } else {
+                    val site = OpenWith.siteFor(ask.url, sites) { it.url }
+                    shared = if (site == null) CinemaSite(OpenWith.nameFor(ask.url), ask.url) else null
+                    startPage = ask.url
+                    openUrl = (site ?: shared)?.url
+                    sent++
+                }
             }
         }
         MyCarLog.i("cinema: opening what another app sent")
     }
     when {
-        media != null -> key(media) { CinemaPlayer(media, onClose = { playing = null }) }
+        media != null -> key(media) {
+            CinemaPlayer(
+                media = media,
+                onClose = {
+                    adoptedPlayback = null
+                    playing = null
+                },
+                adoptedPlayback = adoptedPlayback,
+                musicBefore = musicBefore,
+            )
+        }
         shelf == PHONE_SHELF -> shelves.SaveableStateProvider(PHONE_SHELF) {
             PhoneVideosShelf(onPlay = play, onClose = { shelf = null })
         }
@@ -164,23 +191,56 @@ internal fun CinemaScreen() {
             onContinue = {
                 when (val l = again) {
                     is CinemaContinue.Site -> {
-                        if (l.shared) shared = CinemaSite(l.title, l.url)
-                        startPage = l.page
-                        openUrl = l.url
+                        if (l.page != null && isDirectStreamUrl(l.page)) {
+                            play(CinemaMedia(l.title, Uri.parse(l.page!!), live = !l.page!!.substringBefore('?').endsWith(".mp4", ignoreCase = true)))
+                        } else {
+                            if (l.shared) shared = CinemaSite(l.title, l.url)
+                            adoptedWeb = null
+                            startPage = l.page
+                            openUrl = l.url
+                        }
                     }
-                    is CinemaContinue.Media -> playing = l.media
+                    is CinemaContinue.Media -> {
+                        adoptedPlayback = null
+                        playing = l.media
+                    }
                     null -> Unit
                 }
             },
             onOpen = {
-                startPage = null
-                openUrl = it.url
-                CinemaContinue.site(context, it)
+                if (isDirectStreamUrl(it.url)) {
+                    play(CinemaMedia(it.name, Uri.parse(it.url), live = !it.url.substringBefore('?').endsWith(".mp4", ignoreCase = true)))
+                } else {
+                    adoptedWeb = null
+                    startPage = null
+                    openUrl = it.url
+                    CinemaContinue.site(context, it)
+                }
             },
             onShelf = { shelf = it },
         )
-        else -> key(open.url, sent) { CinemaSiteView(open, startAt = startPage, shared = open !in sites, onClose = { openUrl = null }) }
+        else -> key(open.url, sent) {
+            CinemaSiteView(
+                site = open,
+                startAt = startPage,
+                shared = open !in sites,
+                adoptedWeb = adoptedWeb?.takeIf { it.site.url == open.url },
+                musicBefore = musicBefore,
+                onClose = {
+                    adoptedWeb = null
+                    openUrl = null
+                },
+            )
+        }
     }
+}
+
+private fun isDirectStreamUrl(rawUrl: String): Boolean {
+    val clean = rawUrl.trim().lowercase().substringBefore('?')
+    return clean.startsWith("rtsp://") ||
+        clean.endsWith(".m3u8") ||
+        clean.endsWith(".mp4") ||
+        clean.endsWith(".ts")
 }
 
 /** The phone's videos and each TV list as myCar's own tiles, then the sites with their own icons. */
@@ -283,14 +343,30 @@ private fun InitialTile(site: CinemaSite, size: androidx.compose.ui.unit.Dp) {
  * log, as a video's does, and its icon isn't kept.
  */
 @Composable
-private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, onClose: () -> Unit) {
+private fun CinemaSiteView(
+    site: CinemaSite,
+    startAt: String?,
+    shared: Boolean,
+    onClose: () -> Unit,
+    adoptedWeb: PipSession.Web? = null,
+    musicBefore: CinemaMusic.Playing? = null,
+) {
     val context = LocalContext.current
+    val hostView = LocalView.current
     val navigator = LocalCarNavigator.current
     val ring = String.format("#%06X", MaterialTheme.colorScheme.primary.toArgb() and 0xFFFFFF)
     val parkedOnly by Cinema.parkedOnly.collectAsState()
     val allowed = !parkedOnly || rememberVideoAllowed()
-    var web by remember { mutableStateOf<WebView?>(null) }
-    var fullScreen by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
+    var web by remember { mutableStateOf<WebView?>(adoptedWeb?.webView) }
+    var fullScreen by remember {
+        mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(
+            adoptedWeb?.let { s ->
+                val cv = s.customView
+                val cb = s.customCallback
+                if (cv != null && cb != null) cv to cb else null
+            },
+        )
+    }
     var fieldText by remember { mutableStateOf<String?>(null) }
     var desktopShown by remember { mutableStateOf(site.desktop) }
     // The page is at home and Android keeps myCar off the home network (see LocalNetwork).
@@ -301,7 +377,30 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
     // A new web view after the web engine's page process died (see CinemaClient), at the page it
     // was showing.
     var generation by remember { mutableIntStateOf(0) }
-    var lastUrl by remember { mutableStateOf(startAt) }
+    var lastUrl by remember { mutableStateOf(adoptedWeb?.currentUrl ?: startAt) }
+    var transferredToPip by remember { mutableStateOf(false) }
+    val enterPip: (() -> Unit)? = web?.let { view ->
+        {
+            hostView.dropInteropFocus()
+            transferredToPip = true
+            val fs = fullScreen
+            CinemaPip.enterWeb(
+                context = context,
+                site = site,
+                webView = view,
+                shared = shared,
+                customView = fs?.first,
+                customCallback = fs?.second,
+                currentUrl = lastUrl ?: view.url,
+                music = musicBefore,
+            )
+            navigator.home()
+        }
+    }
+
+    LaunchedEffect(adoptedWeb) {
+        if (adoptedWeb != null) CinemaPip.clearPendingAdopt(adoptedWeb)
+    }
 
     // Another app's sound has to reach the car: the capture starts now, if it waited for Xonos.
     // Opened by the driver: a "no" earlier in the drive is asked once more (once a drive).
@@ -333,8 +432,10 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
         if (pause != null) CinemaNow.pause = pause
         onDispose {
             navigator.backInterceptor = null
-            fullScreen?.second?.onCustomViewHidden()
-            if (pause != null && CinemaNow.pause === pause) CinemaNow.pause = null
+            if (!transferredToPip) {
+                fullScreen?.second?.onCustomViewHidden()
+                if (pause != null && CinemaNow.pause === pause) CinemaNow.pause = null
+            }
         }
     }
 
@@ -349,15 +450,20 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
 
     Column(Modifier.fillMaxSize()) {
         if (fullScreen == null) {
-            CinemaBar(site.name, onBack = { web?.takeIf { it.canGoBack() }?.goBack() ?: onClose() }, onClose = onClose)
+            CinemaBar(
+                site.name,
+                onBack = { web?.takeIf { it.canGoBack() }?.goBack() ?: onClose() },
+                onClose = onClose,
+                onPip = enterPip,
+            )
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(generation) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    // A site's dropdown can't close myCar on the car's screen (see carWebContext).
-                    WebView(carWebContext(ctx)).apply {
+                    val reused = if (generation == 0) adoptedWeb?.webView else null
+                    val target = reused ?: WebView(carWebContext(ctx)).apply {
                         // As tall as its place: with AndroidView's WRAP_CONTENT, WebView lays the
                         // page out 0 px tall (100vh, bars fixed at the bottom, full-window pages).
                         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -404,12 +510,19 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
                         )
                         WebSelect.install(this)
                         loadUrl(lastUrl ?: site.url)
-                        web = this
                     }
+                    (target.parent as? ViewGroup)?.removeView(target)
+                    target.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    web = target
+                    target
                 },
                 onRelease = {
                     WebSelect.cancel(it)
-                    runCatching { it.destroy() }
+                    if (!transferredToPip && !CinemaPip.ownsWebView(it)) {
+                        runCatching { it.destroy() }
+                    } else {
+                        (it.parent as? ViewGroup)?.removeView(it)
+                    }
                 },
             )
             }
@@ -467,9 +580,9 @@ private fun CinemaSiteView(site: CinemaSite, startAt: String?, shared: Boolean, 
     }
 }
 
-/** The slim bar over a site: back a page, its name, and Close back to the sites. */
+/** The slim bar over a site: back a page, its name, optional PiP minimize, and Close back to the sites. */
 @Composable
-internal fun CinemaBar(title: String, onBack: () -> Unit, onClose: () -> Unit) {
+internal fun CinemaBar(title: String, onBack: () -> Unit, onClose: () -> Unit, onPip: (() -> Unit)? = null) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -490,6 +603,19 @@ internal fun CinemaBar(title: String, onBack: () -> Unit, onClose: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (onPip != null) {
+                Box(
+                    Modifier.fillMaxHeight().padding(horizontal = MyCarSpace.S).clickable(onClick = onPip),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(R.string.cinema_pip_button),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             Box(
                 Modifier.fillMaxHeight().width(CHROME_BAR + MyCarSpace.S).clickable(onClick = onClose),
                 contentAlignment = Alignment.Center,

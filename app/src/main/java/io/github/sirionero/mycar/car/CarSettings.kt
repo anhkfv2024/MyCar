@@ -284,6 +284,7 @@ private const val KEY_LOCATION_WARNING = "car_location_warning"
         }
         AssistantChoice.init(app)
         AssistantBrain.init(app)
+        GeminiBrain.init(app)
         io.github.sirionero.mycar.home.HomeAssistant.init(app)
         io.github.sirionero.mycar.cinema.Cinema.init(app)
         io.github.sirionero.mycar.games.Games.init(app)

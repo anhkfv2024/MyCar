@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_navigate_location">Chỉ đường tới vị trí vừa nhận</string>
+    <string name="message_navigate_short">Chỉ đường</string>
+    <string name="cinema_pip_button">Cửa sổ nổi</string>
+    <string name="cinema_pip_parked">Đang ở cửa sổ nổi</string>
+    <string name="cinema_pip_toggle">Thu nhỏ thành cửa sổ nổi</string>
+    <string name="car_keyboard_vi_title">Gõ tiếng Việt</string>
+    <string name="car_keyboard_vi_note">Telex hoặc VNI trên bàn phím xe, không bao giờ khóa khi đang lái.</string>
+    <string name="shizuku_typing_placeholder">Gõ tại đây…</string>
+    <string name="shizuku_typing_insert">Chèn vào</string>
+    <string name="lyrics_floating_title">Lời bài hát nổi</string>
+    <string name="lyrics_floating_short">Lời bài hát</string>
+    <string name="lyrics_floating_detail">Hiện lời bài hát chạy theo nhạc trên mọi màn hình.</string>
+    <string name="gemini_settings_title">Trợ lý Gemini</string>
+    <string name="gemini_settings_enable">Hỏi Gemini những gì myCar không làm được</string>
+    <string name="gemini_settings_api_key">Khóa API Gemini</string>
+    <string name="gemini_settings_api_key_placeholder">Dán khóa của bạn</string>
+    <string name="gemini_settings_model">Mô hình</string>
+    <string name="gemini_settings_footer">Khóa cá nhân miễn phí từ Google AI Studio. Câu hỏi của bạn được gửi tới Google.</string>
+</resources>

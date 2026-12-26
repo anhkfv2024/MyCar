@@ -91,11 +91,21 @@ fun CarKeyboard(
 ) {
     var shifted by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    remember { KeyboardSetting.init(context) }
+    remember {
+        KeyboardSetting.init(context)
+        VietnameseInputSetting.init(context)
+    }
     val choice by KeyboardSetting.choice.collectAsState()
+    val viChoice by VietnameseInputSetting.choice.collectAsState()
     // The language changed mid-drive (Settings on the phone): the letters follow.
     val language by io.github.sirionero.mycar.AppLanguage.wantedTag.collectAsState()
     val layout = remember(choice, language) { KeyboardSetting.layout(context, choice) }
+    val defaultViMode = remember(viChoice, language) {
+        VietnameseInputSetting.resolve(viChoice, io.github.sirionero.mycar.AppLanguage.current(context).tag)
+    }
+    var viMode by remember(defaultViMode, latinFirst, layout.latin) {
+        mutableStateOf(if (latinFirst || !layout.latin) ViInputMode.OFF else defaultViMode)
+    }
     // Other letters: from their first page again. [base] is the letters the symbols go back to (Latin ones or not).
     val firstPage = if (latinFirst && !layout.latin) KeyPage.LATIN else KeyPage.LETTERS
     var page by remember(layout) { mutableStateOf(firstPage) }
@@ -135,7 +145,12 @@ fun CarKeyboard(
     val keyHeight = keyHeight(LocalConfiguration.current.screenHeightDp)
     // A letter typed: Shift lets go, and from the accents' page the letters come back.
     fun typed(label: String) {
-        onTextChange(text + label)
+        val updated = if (symbols || page == KeyPage.ACCENTS) {
+            text + label
+        } else {
+            VietnameseIme.append(text, label, viMode)
+        }
+        onTextChange(updated)
         shifted = false
         if (page == KeyPage.ACCENTS) page = KeyPage.LETTERS
     }
@@ -149,6 +164,17 @@ fun CarKeyboard(
                 Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                if (viMode == ViInputMode.VNI && page == KeyPage.LETTERS) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        "1234567890".forEach { digit ->
+                            val label = digit.toString()
+                            Key(label, Modifier.weight(1f), height = keyHeight * 0.8f) { typed(label) }
+                        }
+                    }
+                }
                 rows.dropLast(1).forEachIndexed { i, row ->
                     // A short page of accents: its empty rows keep their height, so the keyboard doesn't jump.
                     if (row.isEmpty()) {
@@ -213,6 +239,23 @@ fun CarKeyboard(
                             page = if (accentsShown) KeyPage.LETTERS else KeyPage.ACCENTS
                         }
                     }
+                    // Vietnamese Telex / VNI / EN toggle for Latin layouts.
+                    if (layout.latin) {
+                        val active = viMode != ViInputMode.OFF
+                        Key(
+                            label = viMode.badge,
+                            modifier = Modifier.weight(KeyboardLayout.PAGE_KEY_WEIGHT),
+                            colors = if (active) {
+                                GsColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                            } else {
+                                null
+                            },
+                        ) {
+                            val next = viMode.next()
+                            viMode = next
+                            if (!latinFirst) VietnameseInputSetting.set(context, next.id)
+                        }
+                    }
                     // Latin letters, for a keyboard whose letters aren't (Greek, Russian): addresses, e-mail, passwords.
                     // Each key says where it goes: "abc" to the Latin letters, "αβγ" back from them.
                     if (!layout.latin) {
@@ -232,7 +275,7 @@ fun CarKeyboard(
                         }
                     }
                     // Narrower by the keys that change page, where there are some: the keys around keep their size.
-                    val spaceWeight = KeyboardLayout.spaceWeight(onDismiss != null, layout.pageKeys)
+                    val spaceWeight = KeyboardLayout.spaceWeight(onDismiss != null, layout.pageKeys + if (layout.latin) 1 else 0)
                     Key(stringResource(R.string.car_keyboard_space), Modifier.weight(spaceWeight)) { onTextChange("$text ") }
                     if (onDismiss != null) {
                         DismissKey(onDismiss, Modifier.weight(1.4f))
@@ -245,11 +288,17 @@ fun CarKeyboard(
 }
 
 @Composable
-private fun Key(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Key(
+    label: String,
+    modifier: Modifier = Modifier,
+    height: Dp = LocalKeyHeight.current,
+    colors: GsColors? = null,
+    onClick: () -> Unit,
+) {
     GsIconBox(
         onClick = onClick,
-        modifier = modifier.height(LocalKeyHeight.current),
-        colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+        modifier = modifier.height(height),
+        colors = colors ?: GsColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
         shape = RoundedCornerShape(8.dp),
     ) {
         Row(

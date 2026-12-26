@@ -13,4 +13,5 @@ interface IShizukuDisplayService {
     boolean injectMotion(in MotionEvent event, int displayId) = 6;
     boolean injectKey(int keyCode, int displayId) = 7;
     String lastError() = 8;
+    boolean launchUri(String packageName, String uri, int displayId) = 9;
 }

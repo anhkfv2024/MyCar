@@ -17,6 +17,18 @@ class MessagingApp(val packageName: String, val label: String)
  */
 object MessagingCatalog {
 
+    private val KNOWN_MESSENGERS = setOf(
+        "com.zing.zalo",
+        "com.facebook.orca",
+        "com.facebook.mlite",
+        "org.telegram.messenger",
+        "org.telegram.messenger.web",
+        "org.thunderdog.challegram",
+        "com.viber.voip",
+        "com.whatsapp",
+        "com.whatsapp.w4b",
+    )
+
     fun installed(context: Context): List<MessagingApp> {
         val manager = context.packageManager
         val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -26,7 +38,7 @@ object MessagingCatalog {
             .distinctBy { it.first }
             .filter { (pkg, _) -> pkg != context.packageName }
             .filterNot { (pkg, label) -> AndroidAuto.matches(pkg, label) || KnownApps.isHidden(pkg) }
-            .filter { (pkg, _) -> CarDescriptor.uses(manager, pkg)?.contains("notification") == true }
+            .filter { (pkg, _) -> pkg in KNOWN_MESSENGERS || CarDescriptor.uses(manager, pkg)?.contains("notification") == true }
             .map { (pkg, _) ->
                 val label = runCatching {
                     manager.getApplicationLabel(manager.getApplicationInfo(pkg, 0)).toString()

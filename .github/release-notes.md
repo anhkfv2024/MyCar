@@ -1,17 +1,14 @@
-# myCar v1.2.3
+# myCar v1.2.4
 
-Bản cập nhật thiết kế lại giao diện bong bóng và thẻ cảnh báo **Vietmap Live Feed** theo phong cách kính tối bán trong suốt giống Vietmap Live, bổ sung 4 kiểu hiển thị linh hoạt.
+Bản cập nhật "vượt chuẩn Android Auto" với 6 tính năng mới.
 
-## Cải tiến & Tính năng mới
-- **Bong bóng cảnh báo trong suốt & màu quá tốc độ tinh tế**:
-  - Sử dụng nền kính tối bán trong suốt (`alpha = 0.72`) nhìn xuyên bản đồ phía sau, bỏ khung tối quanh từng icon cảnh báo và dùng vạch ngăn mảnh.
-  - Khi vượt tốc độ cho phép: bỏ nền đỏ bệt, chỉ chuyển số tốc độ sang màu đỏ (`#FF5252`) kèm viền sáng đỏ (đồng bộ cả trên thẻ Tốc độ của **Dashboard**).
-- **4 kiểu hiển thị bong bóng giống Vietmap Live**:
-  - **Thẻ 2 tầng** *(mặc định)*: tầng trên hiển thị biển giới hạn + tốc độ, tầng dưới hiển thị các cảnh báo sắp tới.
-  - **Ngang đầy đủ**: tốc độ + biển giới hạn | vạch ngăn | các cảnh báo xếp ngang.
-  - **Dọc**: xếp dọc từ trên xuống (biển giới hạn → tốc độ → các cảnh báo).
-  - **Gọn ngang**: chỉ tốc độ + biển giới hạn.
-  - Đổi kiểu dễ dàng tại **Cài đặt → Shizuku / Màn hình xe**, **Cài đặt trên xe** và **Dashboard → Tùy chỉnh (⚙️)**.
+## Tính năng mới
+- **Chỉ đường từ tin nhắn**: bắt link Google Maps / `geo:` / tọa độ trong tin nhắn Zalo, Messenger… và hiện nút **Chỉ đường** 1 chạm (mở Google Maps qua Shizuku).
+- **Cửa sổ nổi PiP cho Cinema**: kéo thả tự do trên mọi màn hình, chạm đúp để phóng to/thu nhỏ.
+- **Cuộc gọi Zalo / Messenger / Telegram** ngay trên màn hình xe: nghe, từ chối, cúp máy.
+- **Gõ tiếng Việt Telex / VNI** trên bàn phím xe (không khóa khi lái) và vào ứng dụng Shizuku.
+- **Lời bài hát nổi / karaoke**, chạm vào dòng để tua.
+- **Trợ lý Gemini**: nhập khóa API cá nhân trong Cài đặt → Trợ lý; câu lệnh myCar không hiểu sẽ được Gemini trả lời bằng giọng nói.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.2` / `v1.2.1` / `v1.2.0` / `v1.1.0` mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè lên bản cũ, giữ nguyên cài đặt.

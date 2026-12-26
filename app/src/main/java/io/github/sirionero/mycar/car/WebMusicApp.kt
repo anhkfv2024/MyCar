@@ -9,8 +9,10 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,14 +20,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,11 +43,16 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.audio.CarAudio
+import io.github.sirionero.mycar.car.theme.GsButton
+import io.github.sirionero.mycar.car.theme.GsTone
 import io.github.sirionero.mycar.cinema.Cinema
 import io.github.sirionero.mycar.cinema.SiteIcons
 import io.github.sirionero.mycar.media.MediaApp
@@ -61,6 +75,7 @@ import kotlin.math.absoluteValue
 internal fun WebMusicScreen(service: WebMusicService) {
     val pages = LocalWebMusicPages.current ?: return
     val navigator = LocalCarNavigator.current
+    val context = LocalContext.current
     // Turned off on the phone: out of the car, this screen too.
     val on by WebMusic.on.collectAsState()
     if (service.id !in on) {
@@ -73,13 +88,23 @@ internal fun WebMusicScreen(service: WebMusicService) {
     val unreachable by page.unreachable.collectAsState()
     val parkedOnly by Cinema.parkedOnly.collectAsState()
     val videoAllowed = !parkedOnly || rememberVideoAllowed()
+    var showLyrics by rememberSaveable(service.id) { mutableStateOf(false) }
+    val now by CarServices.media.now.collectAsState()
+    val floatingLyricsOn by LyricsOverlayPrefs.enabled.also { LyricsOverlayPrefs.init(context) }.collectAsState()
 
     // Its sound has to reach the car: the capture starts now, if it waited for Xonos (as Cinema's).
     // Opened by the driver: a "no" earlier in the drive is asked once more (once a drive).
     LaunchedEffect(Unit) { CarAudio.askAgainOnce(); CarAudio.captureNow() }
     // The car's Back: a video full screen first, then a page back in the service, then out.
     DisposableEffect(page) {
-        navigator.backInterceptor = { page.exitFullScreen() || page.goBack() }
+        navigator.backInterceptor = {
+            if (showLyrics) {
+                showLyrics = false
+                true
+            } else {
+                page.exitFullScreen() || page.goBack()
+            }
+        }
         onDispose { navigator.backInterceptor = null }
     }
     val shown = video
@@ -109,7 +134,69 @@ internal fun WebMusicScreen(service: WebMusicService) {
                 // The music's own page is never covered.
                 if (!videoAllowed) ParkedCover()
             } else {
-                BackButton(Modifier.align(Alignment.TopStart), onClick = navigator::back)
+                Row(
+                    Modifier.align(Alignment.TopStart),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BackButton(Modifier, onClick = navigator::back)
+                    DiscButton(
+                        description = stringResource(R.string.car_player_lyrics),
+                        active = showLyrics,
+                        onClick = { showLyrics = !showLyrics },
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.sym_lyrics),
+                            contentDescription = stringResource(R.string.car_player_lyrics),
+                            tint = if (showLyrics) MaterialTheme.colorScheme.primary else Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+                if (showLyrics) {
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color(0xE610131A))
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    now.title.ifBlank { service.name },
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (now.artist.isNotBlank()) {
+                                    Text(
+                                        now.artist,
+                                        color = Color.White.copy(alpha = 0.72f),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            GsButton(
+                                onClick = { LyricsOverlayPrefs.setEnabled(context, !floatingLyricsOn) },
+                                tone = if (floatingLyricsOn) GsTone.Primary else GsTone.Tonal,
+                            ) {
+                                Text(stringResource(R.string.lyrics_floating_short))
+                            }
+                            IconButton(onClick = { showLyrics = false }) {
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_close), tint = Color.White)
+                            }
+                        }
+                        LyricsPanel(
+                            now = now,
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            lineStyle = MaterialTheme.typography.headlineSmall,
+                        )
+                    }
+                }
             }
             if (unreachable) {
                 PageCover(stringResource(R.string.cinema_page_failed_title), stringResource(R.string.cinema_page_failed_text), page::reload)
@@ -127,6 +214,33 @@ internal fun WebMusicScreen(service: WebMusicService) {
                 clipboard = true,
                 onCopy = page::copy,
             )
+        }
+    }
+}
+
+@Composable
+private fun DiscButton(
+    description: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        Modifier
+            .padding(4.dp)
+            .size(BACK_TOUCH)
+            .clip(CircleShape)
+            .clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(BACK_DISC)
+                .clip(CircleShape)
+                .background(if (active) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.6f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
         }
     }
 }

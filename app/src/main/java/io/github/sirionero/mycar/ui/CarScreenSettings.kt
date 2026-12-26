@@ -152,6 +152,16 @@ private fun CarHomeSection() {
             subtitle = stringResource(R.string.car_settings_mini_player_detail),
         ) { MiniPlayerSetting.setOn(it) }
         SettingsDivider()
+        val context = LocalContext.current
+        val floatingLyrics by io.github.sirionero.mycar.car.LyricsOverlayPrefs.enabled
+            .also { io.github.sirionero.mycar.car.LyricsOverlayPrefs.init(context) }
+            .collectAsState()
+        SwitchRow(
+            stringResource(R.string.lyrics_floating_title),
+            floatingLyrics,
+            subtitle = stringResource(R.string.lyrics_floating_detail),
+        ) { io.github.sirionero.mycar.car.LyricsOverlayPrefs.setEnabled(context, it) }
+        SettingsDivider()
         SwitchRow(
             stringResource(R.string.car_settings_map_suggestions),
             mapSuggestions,

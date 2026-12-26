@@ -245,6 +245,39 @@ class ShizukuDisplayService() : IShizukuDisplayService.Stub() {
         return launched || movedAfter
     }
 
+    override fun launchUri(packageName: String?, uri: String?, displayId: Int): Boolean {
+        val rawUri = uri?.trim().orEmpty()
+        if (rawUri.isEmpty() || displayId <= 0) return false
+        val safePkg = packageName?.trim().orEmpty().replace("'", "")
+        if (safePkg.isNotEmpty()) {
+            moveExistingTaskToDisplay(safePkg, displayId)
+        }
+        val pkgArg = if (safePkg.isNotEmpty()) " -p '$safePkg'" else ""
+        val quotedUri = shellQuote(rawUri)
+        val (c1, o1) = execShell(
+            "cmd activity start-activity --user 0 --display $displayId " +
+                "-a android.intent.action.VIEW -d $quotedUri -f 0x10200000$pkgArg",
+        )
+        val launched = if (c1 == 0) {
+            true
+        } else {
+            Log.w(TAG, "cmd activity start-activity URI failed ($c1): $o1")
+            val (c2, o2) = execShell(
+                "am start --user 0 --display $displayId " +
+                    "-a android.intent.action.VIEW -d $quotedUri -f 0x10200000$pkgArg",
+            )
+            if (c2 != 0) Log.w(TAG, "am start URI failed ($c2): $o2")
+            c2 == 0
+        }
+        val movedAfter = if (safePkg.isNotEmpty()) moveExistingTaskToDisplay(safePkg, displayId) else false
+        if (!launched && !movedAfter) {
+            lastErr = "Failed to launch URI on display $displayId"
+        }
+        return launched || movedAfter
+    }
+
+    private fun shellQuote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
+
     private fun resolveLaunchComponent(packageName: String): ComponentName? {
         runCatching {
             val pm = shellContext().packageManager

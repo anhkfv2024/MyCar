@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +47,7 @@ import io.github.sirionero.mycar.car.theme.GsTone
 import io.github.sirionero.mycar.notify.CarNotification
 import io.github.sirionero.mycar.notify.CarNotifications
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * A new message on the car screen: a card at the top right, over the player beside the map on
@@ -56,8 +59,13 @@ import kotlinx.coroutines.delay
 /** How long a new message stays up on its own. */
 private const val POPUP_MS = 5_000L
 
+/** Location messages stay longer so the driver or passenger can tap Navigate comfortably. */
+private const val LOCATION_POPUP_MS = 12_000L
+
+private fun CarNotification.spanMs() = if (location != null) LOCATION_POPUP_MS else POPUP_MS
+
 /** When [this] popup goes away on its own. */
-private fun CarNotification.until() = shownAt + POPUP_MS
+private fun CarNotification.until() = shownAt + spanMs()
 
 /**
  * Times the popup out. Each new message in the same chat starts the clock again. A voice reply
@@ -103,14 +111,37 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
     val n = popup?.takeIf { showNew } ?: return
     val context = LocalContext.current
     val navigator = LocalCarNavigator.current
-    PopupCard(n.until(), POPUP_MS, modifier) {
+    val scope = rememberCoroutineScope()
+    val loc = n.location
+    PopupCard(n.until(), n.spanMs(), modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NotificationIcon(n, size = 44.dp)
             Column(Modifier.weight(1f)) {
                 Text(n.heading(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(n.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    loc?.summary ?: n.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             GsIconButton(Icons.Filled.Close, stringResource(R.string.message_dismiss), { CarNotifications.dismissPopup(n.id) }, size = 52.dp, iconSize = 24.dp)
+        }
+        if (loc != null) {
+            GsButton(
+                onClick = {
+                    CarNotifications.seen(n.key)
+                    CarNotifications.dismissPopup(n.id)
+                    scope.launch {
+                        LocationNavigator.navigateToLocation(context, navigator, CarEnvironment.frame.value, loc)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.message_navigate_location), Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GsButton(onClick = { VoiceReply.read(n) }, tone = GsTone.Neutral, modifier = Modifier.weight(1f)) {
@@ -118,7 +149,7 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.message_read), Modifier.padding(start = 8.dp))
             }
             if (n.reply != null) {
-                GsButton(onClick = { VoiceReply.reply(n) }, modifier = Modifier.weight(1f)) {
+                GsButton(onClick = { VoiceReply.reply(n) }, tone = if (loc != null) GsTone.Tonal else GsTone.Primary, modifier = Modifier.weight(1f)) {
                     ReplyGlyph(Modifier.size(20.dp))
                     Text(stringResource(R.string.message_reply), Modifier.padding(start = 8.dp))
                 }

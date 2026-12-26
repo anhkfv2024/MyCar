@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_navigate_location">Navigate to the location just received</string>
+    <string name="message_navigate_short">Navigate</string>
+    <string name="cinema_pip_button">Floating window</string>
+    <string name="cinema_pip_parked">Floating window is on</string>
+    <string name="cinema_pip_toggle">Float over the screen</string>
+    <string name="car_keyboard_vi_title">Vietnamese typing</string>
+    <string name="car_keyboard_vi_note">Telex or VNI on the car keyboard, never locked while driving.</string>
+    <string name="shizuku_typing_placeholder">Type here…</string>
+    <string name="shizuku_typing_insert">Insert</string>
+    <string name="lyrics_floating_title">Floating lyrics</string>
+    <string name="lyrics_floating_short">Lyrics</string>
+    <string name="lyrics_floating_detail">Show synced lyrics over any screen.</string>
+    <string name="gemini_settings_title">Gemini assistant</string>
+    <string name="gemini_settings_enable">Ask Gemini what myCar can\'t do</string>
+    <string name="gemini_settings_api_key">Gemini API key</string>
+    <string name="gemini_settings_api_key_placeholder">Paste your key</string>
+    <string name="gemini_settings_model">Model</string>
+    <string name="gemini_settings_footer">Free personal key from Google AI Studio. Your questions are sent to Google.</string>
+</resources>

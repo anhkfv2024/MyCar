@@ -205,7 +205,7 @@ internal object Jolly {
         if (CarAssistant.state.value.phase != CarAssistant.Phase.IDLE) CarAssistant.cancel()
         CarAssistant.replyGivesWay()
         if (AssistantUnlock.needed(context)) {
-            if (AssistantBrain.ready) {
+            if ((GeminiBrain.ready || AssistantBrain.ready)) {
                 MyCarLog.i("jolly: the phone is locked, myCar listens and Home Assistant answers")
                 toast(Words.get(R.string.assistant_locked_brain))
                 CarAssistant.listenHere()

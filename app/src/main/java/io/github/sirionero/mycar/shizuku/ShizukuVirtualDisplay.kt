@@ -1,10 +1,14 @@
 package io.github.sirionero.mycar.shizuku
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.graphics.SurfaceTexture
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -62,6 +66,7 @@ internal object ShizukuVirtualDisplay {
     private class SlotHolder {
         @Volatile var displayId: Int = -1
         @Volatile var launchedPackage: String? = null
+        @Volatile var pendingUri: String? = null
         @Volatile var attachedTexture: SurfaceTexture? = null
         @Volatile var attachedSurface: Surface? = null
         @Volatile var downX: Float = 0f
@@ -71,6 +76,7 @@ internal object ShizukuVirtualDisplay {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val bindMutex = Mutex()
     private val inputExecutor = Executors.newSingleThreadExecutor()
 
@@ -132,6 +138,7 @@ internal object ShizukuVirtualDisplay {
     private fun resetHolderIds(h: SlotHolder) {
         h.displayId = -1
         h.launchedPackage = null
+        h.pendingUri = null
         h.loading.value = false
     }
 
@@ -259,6 +266,67 @@ internal object ShizukuVirtualDisplay {
         }
     }
 
+    /** Opens [uri] with [packageName] inside [slot]'s virtual display (reusing the slot if active). */
+    fun openUriInSlot(
+        context: Context,
+        slot: Slot,
+        packageName: String,
+        uri: String,
+        onFallback: () -> Unit,
+    ) {
+        loadPrefs(context)
+        val appContext = context.applicationContext
+        val other = if (slot == Slot.PRIMARY) Slot.SECONDARY else Slot.PRIMARY
+        if (packageFor(other) == packageName) {
+            val oh = holder(other)
+            val otherDisplay = oh.displayId
+            if (otherDisplay > 0) {
+                oh.loading.value = true
+                scope.launch {
+                    val svc = ensureService(appContext)
+                    val ok = svc != null && runCatching { svc.launchUri(packageName, uri, otherDisplay) }.getOrDefault(false)
+                    oh.loading.value = false
+                    if (!ok) {
+                        withContext(Dispatchers.Main) { onFallback() }
+                    }
+                }
+                _pickerTarget.value = null
+                return
+            }
+        }
+
+        val h = holder(slot)
+        h.pendingUri = uri
+        setPackageFor(slot, packageName)
+        _pickerTarget.value = null
+        _touchDenied.value = false
+        h.loading.value = true
+
+        val currentDisplay = h.displayId
+        if (currentDisplay > 0 && h.attachedSurface != null) {
+            scope.launch {
+                val svc = ensureService(appContext)
+                if (svc == null) {
+                    h.pendingUri = null
+                    h.loading.value = false
+                    withContext(Dispatchers.Main) { onFallback() }
+                    return@launch
+                }
+                val uriToLaunch = h.pendingUri ?: uri
+                h.pendingUri = null
+                val ok = runCatching { svc.launchUri(packageName, uriToLaunch, currentDisplay) }.getOrDefault(false)
+                if (ok) {
+                    h.launchedPackage = packageName
+                    h.loading.value = false
+                } else {
+                    MyCarLog.w("shizuku: launchUri($packageName, $currentDisplay) failed: ${runCatching { svc.lastError() }.getOrNull()}")
+                    h.loading.value = false
+                    withContext(Dispatchers.Main) { onFallback() }
+                }
+            }
+        }
+    }
+
     /** Attaches a `TextureView`'s [SurfaceTexture] to [slot], creating its display if needed. */
     fun attachSurface(
         context: Context,
@@ -326,7 +394,21 @@ internal object ShizukuVirtualDisplay {
             }
 
             val latestPkg = packageFor(slot) ?: targetPkg
-            if (h.launchedPackage != latestPkg) {
+            val uriToLaunch = h.pendingUri
+            if (uriToLaunch != null) {
+                h.pendingUri = null
+                val ok = runCatching { svc.launchUri(latestPkg, uriToLaunch, currentDisplay) }.getOrDefault(false)
+                if (!ok) {
+                    val err = runCatching { svc.lastError() }.getOrNull()
+                    MyCarLog.w("shizuku: launchUri($latestPkg, $currentDisplay) failed: $err")
+                    if (slot == Slot.PRIMARY && _secondaryPackage.value == null) {
+                        fallbackToMirror(onFallbackMirror)
+                        return@launch
+                    }
+                } else {
+                    h.launchedPackage = latestPkg
+                }
+            } else if (h.launchedPackage != latestPkg) {
                 val ok = runCatching { svc.launchPackage(latestPkg, currentDisplay) }.getOrDefault(false)
                 if (!ok) {
                     val err = runCatching { svc.lastError() }.getOrNull()
@@ -448,18 +530,69 @@ internal object ShizukuVirtualDisplay {
     }
 
     /** Sends Android BACK key to the app running on [slot]'s virtual display. */
-    fun sendBack(slot: Slot) {
+    fun sendBack(slot: Slot) = sendKey(slot, KeyEvent.KEYCODE_BACK)
+
+    /** Sends an Android [KeyEvent] keyCode to the app running on [slot]'s virtual display. */
+    fun sendKey(slot: Slot, keyCode: Int) {
         val currentDisplay = holder(slot).displayId
         val svc = service
         if (currentDisplay <= 0 || svc == null) return
         inputExecutor.execute {
-            val ok = runCatching { svc.injectKey(KeyEvent.KEYCODE_BACK, currentDisplay) }.getOrDefault(false)
+            val ok = runCatching { svc.injectKey(keyCode, currentDisplay) }.getOrDefault(false)
             if (!ok) {
                 val err = runCatching { svc.lastError() }.getOrNull()
                 if (err == ShizukuDisplayService.ERR_INJECT_EVENTS_DENIED) {
                     _touchDenied.value = true
                 }
             }
+        }
+    }
+
+    /**
+     * Injects full Unicode text (including Vietnamese diacritics) into the focused field on [slot]'s
+     * virtual display by setting the primary clipboard and sending `KEYCODE_PASTE`, optionally
+     * followed by `KEYCODE_ENTER` when [submit] is true.
+     */
+    fun sendText(context: Context, slot: Slot, text: String, submit: Boolean = false) {
+        val currentDisplay = holder(slot).displayId
+        val svc = service
+        if (currentDisplay <= 0 || svc == null) return
+        val appContext = context.applicationContext
+        val runPaste = {
+            inputExecutor.execute {
+                if (text.isNotEmpty()) {
+                    val ok = runCatching { svc.injectKey(KeyEvent.KEYCODE_PASTE, currentDisplay) }.getOrDefault(false)
+                    if (!ok) {
+                        val err = runCatching { svc.lastError() }.getOrNull()
+                        if (err == ShizukuDisplayService.ERR_INJECT_EVENTS_DENIED) {
+                            _touchDenied.value = true
+                            return@execute
+                        }
+                    }
+                }
+                if (submit) {
+                    if (text.isNotEmpty()) runCatching { Thread.sleep(60L) }
+                    runCatching { svc.injectKey(KeyEvent.KEYCODE_ENTER, currentDisplay) }
+                }
+            }
+        }
+        if (text.isEmpty()) {
+            if (submit) runPaste()
+            return
+        }
+        val setClip = {
+            runCatching {
+                val cm = appContext.getSystemService(ClipboardManager::class.java)
+                cm?.setPrimaryClip(ClipData.newPlainText("myCar", text))
+            }.onFailure {
+                MyCarLog.w("shizuku: setPrimaryClip failed: ${it.message}")
+            }
+            runPaste()
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            setClip()
+        } else {
+            mainHandler.post { setClip() }
         }
     }
 

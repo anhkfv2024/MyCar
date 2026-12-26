@@ -50,8 +50,9 @@ object CarAssistant {
         val missingPermission: Boolean = false,
         /** False from the press until the microphone is actually open, so the overlay doesn't claim to listen early. */
         val ready: Boolean = false,
-        /** Home Assistant is being asked (AssistantBrain): the overlay says so while it waits. */
+        /** Home Assistant or Gemini is being asked: the overlay says so while it waits. */
         val brain: Boolean = false,
+        val brainLabel: String = "",
         /**
          * A line over "Listening…": why the assistant listens in English though myCar is in another
          * language, or, once a drive, that the phone is short of memory for the big model (smallModelOnce).
@@ -344,6 +345,13 @@ object CarAssistant {
         if (_pendingCommand.value == heard && _state.value.phase == Phase.THINKING) _state.value = _state.value.copy(brain = true)
     }
 
+    /** [heard] has gone to another brain (Gemini): the overlay says who it's waiting for. */
+    fun askingBrain(heard: String, label: String) {
+        if (_pendingCommand.value == heard && _state.value.phase == Phase.THINKING) {
+            _state.value = _state.value.copy(brain = true, brainLabel = label)
+        }
+    }
+
     /** As if the driver had said [text]: a written command ([runPhrase]), and the car preview, where no speech model runs. */
     internal fun heard(text: String) {
         _state.value = State(Phase.THINKING, heard = text)
@@ -353,7 +361,7 @@ object CarAssistant {
 
     /** Shows and says [text], then [then] once it has been said to the end. */
     private fun speakReply(text: String, then: () -> Unit = {}) {
-        _state.value = _state.value.copy(phase = Phase.SPEAKING, reply = text, brain = false)
+        _state.value = _state.value.copy(phase = Phase.SPEAKING, reply = text, brain = false, brainLabel = "")
         // Long enough for any voice to say it, so only an engine that never says it's done hits it:
         // longer with the phone's speech rate turned down.
         speakLimitMs = ((SPEAK_BASE_MS + text.length * SPEAK_PER_CHAR_MS) * slowness()).toLong().coerceAtMost(SPEAK_MAX_MS)

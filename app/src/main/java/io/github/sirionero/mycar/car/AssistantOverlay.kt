@@ -104,7 +104,7 @@ fun AssistantOverlay(modifier: Modifier = Modifier) {
                 val (small, big) = when (state.phase) {
                     CarAssistant.Phase.LISTENING -> state.hint to state.heard.ifBlank { if (state.ready) listeningLabel else waitLabel }
                     // Its name, the same in every language: who the words went to, and who's awaited.
-                    CarAssistant.Phase.THINKING -> (if (state.brain) "Home Assistant" else "") to state.heard.ifBlank { "…" }
+                    CarAssistant.Phase.THINKING -> state.brainLabel.ifEmpty { if (state.brain) "Home Assistant" else "" } to state.heard.ifBlank { "…" }
                     else -> state.heard to state.reply
                 }
                 if (small.isNotBlank()) {

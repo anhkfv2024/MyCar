@@ -205,13 +205,20 @@ fun CarUi() {
                         "Something went wrong. Try again."
                     }
                     // None of myCar's commands: the driver's Home Assistant may know, or run it.
-                    val answer = if (AssistantCommands.missed(reply) && AssistantBrain.ready) {
-                        CarAssistant.askingHome(heard)
-                        AssistantBrain.ask(heard)
+                    val answer: String? = if (AssistantCommands.missed(reply) && GeminiBrain.ready) {
+                        CarAssistant.askingBrain(heard, "Gemini")
+                        GeminiBrain.ask(appContext, navigator, frameForAssistant, heard)
                     } else {
                         null
                     }
-                    if (answer != null) CarAssistant.replyAsSaid(heard, answer.text) else CarAssistant.reply(reply)
+                    val homeAnswer = if (answer == null && AssistantCommands.missed(reply) && AssistantBrain.ready) {
+                        CarAssistant.askingHome(heard)
+                        AssistantBrain.ask(heard)?.text
+                    } else {
+                        null
+                    }
+                    val said = answer ?: homeAnswer
+                    if (said != null) CarAssistant.replyAsSaid(heard, said) else CarAssistant.reply(reply)
                 } finally {
                     VoiceFocus.release()
                 }
@@ -425,6 +432,14 @@ fun CarUi() {
                             visible = screen != CarScreen.Dashboard &&
                                 screen != CarScreen.Settings &&
                                 (screen !is CarScreen.Notifications || screen.replyTo != null),
+                        )
+                        CinemaPipOverlay(
+                            visible = screen != CarScreen.App("cinema"),
+                            onExpand = { BuiltInApps.Cinema.open(navigator) },
+                        )
+                        val sideLyricsVisible = screen == CarScreen.Home && navigator.sidePanel == SidePanel.LYRICS
+                        LyricsFloatingOverlay(
+                            visible = !sideLyricsVisible && screen != CarScreen.Settings && screen != CarScreen.Media,
                         )
                         // The dock as bubbles, over every screen and the map: under the call's pill and the cards.
                         if (!dockPlace.bar) DockBubbles(navigator)

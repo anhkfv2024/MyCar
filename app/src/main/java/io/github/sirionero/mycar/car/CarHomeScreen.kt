@@ -50,7 +50,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
@@ -349,6 +351,17 @@ private fun SideLyrics(now: NowPlaying, modifier: Modifier) {
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
+                // Pin/unpin floating karaoke bar across Shizuku and full-screen map.
+                val floatingLyricsOn by LyricsOverlayPrefs.enabled.also { LyricsOverlayPrefs.init(context) }.collectAsStateWithLifecycle()
+                GsIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.sym_lyrics),
+                    contentDescription = stringResource(R.string.lyrics_floating_title),
+                    onClick = { LyricsOverlayPrefs.setEnabled(context, !floatingLyricsOn) },
+                    colors = if (floatingLyricsOn) GsColors(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+                    else GsColors(Color.Transparent, MaterialTheme.colorScheme.onSurface),
+                    size = 52.dp,
+                    iconSize = 24.dp,
+                )
                 // The lyrics go, the player comes back: before, the X took both away, pause and skip with them.
                 GsIconButton(Icons.Filled.Close, stringResource(R.string.car_home_hide_lyrics), navigator::showSideControls, size = 52.dp, iconSize = 24.dp)
             }

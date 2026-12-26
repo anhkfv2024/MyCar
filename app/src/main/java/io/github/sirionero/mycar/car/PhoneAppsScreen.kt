@@ -1,6 +1,7 @@
 package io.github.sirionero.mycar.car
 
 import android.graphics.SurfaceTexture
+import android.view.KeyEvent
 import android.view.TextureView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -265,6 +266,11 @@ private fun ShizukuStageScreen(
     val frame by CarEnvironment.frame.collectAsState()
     val scale by CarSettings.scale.collectAsState()
     val dpi = (frame.densityDpi * scale).roundToInt().coerceAtLeast(120)
+    var typingSlot by remember { mutableStateOf<ShizukuVirtualDisplay.Slot?>(null) }
+    var draftText by remember { mutableStateOf("") }
+    val onToggleKeyboard: (ShizukuVirtualDisplay.Slot) -> Unit = { slot ->
+        typingSlot = if (typingSlot == slot) null else slot
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (secondaryPkg == null) {
@@ -274,6 +280,7 @@ private fun ShizukuStageScreen(
                     packageName = primaryPkg,
                     dpi = dpi,
                     showSplitButton = true,
+                    onToggleKeyboard = onToggleKeyboard,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -290,6 +297,7 @@ private fun ShizukuStageScreen(
                         packageName = leftPkg,
                         dpi = dpi,
                         showSplitButton = false,
+                        onToggleKeyboard = onToggleKeyboard,
                         modifier = Modifier.weight(splitRatio).fillMaxHeight(),
                     )
                 }
@@ -306,6 +314,7 @@ private fun ShizukuStageScreen(
                         packageName = rightPkg,
                         dpi = dpi,
                         showSplitButton = false,
+                        onToggleKeyboard = onToggleKeyboard,
                         modifier = Modifier.weight(1f - splitRatio).fillMaxHeight(),
                     )
                 }
@@ -368,6 +377,63 @@ private fun ShizukuStageScreen(
                 }
             }
         }
+
+        val activeTyping = typingSlot
+        if (activeTyping != null) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            draftText.ifEmpty { stringResource(R.string.shizuku_typing_placeholder) },
+                            color = if (draftText.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                    GsButton(
+                        onClick = { ShizukuVirtualDisplay.sendKey(activeTyping, KeyEvent.KEYCODE_DEL) },
+                    ) {
+                        Text("⌫")
+                    }
+                    GsButton(
+                        onClick = {
+                            if (draftText.isNotEmpty()) {
+                                ShizukuVirtualDisplay.sendText(context, activeTyping, draftText, submit = false)
+                                draftText = ""
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.shizuku_typing_insert))
+                    }
+                }
+                CarKeyboard(
+                    text = draftText,
+                    onTextChange = { draftText = it },
+                    onSubmit = {
+                        ShizukuVirtualDisplay.sendText(context, activeTyping, draftText, submit = true)
+                        draftText = ""
+                        typingSlot = null
+                    },
+                    onDismiss = { typingSlot = null },
+                    clipboard = true,
+                )
+            }
+        }
     }
 }
 
@@ -377,6 +443,7 @@ private fun SlotPane(
     packageName: String,
     dpi: Int,
     showSplitButton: Boolean,
+    onToggleKeyboard: (ShizukuVirtualDisplay.Slot) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -440,6 +507,16 @@ private fun SlotPane(
                         contentDescription = stringResource(R.string.common_back),
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),
+                    )
+                }
+                IconButton(
+                    onClick = { onToggleKeyboard(slot) },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Text(
+                        "⌨",
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                 }
                 if (showSplitButton) {

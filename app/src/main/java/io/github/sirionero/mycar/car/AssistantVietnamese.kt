@@ -64,6 +64,7 @@ internal object VietnamesePhrases : Phrasebook() {
         Rule("(?:đọc|nghe|xem)(?: .*)? (?:tin nhắn|tin|sms|zalo|messenger)(?: .*)?") { m ->
             val said = m.value
             when {
+                "tóm tắt" in said || "tổng hợp" in said -> null
                 "mới" in said || "chưa đọc" in said -> "read my new messages"
                 "cuối" in said || "gần nhất" in said || "vừa" in said -> "read my last message"
                 else -> "read my messages"

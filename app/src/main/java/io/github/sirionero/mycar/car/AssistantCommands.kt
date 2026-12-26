@@ -154,7 +154,15 @@ object AssistantCommands {
             return null
         }
         val navApps = entries.filter { it.template?.isNavigation == true }
-        if (navApps.isEmpty()) return "You don't have any navigation apps installed."
+        if (navApps.isEmpty()) {
+            if (LocationNavigator.preferredShizukuNavPackage(context) != null) {
+                val (place, nearby) = plainPlace(destination)
+                if (place.isBlank()) return "Where to?"
+                LocationNavigator.navigateToQuery(context, navigator, frame, place)
+                return if (nearby) "Finding the nearest $place." else "Navigating to $place."
+            }
+            return "You don't have any navigation apps installed."
+        }
 
         // "X with Organic Maps", "X on OsmAnd": split only when the end names a nav app, so a
         // place like "Starbucks on Main Street" stays whole.

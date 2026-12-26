@@ -147,6 +147,13 @@ fun CarSettingsScreen() {
             miniPlayer,
         ) { MiniPlayerSetting.setOn(it) }
 
+        val floatingLyrics by LyricsOverlayPrefs.enabled.also { LyricsOverlayPrefs.init(context) }.collectAsState()
+        ChoiceRow(
+            stringResource(R.string.lyrics_floating_title),
+            listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
+            floatingLyrics,
+        ) { LyricsOverlayPrefs.setEnabled(context, it) }
+
         ChoiceRow(
             stringResource(R.string.car_settings_map_suggestions),
             listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
@@ -231,6 +238,23 @@ fun CarSettingsScreen() {
         ) { KeyboardSetting.set(context, it) }
         Text(
             stringResource(R.string.car_keyboard_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        val viInput by VietnameseInputSetting.choice.also { VietnameseInputSetting.init(context) }.collectAsState()
+        ChoiceRow(
+            stringResource(R.string.car_keyboard_vi_title),
+            listOf(
+                VietnameseInputSetting.AUTO to stringResource(R.string.car_keyboard_auto),
+                ViInputMode.TELEX.id to "Telex",
+                ViInputMode.VNI.id to "VNI",
+                ViInputMode.OFF.id to stringResource(R.string.common_off),
+            ),
+            viInput,
+        ) { VietnameseInputSetting.set(context, it) }
+        Text(
+            stringResource(R.string.car_keyboard_vi_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

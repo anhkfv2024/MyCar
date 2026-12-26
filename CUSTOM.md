@@ -5,7 +5,7 @@ Concise map for token-efficient sessions. Keep updated when features or releases
 ## Project & Branch
 - **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
 - **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
-- **Latest release:** `v1.2.3` (`versionCode = 66` in `app/build.gradle.kts`).
+- **Latest release:** `v1.2.4` (`versionCode = 67` in `app/build.gradle.kts`).
 
 ## Token-Efficiency Rules
 - **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.
@@ -51,3 +51,12 @@ All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
     2. Update `.github/release-notes.md` (and `CUSTOM.md` latest release line).
     3. Verify `bash .github/release-kind.sh vX.Y.Z app/build.gradle.kts` and `python3 tools/check_workflows.py` (+ `python3 tools/check_strings.py` if strings changed).
     4. Commit & push `custom/youtube-signin-vi`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+## Smart features (1–6)
+- Location links from messages → navigate: `notify/LocationLinkExtractor.kt`, `car/LocationNavigator.kt`, Shizuku `launchUri`.
+- OTT calls on car screen: `call/OttCallNotification.kt`, `CarCalls.kt`.
+- Cinema floating PiP: `car/CinemaPip.kt`.
+- Vietnamese Telex/VNI: `car/VietnameseIme.kt`, `CarKeyboard.kt`.
+- Floating/karaoke lyrics: `car/LyricsOverlay.kt`, `MediaScreen.kt`.
+- Gemini assistant: `car/GeminiBrain.kt` (key in Settings > Assistant). Strings in `strings_smart.xml` (non-vi locales use English text, to translate).
+- Tests: `notify/LocationLinkExtractorTest.kt`, `car/VietnameseImeTest.kt`.

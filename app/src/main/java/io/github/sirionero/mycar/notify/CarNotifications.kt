@@ -50,6 +50,10 @@ data class CarNotification(
     val missedCall: Boolean = false,
     /** Posted by the phone's own dialer (or Telecom): its call is in the call log, unlike a VoIP app's. */
     val fromPhone: Boolean = false,
+    /** Extracted map link or GPS coordinate pair, if present in the message text. */
+    val location: ExtractedLocation? = LocationLinkExtractor.extractFromTexts(
+        lines.asReversed().map { it.text } + listOf(text, title),
+    ),
 )
 
 /**

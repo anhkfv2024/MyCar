@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.sirionero.mycar.car.theme.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -223,7 +224,24 @@ fun MediaScreen(app: MediaApp, onExit: () -> Unit) {
                             onQueue = { tab = Tab.QUEUE }.takeIf { queue.isNotEmpty() },
                         )
                         Tab.QUEUE -> QueuePanel(queue, now, media, Modifier.fillMaxSize())
-                        Tab.LYRICS -> LyricsPanel(now, Modifier.fillMaxSize(), onPlayer = { tab = Tab.NOW_PLAYING })
+                        Tab.LYRICS -> {
+                            val context = LocalContext.current
+                            val floatingLyricsOn by LyricsOverlayPrefs.enabled.also { LyricsOverlayPrefs.init(context) }.collectAsState()
+                            Column(Modifier.fillMaxSize()) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    GsButton(
+                                        onClick = { LyricsOverlayPrefs.setEnabled(context, !floatingLyricsOn) },
+                                        tone = if (floatingLyricsOn) GsTone.Primary else GsTone.Tonal,
+                                    ) {
+                                        Text(stringResource(R.string.lyrics_floating_short))
+                                    }
+                                }
+                                LyricsPanel(now, Modifier.weight(1f).fillMaxWidth(), onPlayer = { tab = Tab.NOW_PLAYING })
+                            }
+                        }
                     }
                 }
             }
@@ -543,6 +561,17 @@ internal fun LyricsPanel(
                             !state.result.synced -> MaterialTheme.colorScheme.onSurface
                             index == current -> MaterialTheme.colorScheme.primary
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = if (state.result.synced) {
+                            Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    CarServices.media.seek(line.timeMs)
+                                    position = line.timeMs
+                                }
+                                .padding(vertical = 2.dp, horizontal = 4.dp)
+                        } else {
+                            Modifier
                         },
                     )
                 }

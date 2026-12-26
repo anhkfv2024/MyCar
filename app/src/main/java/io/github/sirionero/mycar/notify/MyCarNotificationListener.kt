@@ -27,7 +27,10 @@ class MyCarNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) = ingest(sbn, quiet = false)
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) = CarNotifications.gone(sbn.key)
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        io.github.sirionero.mycar.call.CarCalls.onOttNotificationRemoved(sbn.key)
+        CarNotifications.gone(sbn.key)
+    }
 
     private fun ingest(sbn: StatusBarNotification, quiet: Boolean) {
         // myCar's own notifications are skipped, except a debug build's test message.
@@ -35,6 +38,10 @@ class MyCarNotificationListener : NotificationListenerService() {
             !(io.github.sirionero.mycar.BuildConfig.DEBUG && sbn.notification.channelId == TestMessage.CHANNEL)
         ) return
         val n = sbn.notification
+        // OTT incoming/ongoing calls (Zalo, Messenger, Telegram, Viber, WhatsApp) carry FLAG_ONGOING_EVENT.
+        if ((n.flags and Notification.FLAG_GROUP_SUMMARY) == 0 &&
+            io.github.sirionero.mycar.call.OttCallNotification.tryIngest(this, sbn, isPhone(sbn.packageName))
+        ) return
         // Ongoing entries (media, navigation, downloads) and group headers are status, not news.
         if (n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_GROUP_SUMMARY) != 0) return
         if (n.category in QUIET_CATEGORIES) return

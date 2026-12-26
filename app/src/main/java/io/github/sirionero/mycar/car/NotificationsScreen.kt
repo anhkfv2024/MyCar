@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +47,7 @@ import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.notify.CarNotification
 import io.github.sirionero.mycar.notify.CarNotifications
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
@@ -173,11 +176,29 @@ private fun NotificationRow(n: CarNotification, onReply: (CarNotification) -> Un
                     Text(n.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
-            when {
-                n.replied -> Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.message_replied), tint = MaterialTheme.colorScheme.primary)
-                n.reply != null -> GsButton(onClick = { VoiceReply.reply(n) }, tone = GsTone.Tonal) {
-                    ReplyGlyph(Modifier.size(20.dp))
-                    Text(stringResource(R.string.message_reply), Modifier.padding(start = 8.dp))
+            val loc = n.location
+            val context = LocalContext.current
+            val navigator = LocalCarNavigator.current
+            val scope = rememberCoroutineScope()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (loc != null) {
+                    GsButton(
+                        onClick = {
+                            scope.launch {
+                                LocationNavigator.navigateToLocation(context, navigator, CarEnvironment.frame.value, loc)
+                            }
+                        },
+                    ) {
+                        Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Text(stringResource(R.string.message_navigate_short), Modifier.padding(start = 6.dp))
+                    }
+                }
+                when {
+                    n.replied -> Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.message_replied), tint = MaterialTheme.colorScheme.primary)
+                    n.reply != null -> GsButton(onClick = { VoiceReply.reply(n) }, tone = GsTone.Tonal) {
+                        ReplyGlyph(Modifier.size(20.dp))
+                        Text(stringResource(R.string.message_reply), Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }

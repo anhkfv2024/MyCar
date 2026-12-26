@@ -212,21 +212,52 @@ private fun OngoingCall(call: CallUiState.Active, modifier: Modifier) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val open = stringResource(R.string.call_pill_open_phone)
-                    // Who and how long, the pill's whole height to hit: the Phone.
+                    // Who and how long, the pill's whole height to hit: the Phone (or the OTT app).
                     Row(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .clickable(role = Role.Button) { BuiltInApps.Phone.open(navigator) }
+                            .clickable(role = Role.Button) {
+                                val pkg = call.packageName
+                                if (pkg != null) {
+                                    if (io.github.sirionero.mycar.shizuku.ShizukuHelper.status(context) ==
+                                        io.github.sirionero.mycar.shizuku.ShizukuHelper.Status.READY
+                                    ) {
+                                        BuiltInApps.ScreenSharing.open(navigator)
+                                        io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay.openInSlot(
+                                            context,
+                                            io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay.Slot.PRIMARY,
+                                            pkg,
+                                        ) {
+                                            runCatching { call.contentIntent?.send() }
+                                        }
+                                    } else {
+                                        runCatching { call.contentIntent?.send() }
+                                    }
+                                } else {
+                                    BuiltInApps.Phone.open(navigator)
+                                }
+                            }
                             .semantics { contentDescription = open }
                             .padding(start = MyCarSpace.S, end = MyCarSpace.XS),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CallerPicture(call.caller, PICTURE)
+                        val avatar = call.avatar
+                        if (avatar != null) {
+                            Image(
+                                bitmap = avatar.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(PICTURE).clip(CircleShape),
+                            )
+                        } else {
+                            CallerPicture(call.caller, PICTURE)
+                        }
                         Spacer(Modifier.width(MyCarSpace.M))
                         Column(Modifier.weight(1f)) {
+                            val titleText = call.caller?.shown() ?: stringResource(R.string.call_on_call)
                             Text(
-                                call.caller?.shown() ?: stringResource(R.string.call_on_call),
+                                if (!call.appLabel.isNullOrBlank()) "$titleText · ${call.appLabel}" else titleText,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -235,8 +266,9 @@ private fun OngoingCall(call: CallUiState.Active, modifier: Modifier) {
                             CallTime(call.since)
                         }
                     }
-                    // Ending a call takes ANSWER_PHONE_CALLS: without it, no button that does nothing.
-                    if (CarCalls.canEndCalls(context)) {
+                    // Ending a SIM call takes ANSWER_PHONE_CALLS; an OTT call uses its own notification action.
+                    val showHangUp = if (call.packageName != null) call.canHangUp else CarCalls.canEndCalls(context)
+                    if (showHangUp) {
                         PlainButton({ CarCalls.hangUp(context) }, stringResource(R.string.call_end), MyCarSize.TouchTarget) {
                             Box(Modifier.size(PICTURE).background(MyCarPalette.Negative, CircleShape), contentAlignment = Alignment.Center) {
                                 Icon(ImageVector.vectorResource(R.drawable.sym_call_end), null, Modifier.size(END_GLYPH), tint = Color.White)
