@@ -690,7 +690,7 @@ object GeminiBrain {
 
         if (parsed == null) {
             val msg = if (networkFailed) "I couldn't reach Gemini right now." else "Gemini didn't answer."
-            return Answer(AssistantLanguage.answer(msg))
+            return Answer(AssistantLanguage.answer(msg, VoiceLanguages.current(appCtx)))
         }
 
         lastAt = SystemClock.elapsedRealtime()

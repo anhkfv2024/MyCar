@@ -538,8 +538,50 @@ internal object WebMusicScripts {
       return 'button';
     }
     var el = music();
-    if (el && action === 'play') { el.play(); return 'element'; }
+    if (el && action === 'play') {
+      try {
+        var p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+        schedule();
+        return 'element';
+      } catch (e) {}
+    }
     if (el && action === 'pause') { el.pause(); return 'element'; }
+    if (action === 'play' && !s.playing && !s.remote) {
+      var fallbackSelectors = [
+        'ytmusic-player-bar #play-pause-button',
+        '#play-pause-button',
+        '.player-controls .btn-play',
+        '.zm-btn.btn-play',
+        '.control-play',
+        'button[aria-label="Play" i]',
+        'button[aria-label="Phát" i]',
+        'main [data-testid="play-button"]',
+        'main [data-test="play-button"]',
+        '[data-testid="play-button"]',
+        '[data-test="play-button"]',
+        'ytmusic-play-button-renderer',
+        '.sc-button-play',
+        'button[aria-label^="Play " i]',
+        'button[aria-label^="Phát " i]'
+      ];
+      for (var i = 0; i < fallbackSelectors.length; i++) {
+        var all;
+        try { all = document.querySelectorAll(fallbackSelectors[i]); } catch (e) { continue; }
+        for (var j = 0; j < all.length; j++) {
+          var cand = all[j];
+          var r = cand.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0 || cand.disabled) continue;
+          var label = ((cand.getAttribute('aria-label') || '') + ' ' + (cand.getAttribute('title') || '')).toLowerCase();
+          if (label.indexOf('pause') >= 0 || label.indexOf('tạm dừng') >= 0) continue;
+          var inner = cand.querySelector && cand.querySelector('button, [role="button"]');
+          var target = (cand.matches && cand.matches('button, [role="button"], a') || !inner) ? cand : inner;
+          target.click();
+          schedule();
+          return 'fallback-button';
+        }
+      }
+    }
     return 'none';
   };
 })();

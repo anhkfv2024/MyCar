@@ -406,6 +406,7 @@ object VoiceReply {
 
     /** "Alex says: ..." or, in a group, "Sam in Climbing says: ...", for the newest messages. */
     private fun spoken(n: CarNotification): String {
+        val lang = io.github.sirionero.mycar.speech.VoiceLanguages.current(appContext)
         val from = n.title.ifBlank { n.appLabel }
         // Not a chat: "Mario Rossi says: Missed call" told it the wrong way round. Some dialers
         // put the name in the title, others in the text under a "Missed call" title.
@@ -414,14 +415,14 @@ object VoiceReply {
             return if (who.isBlank() || "missed" in who.lowercase()) {
                 listOf(n.title, n.text).filter { it.isNotBlank() }.joinToString(". ") + "."
             } else {
-                AssistantLanguage.answer("Missed call from $who.")
+                AssistantLanguage.answer("Missed call from $who.", lang)
             }
         }
         val lines = n.lines.filter { it.sender != null }.takeLast(n.burst.coerceIn(1, MAX_READ))
-        if (lines.isEmpty()) return AssistantLanguage.says(from, n.text)
+        if (lines.isEmpty()) return AssistantLanguage.says(from, n.text, lang)
         return lines.joinToString(". ") { line ->
-            val who = if (n.isGroup) AssistantLanguage.inGroup(line.sender.orEmpty(), from) else from
-            AssistantLanguage.says(who, line.text)
+            val who = if (n.isGroup) AssistantLanguage.inGroup(line.sender.orEmpty(), from, lang) else from
+            AssistantLanguage.says(who, line.text, lang)
         }
     }
 

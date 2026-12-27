@@ -497,7 +497,7 @@ object CarServices {
             musicWait.removeCallbacks(musicWaitOver)
             musicWait.postDelayed(musicWaitOver, MUSIC_START_MS)
         }
-        if (!media.now.value.playing) media.togglePlay()
+        if (!media.now.value.playing) media.play()
     }
 
     /**

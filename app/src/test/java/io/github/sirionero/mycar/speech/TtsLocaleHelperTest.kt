@@ -22,6 +22,14 @@ class TtsLocaleHelperTest {
             TtsLocaleHelper.detectReplyLanguage("Navigating to the coffee shop now.", VoiceLanguage.ZH),
         )
         assertEquals(
+            VoiceLanguage.VI,
+            TtsLocaleHelper.detectReplyLanguage("Tin nhắn từ Minh: hẹn gặp", VoiceLanguage.EN),
+        )
+        assertEquals(
+            VoiceLanguage.VI,
+            TtsLocaleHelper.detectReplyLanguage("tìm quán cà phê", VoiceLanguage.EN),
+        )
+        assertEquals(
             VoiceLanguage.ZH,
             TtsLocaleHelper.detectReplyLanguage("正在为您导航到最近的加油站。", VoiceLanguage.ZH),
         )

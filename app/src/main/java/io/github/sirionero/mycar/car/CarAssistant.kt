@@ -112,11 +112,18 @@ object CarAssistant {
      * what it listens for, what it answers in, and the voice it answers with. Checked at every
      * press and answer, so a model downloaded mid-drive counts at once.
      */
+    /**
+     * Fallback language for speaking/TTS: respects the app's selected language (e.g. VI) even when
+     * no offline speech-to-text model has been downloaded for that language yet.
+     */
+    private fun speakingFallback(context: Context): VoiceLanguage =
+        written ?: VoiceLanguages.current(context)
+
     internal fun syncLanguage() {
         val context = appContext ?: return
         val language = written ?: VoiceLanguages.effective(context, phoneListens(context))
         AssistantLanguage.language = language
-        syncLanguageFor(language)
+        syncLanguageFor(speakingFallback(context))
     }
 
     /**
@@ -179,7 +186,7 @@ object CarAssistant {
     internal suspend fun prepareVoiceForText(text: String): Boolean {
         val ctx = appContext ?: return false
         return withContext(Dispatchers.Main) {
-            val fallback = written ?: VoiceLanguages.effective(ctx, phoneListens(ctx))
+            val fallback = speakingFallback(ctx)
             val lang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
             if (tts == null) return@withContext false
             syncLanguageFor(lang)
@@ -211,7 +218,7 @@ object CarAssistant {
         // otherwise answers and messages stayed silent until myCar's process went. A start that never
         // answered too, and inside a drive at an answer ([restartIfDue]).
         if (tts != null && !SpeechRestart.due(ttsReady, ttsFailed, ttsStartedAt, SystemClock.elapsedRealtime())) return
-        val targetLang = appContext?.let { VoiceLanguages.effective(it, phoneListens(it)) } ?: AssistantLanguage.language
+        val targetLang = appContext?.let(::speakingFallback) ?: AssistantLanguage.language
         pendingLanguage = targetLang
         startEngine(TtsLocaleHelper.preferredEngine(targetLang.code))
         syncLanguage()
@@ -256,8 +263,7 @@ object CarAssistant {
                 if (ttsReady) {
                     mainHandler.post {
                         val target = pendingLanguage
-                            ?: written
-                            ?: appContext?.let { VoiceLanguages.effective(it, phoneListens(it)) }
+                            ?: appContext?.let(::speakingFallback)
                             ?: AssistantLanguage.language
                         syncLanguageFor(target)
                     }
@@ -508,7 +514,7 @@ object CarAssistant {
         }
 
         val ctx = appContext
-        val fallback = ctx?.let { written ?: VoiceLanguages.effective(it, phoneListens(it)) } ?: AssistantLanguage.language
+        val fallback = ctx?.let(::speakingFallback) ?: AssistantLanguage.language
         val replyLang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
         syncLanguageFor(replyLang)
         restartIfDue()
@@ -641,7 +647,7 @@ object CarAssistant {
             mainHandler.post(onDone)
             return
         }
-        val fallback = written ?: VoiceLanguages.effective(context, phoneListens(context))
+        val fallback = speakingFallback(context)
         val targetLang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
         syncLanguageFor(targetLang)
         restartIfDue()

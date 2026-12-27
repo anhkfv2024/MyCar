@@ -376,7 +376,7 @@ internal class WebMusicPage(
             when {
                 trying && (how == "\"none\"" || how == "\"no script\"" || waiting) ->
                     main.postDelayed({ if (current()) send(action, seconds, patient, gen) else triesOver(gen) }, RETRY_MS)
-                !patient && waiting && waits > 0 && current() ->
+                !patient && (waiting || (action == "play" && (how == "\"none\"" || how == "\"no script\""))) && waits > 0 && current() ->
                     main.postDelayed({ if (current()) send(action, seconds, patient, gen, waits - 1) }, RETRY_MS)
                 trying && action == "play" && how == "\"page\"" -> main.postDelayed({
                     if (gen == acts && web === w && !WebMusicPlayer.state(service.id).value.playing && isTheCarsMusic()) {

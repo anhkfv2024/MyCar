@@ -47,9 +47,10 @@ object TtsLocaleHelper {
         if (text.any { it in "đĐăĂơƠưƯ" || it in '\u1EA0'..'\u1EF9' }) return VoiceLanguage.VI
         val hasHan = text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }
         if (fallback == VoiceLanguage.ZH && hasHan) return VoiceLanguage.ZH
+        if (looksVietnamese(text)) return VoiceLanguage.VI
         val hasLatin = text.any { it in 'a'..'z' || it in 'A'..'Z' }
         if (fallback == VoiceLanguage.ZH && hasLatin && !hasHan) {
-            return if (looksVietnamese(text)) VoiceLanguage.VI else VoiceLanguage.EN
+            return VoiceLanguage.EN
         }
         return fallback
     }
