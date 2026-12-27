@@ -283,7 +283,8 @@ internal fun setFieldValueJs(value: String) = """
 // Dismissing the host keyboard without blurring the page's own field would leave it focused,
 // so the next tap anywhere with a text cursor pops the keyboard straight back up.
 internal const val BLUR_FIELD_JS = "(function() { var a = document.activeElement; " +
-    "while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; if (a) a.blur(); })();"
+    "while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; if (a) a.blur(); " +
+    "if (window.__mycarResetField) window.__mycarResetField(false); })();"
 
 internal const val SUBMIT_FIELD_JS = """
     (function() {
@@ -337,6 +338,13 @@ internal const val FOCUS_TRACKING_JS = """
             return a;
         }
         var shown = null;
+        window.__mycarResetField = function(blurActive) {
+            shown = null;
+            if (blurActive) {
+                var a = deepActive();
+                if (a && a.blur) a.blur();
+            }
+        };
         function report(el) {
             shown = el;
             window.MyCarField.focused(el.isContentEditable ? (el.innerText || '') : (el.value || ''));

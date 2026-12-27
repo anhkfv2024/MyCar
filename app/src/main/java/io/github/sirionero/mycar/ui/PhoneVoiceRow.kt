@@ -28,6 +28,7 @@ import io.github.sirionero.mycar.MyCarLog
 import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.car.CarSettings
 import io.github.sirionero.mycar.speech.PhoneVoice
+import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceLanguages
 
 /** The phone's text-to-speech as this screen finds it: the engine (its package and name), and whether it has a voice for the language. */
@@ -59,15 +60,15 @@ internal fun PhoneVoiceSection() {
         val main = Handler(Looper.getMainLooper())
         var engine: TextToSpeech? = null
         var over = false
-        // The answer comes on the main thread, or at once from inside the constructor when there's no engine.
-        engine = TextToSpeech(context.applicationContext) { status ->
+        val preferredEngine = TtsLocaleHelper.preferredEngine(locale.language)
+        val listener = TextToSpeech.OnInitListener { status ->
             main.post {
                 val tts = engine
                 if (over || tts == null) return@post
                 check = if (status != TextToSpeech.SUCCESS) {
                     VoiceCheck(null, null, available = false)
                 } else {
-                    val pkg = runCatching { tts.defaultEngine }.getOrNull()
+                    val pkg = preferredEngine ?: runCatching { tts.defaultEngine }.getOrNull()
                     val label = runCatching { tts.engines }.getOrNull()?.firstOrNull { it.name == pkg }?.label
                     val result = runCatching { tts.isLanguageAvailable(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
                     VoiceCheck(pkg, label, result >= TextToSpeech.LANG_AVAILABLE)
@@ -75,6 +76,12 @@ internal fun PhoneVoiceSection() {
                 over = true
                 runCatching { tts.shutdown() }
             }
+        }
+        // The answer comes on the main thread, or at once from inside the constructor when there's no engine.
+        engine = if (preferredEngine.isNullOrBlank()) {
+            TextToSpeech(context.applicationContext, listener)
+        } else {
+            TextToSpeech(context.applicationContext, listener, preferredEngine)
         }
         onDispose {
             if (!over) {

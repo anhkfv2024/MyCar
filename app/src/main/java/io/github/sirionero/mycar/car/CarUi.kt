@@ -205,20 +205,23 @@ fun CarUi() {
                         "Something went wrong. Try again."
                     }
                     // None of myCar's commands: the driver's Home Assistant may know, or run it.
-                    val answer: String? = if (AssistantCommands.missed(reply) && GeminiBrain.ready) {
+                    val geminiReply = if (AssistantCommands.missed(reply) && GeminiBrain.ready) {
                         CarAssistant.askingBrain(heard, "Gemini")
                         GeminiBrain.ask(appContext, navigator, frameForAssistant, heard)
                     } else {
                         null
                     }
-                    val homeAnswer = if (answer == null && AssistantCommands.missed(reply) && AssistantBrain.ready) {
+                    val homeAnswer = if (geminiReply == null && AssistantCommands.missed(reply) && AssistantBrain.ready) {
                         CarAssistant.askingHome(heard)
                         AssistantBrain.ask(heard)?.text
                     } else {
                         null
                     }
-                    val said = answer ?: homeAnswer
-                    if (said != null) CarAssistant.replyAsSaid(heard, said) else CarAssistant.reply(reply)
+                    when {
+                        geminiReply != null -> CarAssistant.replyAsSaid(heard, geminiReply.text, geminiReply.audio)
+                        homeAnswer != null -> CarAssistant.replyAsSaid(heard, homeAnswer)
+                        else -> CarAssistant.reply(reply)
+                    }
                 } finally {
                     VoiceFocus.release()
                 }

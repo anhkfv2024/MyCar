@@ -38,9 +38,9 @@ android {
         applicationId = "io.github.sirionero.mycar"
         minSdk = 31
         targetSdk = 37
-        versionCode = 67
+        versionCode = 68
         // -PmyCarVersionName=0.1.99-test makes a build that thinks it's older, to try the updater.
-        versionName = project.findProperty("myCarVersionName")?.toString() ?: "1.2.4"
+        versionName = project.findProperty("myCarVersionName")?.toString() ?: "1.2.5"
         manifestPlaceholders["appLabel"] = "myCar"
         // Where opted-in phones send their daily usage note: the stats-worker/ Worker's address,
         // set as myCarStatsUrl in gradle.properties. Left empty, nothing is ever sent.

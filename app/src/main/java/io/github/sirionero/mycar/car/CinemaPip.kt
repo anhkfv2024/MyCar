@@ -220,8 +220,12 @@ internal object CinemaPip {
     fun takeForFullScreen(): PipSession? {
         val current = _session.value ?: return null
         _session.value = null
-        if (current is PipSession.Web && current.customView == null) {
-            runCatching { current.webView.evaluateJavascript(EXIT_PIP_VIDEO_JS, null) }
+        if (current is PipSession.Web) {
+            current.webView.isFocusable = true
+            current.webView.isFocusableInTouchMode = true
+            if (current.customView == null) {
+                runCatching { current.webView.evaluateJavascript(EXIT_PIP_VIDEO_JS, null) }
+            }
         }
         pendingAdopt = current
         return current
@@ -293,6 +297,8 @@ internal object CinemaPip {
             if (old) old.remove();
             var keep = document.querySelectorAll('[data-mycar-pip-keep]');
             for (var j = 0; j < keep.length; j++) keep[j].removeAttribute('data-mycar-pip-keep');
+            if (window.__mycarResetField) window.__mycarResetField(false);
+            window.dispatchEvent(new Event('resize'));
         })();
     """
 
@@ -417,6 +423,9 @@ internal fun CinemaPipOverlay(
                                 modifier = Modifier.fillMaxSize(),
                                 factory = { ctx ->
                                     FrameLayout(ctx).apply {
+                                        shownView.isFocusable = false
+                                        shownView.isFocusableInTouchMode = false
+                                        shownView.clearFocus()
                                         (shownView.parent as? ViewGroup)?.removeView(shownView)
                                         addView(
                                             shownView,

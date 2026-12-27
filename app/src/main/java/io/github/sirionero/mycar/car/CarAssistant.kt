@@ -23,11 +23,16 @@ import io.github.sirionero.mycar.call.CarCalls
 import io.github.sirionero.mycar.speech.PhoneVoice
 import io.github.sirionero.mycar.speech.SpeechEngine
 import io.github.sirionero.mycar.speech.SpeechModels
+import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceFocus
 import io.github.sirionero.mycar.speech.VoiceLanguage
 import io.github.sirionero.mycar.speech.VoiceLanguages
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A voice assistant: myCar's own [SpeechEngine] (whisper.cpp) to listen, the system's
@@ -78,6 +83,11 @@ object CarAssistant {
     /** When the engine was last made (elapsed clock), and which one it is: an older one's answer counts for nothing. */
     @Volatile private var ttsStartedAt = 0L
     private var engineNumber = 0
+    private var requestedEnginePkg: String? = null
+    private var pendingLanguage: VoiceLanguage? = null
+    private val voiceWaiters = mutableListOf<CompletableDeferred<Boolean>>()
+    private var activeAudioTrack: android.media.AudioTrack? = null
+    @Volatile private var pcmCancelled = false
     /** The language the voice was last set to, so it's set again only when that changes. */
     private var voiceIn: VoiceLanguage? = null
     /** The engine the voice was set on (its package), the locale's tag, and whether it said it had no voice for it. */
@@ -90,6 +100,13 @@ object CarAssistant {
      */
     @Volatile private var written: VoiceLanguage? = null
 
+    private fun completeVoiceWaiters(ok: Boolean) {
+        val waiters = synchronized(voiceWaiters) {
+            voiceWaiters.toList().also { voiceWaiters.clear() }
+        }
+        waiters.forEach { it.complete(ok) }
+    }
+
     /**
      * The phone's language for the assistant, once a model hears it (VoiceLanguages.effective):
      * what it listens for, what it answers in, and the voice it answers with. Checked at every
@@ -99,24 +116,79 @@ object CarAssistant {
         val context = appContext ?: return
         val language = written ?: VoiceLanguages.effective(context, phoneListens(context))
         AssistantLanguage.language = language
+        syncLanguageFor(language)
+    }
+
+    /**
+     * Applies [language] to the local TTS engine, automatically switching away from Chinese-only
+     * OEM engines when another installed engine (e.g. Google Speech Services) supports the language.
+     */
+    internal fun syncLanguageFor(language: VoiceLanguage) {
+        pendingLanguage = language
         val engine = tts ?: return
-        if (!ttsReady || voiceIn == language) return
-        voiceIn = language
+        if (!ttsReady) return
         val locale = VoiceLanguages.speakingLocale(language)
-        val result = runCatching { engine.setLanguage(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        val pkg = requestedEnginePkg ?: runCatching { engine.defaultEngine }.getOrNull()
+        val preferred = TtsLocaleHelper.preferredEngine(locale.language)
+        if (preferred != null && preferred != pkg) {
+            MyCarLog.i("assistant: switching speech engine to preferred $preferred for $locale")
+            startEngine(preferred)
+            return
+        }
+        if (voiceIn == language && voiceLocale == locale.toLanguageTag() && voiceEngine == pkg) {
+            completeVoiceWaiters(!voiceMissing)
+            return
+        }
+        val result = TtsLocaleHelper.applyLocaleAndVoice(engine, locale)
         // Which engine speaks, with which voice, and what it said of the language: once per engine and
-        // language. Without a voice for it the engine goes on with the one it has, and may still speak
-        // (see DirectionsVoice): only a voice that doesn't start counts as none (watchStart).
+        // language. Without a voice for it we switch engines or stay silent instead of reading in Chinese.
         val installed = runCatching { engine.engines }.getOrNull().orEmpty()
-        val pkg = runCatching { engine.defaultEngine }.getOrNull()
         val label = installed.firstOrNull { it.name == pkg }?.label
         val voice = runCatching { engine.voice }.getOrNull()
+        voiceIn = language
         voiceEngine = pkg
         voiceLocale = locale.toLanguageTag()
-        voiceMissing = result < TextToSpeech.LANG_AVAILABLE
-        val line = "assistant: speech engine ${pkg ?: "none"} (${label ?: "?"}; installed: ${installed.joinToString { it.name }.ifEmpty { "none" }}), " +
-            "voice ${voice?.name ?: "?"} - $locale: ${languageResult(result)}"
-        if (voiceMissing) MyCarLog.w(line) else MyCarLog.i(line)
+        if (result < TextToSpeech.LANG_AVAILABLE) {
+            val nextPkg = TtsLocaleHelper.nextCandidateEngine(engine, pkg, locale.language)
+            if (nextPkg != null) {
+                MyCarLog.i("assistant: ${pkg ?: "default"} has no voice for $locale - switching to $nextPkg")
+                startEngine(nextPkg)
+                return
+            }
+            voiceMissing = true
+            MyCarLog.w(
+                "assistant: speech engine ${pkg ?: "none"} (${label ?: "?"}; installed: ${installed.joinToString { it.name }.ifEmpty { "none" }}), " +
+                    "voice ${voice?.name ?: "?"} - $locale: ${languageResult(result)}",
+            )
+            completeVoiceWaiters(false)
+        } else {
+            voiceMissing = false
+            if (!pkg.isNullOrBlank()) TtsLocaleHelper.recordPreferredEngine(locale.language, pkg)
+            MyCarLog.i(
+                "assistant: speech engine ${pkg ?: "none"} (${label ?: "?"}; installed: ${installed.joinToString { it.name }.ifEmpty { "none" }}), " +
+                    "voice ${voice?.name ?: "?"} - $locale: ${languageResult(result)}",
+            )
+            completeVoiceWaiters(true)
+        }
+    }
+
+    /**
+     * Checks and prepares the local TTS engine for [text]'s detected language, waiting briefly if
+     * an engine switch is under way. Returns true only when a matching voice is ready.
+     */
+    internal suspend fun prepareVoiceForText(text: String): Boolean {
+        val ctx = appContext ?: return false
+        return withContext(Dispatchers.Main) {
+            val fallback = written ?: VoiceLanguages.effective(ctx, phoneListens(ctx))
+            val lang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
+            if (tts == null) return@withContext false
+            syncLanguageFor(lang)
+            if (ttsReady && voiceIn == lang) return@withContext !voiceMissing
+            val deferred = CompletableDeferred<Boolean>()
+            synchronized(voiceWaiters) { voiceWaiters.add(deferred) }
+            val ready = withTimeoutOrNull(1_500L) { deferred.await() }
+            ready ?: (ttsReady && !voiceMissing)
+        }
     }
 
     /** What setLanguage answered, for the log. */
@@ -139,26 +211,63 @@ object CarAssistant {
         // otherwise answers and messages stayed silent until myCar's process went. A start that never
         // answered too, and inside a drive at an answer ([restartIfDue]).
         if (tts != null && !SpeechRestart.due(ttsReady, ttsFailed, ttsStartedAt, SystemClock.elapsedRealtime())) return
-        startEngine()
+        val targetLang = appContext?.let { VoiceLanguages.effective(it, phoneListens(it)) } ?: AssistantLanguage.language
+        pendingLanguage = targetLang
+        startEngine(TtsLocaleHelper.preferredEngine(targetLang.code))
         syncLanguage()
     }
 
     /** Makes the phone's engine, the first time or anew; on the main thread. */
-    private fun startEngine() {
+    private fun startEngine(enginePkg: String? = null) {
         tts?.shutdown()
         voiceIn = null
+        voiceEngine = null
+        voiceLocale = ""
         ttsReady = false
         ttsFailed = false
         ttsStartedAt = SystemClock.elapsedRealtime()
+        requestedEnginePkg = enginePkg
         val mine = ++engineNumber
-        tts = TextToSpeech(appContext) { status ->
+        val listener = TextToSpeech.OnInitListener { status ->
             // An engine made again meanwhile: what this one says is no news of it.
             if (mine == engineNumber) {
                 ttsReady = status == TextToSpeech.SUCCESS
                 ttsFailed = !ttsReady
-                if (ttsFailed) MyCarLog.w("assistant: text-to-speech didn't start (status $status) - trying again later")
-                if (ttsReady) mainHandler.post(::syncLanguage)
+                if (ttsFailed) {
+                    MyCarLog.w("assistant: text-to-speech ${enginePkg ?: "default"} didn't start (status $status) - trying again later")
+                    val failedLang = (pendingLanguage ?: AssistantLanguage.language).code
+                    if (!enginePkg.isNullOrBlank()) {
+                        TtsLocaleHelper.markUnsupported(failedLang, enginePkg)
+                        mainHandler.post {
+                            if (mine == engineNumber) {
+                                val fallback = tts?.let { TtsLocaleHelper.nextCandidateEngine(it, enginePkg, failedLang) }
+                                if (fallback != null && fallback != enginePkg) {
+                                    startEngine(fallback)
+                                } else {
+                                    voiceMissing = true
+                                    completeVoiceWaiters(false)
+                                }
+                            }
+                        }
+                    } else {
+                        completeVoiceWaiters(false)
+                    }
+                }
+                if (ttsReady) {
+                    mainHandler.post {
+                        val target = pendingLanguage
+                            ?: written
+                            ?: appContext?.let { VoiceLanguages.effective(it, phoneListens(it)) }
+                            ?: AssistantLanguage.language
+                        syncLanguageFor(target)
+                    }
+                }
             }
+        }
+        tts = if (enginePkg.isNullOrBlank()) {
+            TextToSpeech(appContext, listener)
+        } else {
+            TextToSpeech(appContext, listener, enginePkg)
         }
     }
 
@@ -172,8 +281,10 @@ object CarAssistant {
         // Marked at once: another answer before the main thread gets to it doesn't start it twice.
         ttsStartedAt = SystemClock.elapsedRealtime()
         ttsReady = false
+        val targetLang = pendingLanguage ?: AssistantLanguage.language
+        val preferred = TtsLocaleHelper.preferredEngine(targetLang.code)
         MyCarLog.i("assistant: starting text-to-speech again")
-        if (Looper.myLooper() == Looper.getMainLooper()) startEngine() else mainHandler.post(::startEngine)
+        if (Looper.myLooper() == Looper.getMainLooper()) startEngine(preferred) else mainHandler.post { startEngine(preferred) }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -324,10 +435,10 @@ object CarAssistant {
      * a few seconds. When it asks something back the microphone doesn't open by itself: the driver
      * asked for the assistant to go away after an answer, and answers with the microphone.
      */
-    fun replyAsSaid(heard: String, text: String) {
+    fun replyAsSaid(heard: String, text: String, audio: GeminiResponseParser.AudioInlineData? = null) {
         if (_pendingCommand.value != heard || _state.value.phase != Phase.THINKING) return
         _pendingCommand.value = null
-        speakReply(text)
+        speakReply(text, audio = audio)
         forgetWritten()
     }
 
@@ -359,35 +470,24 @@ object CarAssistant {
         watch()
     }
 
-    /** Shows and says [text], then [then] once it has been said to the end. */
-    private fun speakReply(text: String, then: () -> Unit = {}) {
+    /** Shows and says [text] (or plays Gemini [audio] PCM directly), then [then] once it has finished. */
+    private fun speakReply(text: String, audio: GeminiResponseParser.AudioInlineData? = null, then: () -> Unit = {}) {
         _state.value = _state.value.copy(phase = Phase.SPEAKING, reply = text, brain = false, brainLabel = "")
         // Long enough for any voice to say it, so only an engine that never says it's done hits it:
         // longer with the phone's speech rate turned down.
         speakLimitMs = ((SPEAK_BASE_MS + text.length * SPEAK_PER_CHAR_MS) * slowness()).toLong().coerceAtMost(SPEAK_MAX_MS)
 
-        restartIfDue()
-        val engine = tts
         if (text.isBlank()) {
             _state.value = _state.value.copy(phase = Phase.IDLE)
             return
         }
         val mine = ++replies
-        if (engine == null || !ttsReady) {
-            // No voice to say it with (a phone without a speech engine, or one still starting): on
-            // screen long enough to read. It used to go at once, and the answer was never seen.
-            mainHandler.postDelayed({
-                if (mine == replies && _state.value.phase == Phase.SPEAKING) _state.value = _state.value.copy(phase = Phase.IDLE)
-            }, SILENT_REPLY_MS)
-            return
-        }
-        appContext?.let(VoiceFocus::acquire)
-        speaking = speak(engine, text) { stopped, refused ->
+        val ending: (Boolean, Boolean) -> Unit = { stopped, refused ->
             VoiceFocus.release()
             // Still this answer on screen: done speaking, or cut short by a message read aloud. Not
             // when the microphone or Cancel stopped it, which have moved the overlay on already.
             if (mine == replies && _state.value.phase == Phase.SPEAKING) {
-                // Not said, the engine refused: on screen long enough to read, as with no engine.
+                // Not said, the engine refused or lacked a voice: on screen long enough to read.
                 if (refused) {
                     mainHandler.postDelayed({
                         if (mine == replies && _state.value.phase == Phase.SPEAKING) {
@@ -395,12 +495,40 @@ object CarAssistant {
                             then()
                         }
                     }, SILENT_REPLY_MS)
-                    return@speak
+                } else {
+                    _state.value = _state.value.copy(phase = Phase.IDLE)
+                    if (!stopped) mainHandler.post(then)
                 }
-                _state.value = _state.value.copy(phase = Phase.IDLE)
-                if (!stopped) mainHandler.post(then)
             }
         }
+        if (audio != null) {
+            appContext?.let(VoiceFocus::acquire)
+            speaking = playPcm(audio, ending)
+            return
+        }
+
+        val ctx = appContext
+        val fallback = ctx?.let { written ?: VoiceLanguages.effective(it, phoneListens(it)) } ?: AssistantLanguage.language
+        val replyLang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
+        syncLanguageFor(replyLang)
+        restartIfDue()
+        val engine = tts
+        if (engine == null || !ttsReady || voiceMissing) {
+            if (voiceMissing && ctx != null) {
+                voiceEngine?.let { PhoneVoice.silent(ctx, it, voiceLocale, noVoice = true) }
+                mainHandler.postDelayed(::silentOnce, SILENT_REPLY_MS)
+            }
+            // No matching voice (never read Vietnamese/English on a Chinese-only engine): keep on screen to read.
+            mainHandler.postDelayed({
+                if (mine == replies && _state.value.phase == Phase.SPEAKING) {
+                    _state.value = _state.value.copy(phase = Phase.IDLE)
+                    then()
+                }
+            }, SILENT_REPLY_MS)
+            return
+        }
+        appContext?.let(VoiceFocus::acquire)
+        speaking = speak(engine, text, replyLang, ending)
     }
 
     /** The answer being said, so the [watchdog] can end it. */
@@ -489,7 +617,7 @@ object CarAssistant {
      * Said in myCar's own language, with the model to download.
      */
     private fun languageHint(context: Context): String {
-        val phone = VoiceLanguages.phone()
+        val phone = VoiceLanguages.current(context)
         if (phone == VoiceLanguage.EN || AssistantLanguage.language != VoiceLanguage.EN || phoneListens(context)) return ""
         val model = SpeechModels.recommended(phone).last()
         MyCarLog.w("assistant: no model hears ${phone.code} - listening in English")
@@ -508,16 +636,28 @@ object CarAssistant {
      * is: what the assistant itself says in it is already in the driver's language (VoiceReply).
      */
     fun say(text: String, onDone: () -> Unit) {
-        syncLanguage()
-        restartIfDue()
-        val engine = tts
         val context = appContext
-        if (engine == null || context == null || !ttsReady || text.isBlank()) {
+        if (context == null || text.isBlank()) {
             mainHandler.post(onDone)
             return
         }
+        val fallback = written ?: VoiceLanguages.effective(context, phoneListens(context))
+        val targetLang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
+        syncLanguageFor(targetLang)
+        restartIfDue()
+        val engine = tts
+        if (engine == null || !ttsReady || voiceMissing) {
+            if (voiceMissing) {
+                voiceEngine?.let { PhoneVoice.silent(context, it, voiceLocale, noVoice = true) }
+                mainHandler.postDelayed(::silentOnce, SILENT_REPLY_MS)
+                mainHandler.postDelayed(onDone, SILENT_REPLY_MS)
+            } else {
+                mainHandler.post(onDone)
+            }
+            return
+        }
         VoiceFocus.acquire(context)
-        val id = speak(engine, text) { _, refused ->
+        val id = speak(engine, text, targetLang) { _, refused ->
             VoiceFocus.release()
             // Always, stopped part way too: a turn that cut a message read out on the car's channel
             // for spoken prompts (DirectionsVoice) left the reply waiting for good. Whoever stopped
@@ -581,17 +721,95 @@ object CarAssistant {
     }
 
     /**
+     * Plays raw 16-bit little-endian mono PCM (e.g. Gemini TTS audio) on the car's prompt channel
+     * or via a capturable [android.media.AudioTrack] on the phone audio stream.
+     */
+    private fun playPcm(
+        audio: GeminiResponseParser.AudioInlineData,
+        ending: (stopped: Boolean, refused: Boolean) -> Unit,
+    ): String {
+        val id = "mycar-pcm-${++utterances}"
+        endings[id] = ending
+        if (onPromptChannel() &&
+            DirectionsVoice.playPcmForAssistant(audio.pcmBytes, audio.sampleRate) { cut, refused ->
+                end(id, stopped = cut, refused = refused)
+            }
+        ) {
+            return id
+        }
+        pcmCancelled = false
+        lastWordAt = SystemClock.uptimeMillis()
+        Thread({
+            var stopped = false
+            var track: android.media.AudioTrack? = null
+            try {
+                val minBuf = android.media.AudioTrack.getMinBufferSize(
+                    audio.sampleRate,
+                    android.media.AudioFormat.CHANNEL_OUT_MONO,
+                    android.media.AudioFormat.ENCODING_PCM_16BIT,
+                ).coerceAtLeast(audio.sampleRate / 10 * 2)
+                val built = android.media.AudioTrack.Builder()
+                    .setAudioAttributes(
+                        android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .setAllowedCapturePolicy(android.media.AudioAttributes.ALLOW_CAPTURE_BY_ALL)
+                            .build(),
+                    )
+                    .setAudioFormat(
+                        android.media.AudioFormat.Builder()
+                            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(audio.sampleRate)
+                            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+                            .build(),
+                    )
+                    .setBufferSizeInBytes(minBuf)
+                    .setTransferMode(android.media.AudioTrack.MODE_STREAM)
+                    .build()
+                track = built
+                activeAudioTrack = built
+                built.play()
+                val chunkBytes = (audio.sampleRate / 25) * 2
+                var offset = 0
+                while (offset < audio.pcmBytes.size && !pcmCancelled && endings.containsKey(id)) {
+                    val count = minOf(chunkBytes, audio.pcmBytes.size - offset)
+                    val written = built.write(audio.pcmBytes, offset, count)
+                    if (written < 0) break
+                    offset += written
+                    lastWordAt = SystemClock.uptimeMillis()
+                }
+                stopped = pcmCancelled || !endings.containsKey(id)
+            } catch (e: Exception) {
+                MyCarLog.w("assistant: couldn't play Gemini PCM audio: ${e.message}")
+                mainHandler.post { end(id, stopped = false, refused = true) }
+                return@Thread
+            } finally {
+                if (activeAudioTrack === track) activeAudioTrack = null
+                runCatching { track?.stop() }
+                runCatching { track?.release() }
+            }
+            mainHandler.post { end(id, stopped = stopped, refused = false) }
+        }, "mycar-gemini-pcm").apply { isDaemon = true }.start()
+        return id
+    }
+
+    /**
      * Speaks [text], then calls [ending] once. A [TextToSpeech.speak] that fails (the speech
      * engine went away mid-drive) sends no callback at all: it ends at once, or the voice focus
      * stayed taken and the music paused for the rest of the drive.
      */
-    private fun speak(engine: TextToSpeech, text: String, ending: (stopped: Boolean, refused: Boolean) -> Unit): String {
+    private fun speak(
+        engine: TextToSpeech,
+        text: String,
+        targetLang: VoiceLanguage,
+        ending: (stopped: Boolean, refused: Boolean) -> Unit,
+    ): String {
         val id = "mycar-${++utterances}"
         endings[id] = ending
         // On the car's channel for spoken prompts, where the car has one, while the phone's own sound
         // doesn't reach the car through myCar (see onPromptChannel).
         if (onPromptChannel() &&
-            DirectionsVoice.speakForAssistant(text, VoiceLanguages.speakingLocale(AssistantLanguage.language)) { cut, refused ->
+            DirectionsVoice.speakForAssistant(text, VoiceLanguages.speakingLocale(targetLang)) { cut, refused ->
                 end(id, stopped = cut, refused = refused)
             }
         ) {
@@ -667,8 +885,12 @@ object CarAssistant {
 
     fun stopSpeaking() { stopVoice() }
 
-    /** The voice stops, the phone's engine or the car's channel for prompts (see [speak]). */
+    /** The voice stops, the phone's engine, Gemini PCM track, or the car's channel for prompts (see [speak]). */
     private fun stopVoice() {
+        pcmCancelled = true
+        runCatching { activeAudioTrack?.pause() }
+        runCatching { activeAudioTrack?.flush() }
+        runCatching { activeAudioTrack?.stop() }
         tts?.stop()
         DirectionsVoice.stopAssistant()
         // Ended here, not left to the engine's callbacks: one that never came kept the music paused.
@@ -852,8 +1074,8 @@ private const val WATCH_MS = 1_000L
 private const val OPEN_LIMIT_MS = 10_000L
 /** Listening: the recognizer ends a phrase at 15 s; a little more for the car's microphone to stop. */
 private const val LISTEN_LIMIT_MS = 25_000L
-/** Working out the words, or waiting for Home Assistant (which gets 15 s of its own). */
-private const val THINK_LIMIT_MS = 20_000L
+/** Working out the words, or waiting for Home Assistant / Gemini (with model failover and optional TTS). */
+private const val THINK_LIMIT_MS = 25_000L
 /** Saying an answer: this, and a little more per letter. */
 private const val SPEAK_BASE_MS = 8_000L
 private const val SPEAK_PER_CHAR_MS = 120L

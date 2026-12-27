@@ -17,6 +17,7 @@ import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.Words
 import io.github.sirionero.mycar.audio.AudioLink
 import io.github.sirionero.mycar.audio.CarAudioRoute
+import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -52,6 +53,7 @@ object DirectionsVoice {
     /** When the engine was last made (elapsed clock), and which one it is: an older one's answer counts for nothing. */
     @Volatile private var ttsStartedAt = 0L
     private var engineNumber = 0
+    @Volatile private var currentEnginePkg: String? = null
     /** The language the voice was last set to, so it's set again only when myCar's changes. */
     @Volatile private var voiceIn: Locale? = null
     private val pending = ConcurrentHashMap<String, CountDownLatch>()
@@ -76,21 +78,30 @@ object DirectionsVoice {
     }
 
     /** Makes the phone's engine, the first time or anew; on the main thread. */
-    private fun start() {
+    private fun start(enginePkg: String? = TtsLocaleHelper.preferredEngine(appContext?.let { AppLanguage.current(it).locale.language }.orEmpty())) {
         tts?.shutdown()
         voiceIn = null
         ttsReady = false
         ttsFailed = false
         ttsStartedAt = SystemClock.elapsedRealtime()
+        currentEnginePkg = enginePkg
         val mine = ++engineNumber
-        tts = TextToSpeech(appContext) { status ->
+        val listener = TextToSpeech.OnInitListener { status ->
             // An engine made again meanwhile: what this one says is no news of it.
             if (mine == engineNumber) {
                 ttsReady = status == TextToSpeech.SUCCESS
                 ttsFailed = !ttsReady
-                if (ttsFailed) MyCarLog.w("guidance: text-to-speech didn't start (status $status) - trying again later")
+                if (ttsFailed) {
+                    if (!enginePkg.isNullOrBlank()) {
+                        val lang = appContext?.let { AppLanguage.current(it).locale.language }.orEmpty()
+                        if (lang.isNotEmpty()) TtsLocaleHelper.markUnsupported(lang, enginePkg)
+                    }
+                    MyCarLog.w("guidance: text-to-speech didn't start (status $status) - trying again later")
+                }
             }
-        }.apply {
+        }
+        val created = if (enginePkg.isNullOrBlank()) TextToSpeech(appContext, listener) else TextToSpeech(appContext, listener, enginePkg)
+        tts = created.apply {
             setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) { pending.remove(utteranceId)?.countDown() }
@@ -263,12 +274,28 @@ object DirectionsVoice {
             MyCarLog.w("guidance: text-to-speech isn't ready, $what went unspoken")
             return
         }
-        if (locale == null) {
-            speakIn(engine, context)
-        } else if (locale != voiceIn) {
-            // The assistant's voice: the next turn sets myCar's again (speakIn).
-            voiceIn = locale
-            runCatching { engine.setLanguage(locale) }
+        val targetLocale = if (locale == null) targetGuidanceLocale(context) else locale
+        val activePkg = currentEnginePkg ?: runCatching { engine.defaultEngine }.getOrNull()
+        val preferredPkg = TtsLocaleHelper.preferredEngine(targetLocale.language)
+        if (preferredPkg != null && preferredPkg != activePkg) {
+            refusedNow = true
+            main.post { start(preferredPkg) }
+            return
+        }
+        if (targetLocale != voiceIn) {
+            val result = TtsLocaleHelper.applyLocaleAndVoice(engine, targetLocale)
+            if (result < TextToSpeech.LANG_AVAILABLE) {
+                MyCarLog.w("guidance: ${activePkg ?: "default"} has no voice for $targetLocale ($result)")
+                val nextPkg = TtsLocaleHelper.nextCandidateEngine(engine, activePkg, targetLocale.language)
+                if (nextPkg != null) {
+                    MyCarLog.i("guidance: switching text-to-speech to $nextPkg for $targetLocale")
+                    main.post { start(nextPkg) }
+                }
+                refusedNow = true
+                return
+            }
+            voiceIn = targetLocale
+            if (!activePkg.isNullOrBlank()) TtsLocaleHelper.recordPreferredEngine(targetLocale.language, activePkg)
         }
         val file = File(context.cacheDir, "directions.wav")
         val utterance = if (locale == null) "mycar-directions-$id" else "mycar-assistant-$id"
@@ -352,6 +379,34 @@ object DirectionsVoice {
     }
 
     /**
+     * Streams raw 16-bit little-endian mono PCM (e.g. Gemini TTS output) onto the car's prompt
+     * channel, resampled to the head unit's sink rate and channel count.
+     */
+    fun playPcmForAssistant(pcmBytes: ByteArray, sampleRate: Int, done: (cut: Boolean, refused: Boolean) -> Unit): Boolean {
+        val sink = link ?: return false
+        if (pcmBytes.size < 2 || sampleRate <= 0) return false
+        val turn = assistantTurn.incrementAndGet()
+        speaker.execute {
+            var cut = true
+            try {
+                if (turn == assistantTurn.get() && link === sink) {
+                    val samples = ShortArray(pcmBytes.size / 2)
+                    ByteBuffer.wrap(pcmBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples)
+                    val converted = Wav.convert(Wav.Pcm(samples, sampleRate, 1), sink.sampleRate, sink.channels)
+                    streamAsked(sink, converted, going = { turn == assistantTurn.get() })
+                    cut = turn != assistantTurn.get()
+                }
+            } catch (e: Exception) {
+                MyCarLog.w("guidance: could not play assistant PCM audio: ${e.message}")
+                cut = false
+            } finally {
+                main.post { done(cut, false) }
+            }
+        }
+        return true
+    }
+
+    /**
      * The assistant's listening cue on the car's channel for spoken prompts, for when the phone's own
      * sound doesn't reach the car (see CarAssistant): played, and waited for up to [CUE_WAIT_MS]. A
      * turn being said keeps the channel longer: the cue is skipped then, not heard over the driver.
@@ -415,7 +470,7 @@ object DirectionsVoice {
         ttsStartedAt = SystemClock.elapsedRealtime()
         ttsReady = false
         MyCarLog.i("guidance: starting text-to-speech again")
-        main.post(::start)
+        main.post { start() }
         return true
     }
 
@@ -433,17 +488,22 @@ object DirectionsVoice {
 
     /**
      * The turns are worded in myCar's language (Words): the voice speaks it too, in the phone's own
-     * kind of it when the phone has the same language (Brazilian or European Portuguese). With no
-     * voice for it on the phone, the engine goes on with the one it has, as the assistant's does.
+     * kind of it when the phone has the same language (Brazilian or European Portuguese), with
+     * regionless Vietnamese/Chinese normalized to vi-VN/zh-CN for local TTS engines.
      */
-    private fun speakIn(engine: TextToSpeech, context: Context) {
+    private fun targetGuidanceLocale(context: Context): Locale {
         val language = AppLanguage.current(context).locale
         val phone = AppLanguage.phoneLocale()
-        val locale = if (phone.language == language.language) phone else language
-        if (locale == voiceIn) return
-        voiceIn = locale
-        val result = runCatching { engine.setLanguage(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
-        if (result < TextToSpeech.LANG_AVAILABLE) MyCarLog.w("guidance: the phone's speech engine has no voice for $locale ($result)")
+        val chosen = if (phone.language == language.language) phone else language
+        return if (chosen.country.isEmpty()) {
+            when (chosen.language) {
+                "vi" -> Locale.Builder().setLanguage("vi").setRegion("VN").build()
+                "zh" -> Locale.Builder().setLanguage("zh").setRegion("CN").build()
+                else -> chosen
+            }
+        } else {
+            chosen
+        }
     }
 
     /** Start, the words in 20 ms chunks at about real time, a little silence, Stop - while [going]. */

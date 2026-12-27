@@ -352,6 +352,7 @@ private fun CinemaSiteView(
     musicBefore: CinemaMusic.Playing? = null,
 ) {
     val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
     val hostView = LocalView.current
     val navigator = LocalCarNavigator.current
     val ring = String.format("#%06X", MaterialTheme.colorScheme.primary.toArgb() and 0xFFFFFF)
@@ -379,8 +380,63 @@ private fun CinemaSiteView(
     var generation by remember { mutableIntStateOf(0) }
     var lastUrl by remember { mutableStateOf(adoptedWeb?.currentUrl ?: startAt) }
     var transferredToPip by remember { mutableStateOf(false) }
+    fun bindWebCallbacks(view: WebView) {
+        val bindings = cinemaWebBindings.getOrPut(view) {
+            CinemaWebBindings(ring = ring, quiet = shared && !BuildConfig.DEBUG)
+        }
+        bindings.ring = ring
+        bindings.quiet = shared && !BuildConfig.DEBUG
+        bindings.onFieldFocus = { fieldText = it }
+        bindings.onFieldBlur = { fieldText = null }
+        bindings.onLoading = { url ->
+            offHomeNetwork = false
+            unreachable = false
+            lastUrl = url
+            if (url != null && url.startsWith("http")) CinemaContinue.site(appContext, site, url, shared)
+        }
+        bindings.onVisited = { url ->
+            lastUrl = url
+            CinemaContinue.site(appContext, site, url, shared)
+        }
+        bindings.onOffHomeNetwork = { offHomeNetwork = true }
+        bindings.onUnreachable = { unreachable = true }
+        bindings.onGone = {
+            web = null
+            fullScreen = null
+            fieldText = null
+            generation++
+        }
+        bindings.onShowCustom = { v, cb -> fullScreen = v to cb }
+        bindings.onHideCustom = { fullScreen = null }
+        bindings.onIcon = { if (!shared) SiteIcons.offer(appContext, site.host, it) }
+    }
     val enterPip: (() -> Unit)? = web?.let { view ->
         {
+            fieldText = null
+            runCatching { view.evaluateJavascript("if (window.__mycarResetField) window.__mycarResetField(true);", null) }
+            cinemaWebBindings[view]?.let { b ->
+                b.onFieldFocus = {}
+                b.onFieldBlur = {}
+                b.onLoading = { url ->
+                    if (url != null && url.startsWith("http")) {
+                        (CinemaPip.session.value as? PipSession.Web)?.takeIf { it.webView === view }?.let { s ->
+                            s.currentUrl = url
+                            CinemaContinue.site(appContext, site, url, shared)
+                        }
+                    }
+                }
+                b.onVisited = { url ->
+                    (CinemaPip.session.value as? PipSession.Web)?.takeIf { it.webView === view }?.let { s ->
+                        s.currentUrl = url
+                        CinemaContinue.site(appContext, site, url, shared)
+                    }
+                }
+                b.onOffHomeNetwork = {}
+                b.onUnreachable = {}
+                b.onGone = {}
+                b.onShowCustom = { _, _ -> }
+                b.onHideCustom = {}
+            }
             hostView.dropInteropFocus()
             transferredToPip = true
             val fs = fullScreen
@@ -475,50 +531,45 @@ private fun CinemaSiteView(
                         settings.userAgentString = userAgentFor(this, site.desktop)
                         android.webkit.CookieManager.getInstance().setAcceptCookie(true)
                         android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                        webViewClient = CinemaClient(
-                            ring,
-                            quiet = shared && !BuildConfig.DEBUG,
-                            onLoading = { url ->
-                                offHomeNetwork = false
-                                unreachable = false
-                                lastUrl = url
-                                if (url != null && url.startsWith("http")) CinemaContinue.site(context, site, url, shared)
-                            },
-                            onVisited = { url ->
-                                lastUrl = url
-                                CinemaContinue.site(context, site, url, shared)
-                            },
-                            onOffHomeNetwork = { offHomeNetwork = true },
-                            onUnreachable = { unreachable = true },
-                            onGone = {
-                                web = null
-                                fullScreen = null
-                                fieldText = null
-                                generation++
-                            },
-                        )
+                        val bindings = cinemaWebBindings.getOrPut(this) {
+                            CinemaWebBindings(ring = ring, quiet = shared && !BuildConfig.DEBUG)
+                        }
+                        webViewClient = CinemaClient(bindings)
                         webChromeClient = CinemaChrome(
                             context = ctx,
-                            onShow = { view, callback -> fullScreen = view to callback },
-                            onHide = { fullScreen = null },
+                            onShow = { view, callback -> bindings.onShowCustom(view, callback) },
+                            onHide = { bindings.onHideCustom() },
                             // For its tile: a shared link's site has none, and leaves no icon behind on the phone.
-                            onIcon = { if (!shared) SiteIcons.offer(ctx, site.host, it) },
+                            onIcon = { bindings.onIcon(it) },
                         )
                         addJavascriptInterface(
-                            FieldFocusBridge(onFocus = { fieldText = it }, onBlur = { fieldText = null }),
+                            FieldFocusBridge(
+                                onFocus = { bindings.onFieldFocus(it) },
+                                onBlur = { bindings.onFieldBlur() },
+                            ),
                             "MyCarField",
                         )
                         WebSelect.install(this)
                         loadUrl(lastUrl ?: site.url)
                     }
+                    bindWebCallbacks(target)
+                    target.isFocusable = true
+                    target.isFocusableInTouchMode = true
                     (target.parent as? ViewGroup)?.removeView(target)
                     target.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    if (reused != null) {
+                        target.evaluateJavascript(FOCUS_TRACKING_JS, null)
+                        target.evaluateJavascript(focusRingJs(ring), null)
+                        target.evaluateJavascript("if (window.__mycarResetField) window.__mycarResetField(false);", null)
+                    }
                     web = target
                     target
                 },
+                update = { bindWebCallbacks(it) },
                 onRelease = {
                     WebSelect.cancel(it)
                     if (!transferredToPip && !CinemaPip.ownsWebView(it)) {
+                        cinemaWebBindings.remove(it)
                         runCatching { it.destroy() }
                     } else {
                         (it.parent as? ViewGroup)?.removeView(it)
@@ -686,23 +737,33 @@ internal fun userAgentFor(view: WebView, desktop: Boolean): String? {
 
 private val CHROME_VERSION = Regex("Chrome/([\\d.]+)")
 
+private class CinemaWebBindings(
+    var ring: String,
+    var quiet: Boolean,
+) {
+    var onFieldFocus: (String) -> Unit = {}
+    var onFieldBlur: () -> Unit = {}
+    var onLoading: (String?) -> Unit = {}
+    var onVisited: (String) -> Unit = {}
+    var onOffHomeNetwork: () -> Unit = {}
+    var onUnreachable: () -> Unit = {}
+    var onGone: () -> Unit = {}
+    var onShowCustom: (View, WebChromeClient.CustomViewCallback) -> Unit = { _, _ -> }
+    var onHideCustom: () -> Unit = {}
+    var onIcon: (Bitmap) -> Unit = {}
+}
+
+private val cinemaWebBindings = java.util.WeakHashMap<WebView, CinemaWebBindings>()
+
 private class CinemaClient(
-    private val ring: String,
-    /** A page another app shared, in the release build: its address stays out of the log. */
-    private val quiet: Boolean,
-    private val onLoading: (String?) -> Unit,
-    /** A page the site moved to without loading one (YouTube, Twitch, RaiPlay): for "Continue". */
-    private val onVisited: (String) -> Unit,
-    private val onOffHomeNetwork: () -> Unit,
-    private val onUnreachable: () -> Unit,
-    private val onGone: () -> Unit,
+    private val bindings: CinemaWebBindings,
 ) : WebViewClient() {
-    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) = onLoading(url)
+    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) = bindings.onLoading(url)
 
     // Video sites change page by script (history.pushState), with no page start to tell: a video
     // opened that way was lost to "Continue", which went back to the site's first page.
     override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
-        if (!isReload && url != null && url.startsWith("http")) onVisited(url)
+        if (!isReload && url != null && url.startsWith("http")) bindings.onVisited(url)
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
@@ -714,25 +775,26 @@ private class CinemaClient(
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
         MyCarLog.w("cinema: web page process gone (crash: ${detail?.didCrash()}) - opening the site again")
         if (view != null) {
+            cinemaWebBindings.remove(view)
             (view.parent as? ViewGroup)?.removeView(view)
             runCatching { view.destroy() }
         }
-        Handler(Looper.getMainLooper()).post(onGone)
+        Handler(Looper.getMainLooper()).post { bindings.onGone() }
         return true
     }
 
     override fun onPageFinished(view: WebView?, url: String?) {
         view?.evaluateJavascript(FOCUS_TRACKING_JS, null)
-        view?.evaluateJavascript(focusRingJs(ring), null)
+        view?.evaluateJavascript(focusRingJs(bindings.ring), null)
     }
 
     override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
         if (request?.isForMainFrame == true) {
-            MyCarLog.w("cinema: ${if (quiet) "the shared page" else request.url} didn't load - ${error?.errorCode} ${error?.description}")
+            MyCarLog.w("cinema: ${if (bindings.quiet) "the shared page" else request.url} didn't load - ${error?.errorCode} ${error?.description}")
             if (view != null && LocalNetwork.blocks(view.context, listOf(request.url.toString()))) {
-                onOffHomeNetwork()
+                bindings.onOffHomeNetwork()
             } else if (error?.errorCode in NO_NETWORK) {
-                onUnreachable()
+                bindings.onUnreachable()
             }
         }
     }

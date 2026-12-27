@@ -8,9 +8,13 @@ import android.os.SystemClock
 import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.MyCarLog
 import io.github.sirionero.mycar.notify.CarNotifications
+import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceFocus
+import io.github.sirionero.mycar.speech.VoiceLanguage
+import io.github.sirionero.mycar.speech.VoiceLanguages
 import io.github.sirionero.mycar.vmfeed.VmFeedReceiver
 import java.text.SimpleDateFormat
+import java.util.Base64
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -26,10 +30,10 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
- * Pure-JVM parser and JSON encoder for Gemini `generateContent` REST payloads.
- * Avoids `org.json` so JVM unit tests run reliably with `isReturnDefaultValues = true`.
+ * Pure-JVM parser, model ranker, audio decoder, and JSON encoder for Gemini REST payloads.
+ * Avoids `org.json` and `android.*` so JVM unit tests run reliably with `isReturnDefaultValues = true`.
  */
-internal object GeminiResponseParser {
+object GeminiResponseParser {
 
     enum class ActionType {
         NONE,
@@ -60,6 +64,21 @@ internal object GeminiResponseParser {
         val action: ActionType = ActionType.NONE,
         val target: String = "",
     )
+
+    data class AudioInlineData(
+        val pcmBytes: ByteArray,
+        val sampleRate: Int = 24_000,
+    )
+
+    private val EXCLUDED_CHAT_TOKENS = listOf(
+        "-tts", "tts-", "-image", "image-", "imagen", "embedding", "-live", "live-",
+        "aqa", "robotics", "computer-use", "veo", "-audio", "audio-", "transcribe",
+        "translate", "thinking-exp", "learnlm",
+    )
+
+    private val VERSION_REGEX = Regex("""^gemini-(\d+)(?:\.(\d+))?""")
+    private val SNAPSHOT_SUFFIX = Regex("""(?:-\d{3}|-\d{2}-\d{2,4}|-\d{4,})$""")
+    private val RATE_REGEX = Regex("""rate=(\d+)""", RegexOption.IGNORE_CASE)
 
     fun jsonQuote(value: String): String = buildString(value.length + 2) {
         append('"')
@@ -103,6 +122,150 @@ internal object GeminiResponseParser {
             }
         }
         return ParsedReply(speech = stripMarkdown(cleaned), action = ActionType.NONE, target = "")
+    }
+
+    fun parseModelsList(rawJson: String): List<String> {
+        val found = extractGenerateContentModelIds(rawJson)
+            .filter { id ->
+                val lower = id.lowercase(Locale.US)
+                lower.startsWith("gemini-") && EXCLUDED_CHAT_TOKENS.none { it in lower }
+            }
+            .distinct()
+        return rankModelsForAuto(found)
+    }
+
+    fun parseTtsModelsList(rawJson: String): List<String> {
+        val found = extractGenerateContentModelIds(rawJson)
+            .filter { id ->
+                val lower = id.lowercase(Locale.US)
+                lower.startsWith("gemini-") && "tts" in lower
+            }
+            .distinct()
+        return found.sortedWith(
+            compareByDescending<String> { versionScore(it) }
+                .thenBy { id ->
+                    val l = id.lowercase(Locale.US)
+                    when {
+                        "flash-lite" in l -> 0
+                        "flash" in l -> 1
+                        "pro" in l -> 2
+                        else -> 3
+                    }
+                }
+                .thenBy { it },
+        )
+    }
+
+    fun rankModelsForAuto(models: List<String>): List<String> =
+        models.distinct().sortedWith(
+            compareBy<String> { modelTier(it) }
+                .thenByDescending { versionScore(it) }
+                .thenBy { it },
+        )
+
+    private fun modelTier(id: String): Int {
+        val l = id.lowercase(Locale.US)
+        val hasSnapshot = SNAPSHOT_SUFFIX.containsMatchIn(l)
+        val isPreview = "preview" in l || "exp" in l || hasSnapshot
+        return when {
+            "flash" in l && "lite" !in l && !isPreview && "latest" !in l -> 0
+            l == "gemini-flash-latest" -> 1
+            "flash" in l && "lite" !in l && isPreview -> 2
+            "flash" in l && "lite" in l && !isPreview && "latest" !in l -> 3
+            l == "gemini-flash-lite-latest" -> 4
+            else -> 5
+        }
+    }
+
+    private fun versionScore(id: String): Int {
+        val m = VERSION_REGEX.find(id.lowercase(Locale.US)) ?: return 0
+        val major = m.groupValues[1].toIntOrNull() ?: 0
+        val minor = m.groupValues.getOrNull(2)?.toIntOrNull() ?: 0
+        return major * 100 + minor
+    }
+
+    private fun extractGenerateContentModelIds(rawJson: String): List<String> {
+        val out = mutableListOf<String>()
+        val keyIdx = rawJson.indexOf("\"models\"")
+        if (keyIdx < 0) return out
+        val arrStart = rawJson.indexOf('[', keyIdx)
+        if (arrStart < 0) return out
+        var i = arrStart + 1
+        while (i < rawJson.length) {
+            while (i < rawJson.length && rawJson[i].isWhitespace()) i++
+            if (i >= rawJson.length || rawJson[i] == ']') break
+            if (rawJson[i] != '{') {
+                i++
+                continue
+            }
+            val objEnd = findMatchingBrace(rawJson, i) ?: break
+            val obj = rawJson.substring(i, objEnd + 1)
+            val methodsIdx = obj.indexOf("\"supportedGenerationMethods\"")
+            val supportsGenerate = if (methodsIdx >= 0) {
+                val mStart = obj.indexOf('[', methodsIdx)
+                val mEnd = if (mStart >= 0) findMatchingBracket(obj, mStart) else null
+                if (mStart >= 0 && mEnd != null) {
+                    obj.substring(mStart, mEnd + 1).contains("\"generateContent\"")
+                } else {
+                    false
+                }
+            } else {
+                false
+            }
+            if (supportsGenerate) {
+                val name = findJsonStringField(obj, "name")?.removePrefix("models/")?.trim()
+                if (!name.isNullOrBlank()) out.add(name)
+            }
+            i = objEnd + 1
+        }
+        return out
+    }
+
+    private fun findMatchingBrace(s: String, openIdx: Int): Int? = findMatchingDelimiter(s, openIdx, '{', '}')
+
+    private fun findMatchingBracket(s: String, openIdx: Int): Int? = findMatchingDelimiter(s, openIdx, '[', ']')
+
+    private fun findMatchingDelimiter(s: String, openIdx: Int, open: Char, close: Char): Int? {
+        var depth = 0
+        var inString = false
+        var escape = false
+        for (i in openIdx until s.length) {
+            val c = s[i]
+            if (inString) {
+                if (escape) {
+                    escape = false
+                } else if (c == '\\') {
+                    escape = true
+                } else if (c == '"') {
+                    inString = false
+                }
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                open -> depth++
+                close -> {
+                    depth--
+                    if (depth == 0) return i
+                }
+            }
+        }
+        return null
+    }
+
+    fun parseAudioInlineData(httpBody: String): AudioInlineData? {
+        val inlineIdx = httpBody.indexOf("\"inlineData\"").takeIf { it >= 0 }
+            ?: httpBody.indexOf("\"inline_data\"").takeIf { it >= 0 }
+            ?: return null
+        val objStart = httpBody.indexOf('{', inlineIdx)
+        if (objStart < 0) return null
+        val objEnd = findMatchingBrace(httpBody, objStart) ?: return null
+        val obj = httpBody.substring(objStart, objEnd + 1)
+        val mime = findJsonStringField(obj, "mimeType") ?: findJsonStringField(obj, "mime_type").orEmpty()
+        val rate = RATE_REGEX.find(mime)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 } ?: 24_000
+        val b64 = findJsonStringField(obj, "data") ?: return null
+        val bytes = runCatching { Base64.getMimeDecoder().decode(b64) }.getOrNull() ?: return null
+        return if (bytes.isNotEmpty()) AudioInlineData(bytes, rate) else null
     }
 
     private fun extractFirstTextField(json: String): String? {
@@ -177,26 +340,58 @@ internal object GeminiResponseParser {
         .trim()
 }
 
+enum class GeminiVoiceMode(val id: String) {
+    AUTO("auto"),
+    ALWAYS("always"),
+    LOCAL("local");
+
+    companion object {
+        fun fromId(id: String): GeminiVoiceMode = entries.firstOrNull { it.id == id } ?: AUTO
+    }
+}
+
 /**
- * Direct Gemini AI voice assistant brain for MyCar: answers natural Vietnamese/multilingual queries,
- * summarizes recent Zalo/Messenger/SMS notifications, and dispatches car actions (navigate, media,
- * open apps) using live vehicle/GPS/notification context.
+ * Direct Gemini AI voice assistant brain for MyCar: automatically discovers modern models from
+ * the user's Google AI Studio key, answers natural Vietnamese/multilingual queries, summarizes
+ * recent Zalo/Messenger/SMS notifications, dispatches car actions, and optionally synthesizes
+ * natural Gemini TTS audio when the phone lacks a matching local voice.
  */
 object GeminiBrain {
 
+    data class Answer(
+        val text: String,
+        val audio: GeminiResponseParser.AudioInlineData? = null,
+    )
+
+    const val MODEL_AUTO = "auto"
+
     private const val KEY_ENABLED = "gemini_assistant_enabled"
     private const val KEY_API_KEY = "gemini_api_key"
-    private const val KEY_MODEL = "gemini_model"
-    private const val DEFAULT_MODEL = "gemini-2.5-flash"
+    private const val KEY_MODEL_CHOICE = "gemini_model_choice"
+    private const val KEY_VOICE_MODE = "gemini_voice_mode"
+    private const val KEY_CACHED_MODELS = "gemini_cached_models"
+    private const val KEY_CACHED_TTS_MODELS = "gemini_cached_tts_models"
+
     private const val FOLLOW_ON_MS = 5 * 60_000L
     private const val MAX_HISTORY_TURNS = 6
     private const val TIMEOUT_S = 15L
+    private const val MODEL_FETCH_TIMEOUT_S = 5L
+    private const val TTS_TIMEOUT_S = 8L
+    private const val GEMINI_TTS_VOICE = "Kore"
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
-    val MODELS = listOf(
+    val FALLBACK_MODELS = listOf(
+        "gemini-flash-latest",
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-flash-lite-latest",
+        "gemini-3.5-flash-lite",
+        "gemini-pro-latest",
         "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
+    )
+
+    private val FALLBACK_TTS_MODELS = listOf(
+        "gemini-2.5-flash-preview-tts",
     )
 
     private var app: Context? = null
@@ -207,8 +402,24 @@ object GeminiBrain {
     private val _apiKey = MutableStateFlow("")
     val apiKey: StateFlow<String> = _apiKey.asStateFlow()
 
-    private val _model = MutableStateFlow(DEFAULT_MODEL)
+    private val _model = MutableStateFlow(MODEL_AUTO)
     val model: StateFlow<String> = _model.asStateFlow()
+
+    private val _availableModels = MutableStateFlow(FALLBACK_MODELS)
+    val availableModels: StateFlow<List<String>> = _availableModels.asStateFlow()
+
+    private val _activeModel = MutableStateFlow("")
+    val activeModel: StateFlow<String> = _activeModel.asStateFlow()
+
+    private val _loadingModels = MutableStateFlow(false)
+    val loadingModels: StateFlow<Boolean> = _loadingModels.asStateFlow()
+
+    private val _voiceMode = MutableStateFlow(GeminiVoiceMode.AUTO)
+    val voiceMode: StateFlow<GeminiVoiceMode> = _voiceMode.asStateFlow()
+
+    @Volatile private var cachedTtsModels: List<String> = FALLBACK_TTS_MODELS
+    @Volatile private var modelsFetchedThisSession = false
+    @Volatile private var lastWorkingAutoModel: String? = null
 
     val ready: Boolean get() = _enabled.value && _apiKey.value.isNotBlank()
 
@@ -218,6 +429,18 @@ object GeminiBrain {
         .callTimeout(TIMEOUT_S, TimeUnit.SECONDS)
         .build()
 
+    private val modelHttpClient = OkHttpClient.Builder()
+        .connectTimeout(MODEL_FETCH_TIMEOUT_S, TimeUnit.SECONDS)
+        .readTimeout(MODEL_FETCH_TIMEOUT_S, TimeUnit.SECONDS)
+        .callTimeout(MODEL_FETCH_TIMEOUT_S, TimeUnit.SECONDS)
+        .build()
+
+    private val ttsHttpClient = OkHttpClient.Builder()
+        .connectTimeout(TTS_TIMEOUT_S, TimeUnit.SECONDS)
+        .readTimeout(TTS_TIMEOUT_S, TimeUnit.SECONDS)
+        .callTimeout(TTS_TIMEOUT_S, TimeUnit.SECONDS)
+        .build()
+
     private val history = ArrayDeque<Pair<String, String>>()
     private var lastAt = 0L
 
@@ -225,8 +448,19 @@ object GeminiBrain {
         val ctx = context.applicationContext.also { app = it }
         _enabled.value = AppSettings.getString(ctx, KEY_ENABLED, "true") != "false"
         _apiKey.value = AppSettings.getString(ctx, KEY_API_KEY, "").trim()
-        val savedModel = AppSettings.getString(ctx, KEY_MODEL, DEFAULT_MODEL)
-        _model.value = if (savedModel in MODELS) savedModel else DEFAULT_MODEL
+        val savedModel = AppSettings.getString(ctx, KEY_MODEL_CHOICE, MODEL_AUTO).trim()
+        _model.value = savedModel.ifBlank { MODEL_AUTO }
+        _voiceMode.value = GeminiVoiceMode.fromId(AppSettings.getString(ctx, KEY_VOICE_MODE, GeminiVoiceMode.AUTO.id))
+        val savedModels = AppSettings.getString(ctx, KEY_CACHED_MODELS, "")
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        _availableModels.value = if (savedModels.isNotEmpty()) savedModels else FALLBACK_MODELS
+        val savedTts = AppSettings.getString(ctx, KEY_CACHED_TTS_MODELS, "")
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        cachedTtsModels = if (savedTts.isNotEmpty()) savedTts else FALLBACK_TTS_MODELS
     }
 
     fun setEnabled(context: Context, on: Boolean) {
@@ -236,14 +470,68 @@ object GeminiBrain {
 
     fun setApiKey(context: Context, key: String) {
         val clean = key.trim()
+        val changed = clean != _apiKey.value
         _apiKey.value = clean
         AppSettings.putString(context.applicationContext, KEY_API_KEY, clean)
+        if (changed) {
+            modelsFetchedThisSession = false
+            lastWorkingAutoModel = null
+            _activeModel.value = ""
+        }
     }
 
     fun setModel(context: Context, modelId: String) {
-        val chosen = if (modelId in MODELS) modelId else DEFAULT_MODEL
+        val chosen = modelId.trim().ifBlank { MODEL_AUTO }
         _model.value = chosen
-        AppSettings.putString(context.applicationContext, KEY_MODEL, chosen)
+        AppSettings.putString(context.applicationContext, KEY_MODEL_CHOICE, chosen)
+    }
+
+    fun setVoiceMode(context: Context, mode: GeminiVoiceMode) {
+        _voiceMode.value = mode
+        AppSettings.putString(context.applicationContext, KEY_VOICE_MODE, mode.id)
+    }
+
+    suspend fun refreshModels(context: Context? = app): Boolean {
+        val ctx = context?.applicationContext ?: app
+        val key = _apiKey.value
+        if (key.isBlank()) return false
+        _loadingModels.value = true
+        return try {
+            withContext(Dispatchers.IO) {
+                val request = Request.Builder()
+                    .url("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
+                    .header("x-goog-api-key", key)
+                    .get()
+                    .build()
+                modelHttpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        MyCarLog.w("gemini: models list HTTP ${response.code}")
+                        return@withContext false
+                    }
+                    val raw = response.body.string()
+                    val chatModels = GeminiResponseParser.parseModelsList(raw)
+                    val ttsModels = GeminiResponseParser.parseTtsModelsList(raw)
+                    if (chatModels.isNotEmpty()) {
+                        _availableModels.value = chatModels
+                        ctx?.let { AppSettings.putString(it, KEY_CACHED_MODELS, chatModels.joinToString(",")) }
+                    }
+                    if (ttsModels.isNotEmpty()) {
+                        cachedTtsModels = ttsModels
+                        ctx?.let { AppSettings.putString(it, KEY_CACHED_TTS_MODELS, ttsModels.joinToString(",")) }
+                    }
+                    modelsFetchedThisSession = true
+                    MyCarLog.i("gemini: discovered ${chatModels.size} chat models, ${ttsModels.size} tts models")
+                    chatModels.isNotEmpty()
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            MyCarLog.w("gemini: failed to refresh models: ${e.message}")
+            false
+        } finally {
+            _loadingModels.value = false
+        }
     }
 
     suspend fun ask(
@@ -251,44 +539,75 @@ object GeminiBrain {
         navigator: CarNavigator,
         frame: CarEnvironment.Frame,
         heard: String,
-    ): String? {
+    ): Answer? {
         val key = _apiKey.value
         if (!_enabled.value || key.isBlank()) return null
 
+        val appCtx = context.applicationContext
         val nowElapsed = SystemClock.elapsedRealtime()
         if (nowElapsed - lastAt >= FOLLOW_ON_MS) {
             history.clear()
         }
 
-        val systemPrompt = buildSystemPrompt(context.applicationContext)
-        val bodyJson = buildRequestJson(systemPrompt, heard)
-        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/${_model.value}:generateContent"
+        val chosen = _model.value
+        val isAuto = chosen == MODEL_AUTO
+        if (isAuto && !modelsFetchedThisSession) {
+            runCatching { refreshModels(appCtx) }
+        }
 
-        val parsed = try {
-            withContext(Dispatchers.IO) {
-                val request = Request.Builder()
-                    .url(endpoint)
-                    .header("x-goog-api-key", key)
-                    .post(bodyJson.toRequestBody(JSON_MEDIA))
-                    .build()
-                httpClient.newCall(request).execute().use { response ->
-                    val raw = response.body.string()
-                    if (!response.isSuccessful) {
-                        MyCarLog.w("gemini: HTTP ${response.code}")
-                        return@withContext null
+        val candidates = if (isAuto) {
+            (listOfNotNull(lastWorkingAutoModel) + GeminiResponseParser.rankModelsForAuto(_availableModels.value) + FALLBACK_MODELS)
+                .distinct()
+                .take(4)
+        } else {
+            listOf(chosen, "gemini-flash-latest").distinct()
+        }
+
+        val systemPrompt = buildSystemPrompt(appCtx, heard)
+        val bodyJson = buildRequestJson(systemPrompt, heard)
+
+        var parsed: GeminiResponseParser.ParsedReply? = null
+        var networkFailed = false
+        for (candidate in candidates) {
+            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
+            val outcome = try {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url(endpoint)
+                        .header("x-goog-api-key", key)
+                        .post(bodyJson.toRequestBody(JSON_MEDIA))
+                        .build()
+                    httpClient.newCall(request).execute().use { response ->
+                        val raw = response.body.string()
+                        if (!response.isSuccessful) {
+                            val code = response.code
+                            MyCarLog.w("gemini: $candidate HTTP $code")
+                            val retryNext = if (isAuto) code in setOf(400, 404, 429, 503) else code == 404
+                            return@withContext if (retryNext) null else REJECTED
+                        }
+                        GeminiResponseParser.parseApiEnvelope(raw) ?: REJECTED
                     }
-                    GeminiResponseParser.parseApiEnvelope(raw)
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                MyCarLog.w("gemini: $candidate request failed: ${e.message}")
+                networkFailed = true
+                null
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            MyCarLog.w("gemini: request failed: ${e.message}")
-            return AssistantLanguage.answer("I couldn't reach Gemini right now.")
+
+            if (outcome is GeminiResponseParser.ParsedReply) {
+                parsed = outcome
+                _activeModel.value = candidate
+                if (isAuto) lastWorkingAutoModel = candidate
+                break
+            }
+            if (outcome === REJECTED) break
         }
 
         if (parsed == null) {
-            return AssistantLanguage.answer("Gemini didn't answer.")
+            val msg = if (networkFailed) "I couldn't reach Gemini right now." else "Gemini didn't answer."
+            return Answer(AssistantLanguage.answer(msg))
         }
 
         lastAt = SystemClock.elapsedRealtime()
@@ -299,9 +618,54 @@ object GeminiBrain {
         }
 
         if (parsed.action != GeminiResponseParser.ActionType.NONE) {
-            executeAction(context.applicationContext, navigator, frame, parsed)
+            executeAction(appCtx, navigator, frame, parsed)
         }
-        return parsed.speech
+
+        val hasLocalVoice = withContext(Dispatchers.Main) { CarAssistant.prepareVoiceForText(parsed.speech) }
+        val wantGeminiVoice = _voiceMode.value == GeminiVoiceMode.ALWAYS ||
+            (_voiceMode.value == GeminiVoiceMode.AUTO && !hasLocalVoice)
+        val audio = if (wantGeminiVoice) synthesizeSpeech(parsed.speech) else null
+        return Answer(parsed.speech, audio)
+    }
+
+    private suspend fun synthesizeSpeech(text: String): GeminiResponseParser.AudioInlineData? {
+        val key = _apiKey.value
+        if (key.isBlank() || text.isBlank()) return null
+        val ttsCandidates = (cachedTtsModels + FALLBACK_TTS_MODELS).distinct()
+        val bodyJson = buildString {
+            append("{\"contents\":[{\"parts\":[{\"text\":")
+            append(GeminiResponseParser.jsonQuote(text))
+            append("}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],")
+            append("\"speechConfig\":{\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":")
+            append(GeminiResponseParser.jsonQuote(GEMINI_TTS_VOICE))
+            append("}}}}}")
+        }
+        for (ttsModel in ttsCandidates) {
+            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$ttsModel:generateContent"
+            val audio = try {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url(endpoint)
+                        .header("x-goog-api-key", key)
+                        .post(bodyJson.toRequestBody(JSON_MEDIA))
+                        .build()
+                    ttsHttpClient.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) {
+                            MyCarLog.w("gemini-tts: $ttsModel HTTP ${response.code}")
+                            return@withContext null
+                        }
+                        GeminiResponseParser.parseAudioInlineData(response.body.string())
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                MyCarLog.w("gemini-tts: $ttsModel failed: ${e.message}")
+                null
+            }
+            if (audio != null) return audio
+        }
+        return null
     }
 
     private suspend fun executeAction(
@@ -368,11 +732,17 @@ object GeminiBrain {
         append("}]}],\"generationConfig\":{\"temperature\":0.4,\"responseMimeType\":\"application/json\"}}")
     }
 
-    private fun buildSystemPrompt(context: Context): String {
+    private fun buildSystemPrompt(context: Context, heard: String): String {
         val ctxBlock = buildContextBlock(context)
-        val lang = AssistantLanguage.language.code
+        val effectiveLang = if (TtsLocaleHelper.looksVietnamese(heard)) {
+            VoiceLanguage.VI
+        } else {
+            VoiceLanguages.current(context).takeIf { it != VoiceLanguage.EN } ?: AssistantLanguage.language
+        }
+        val lang = effectiveLang.code
         return """
-You are MyCar's concise in-car voice assistant. Always reply in language "$lang" (prefer natural Vietnamese if "vi").
+You are MyCar's concise in-car voice assistant.
+Always reply in language "$lang". Always reply in natural Vietnamese ("vi") when language is "vi" or the driver spoke Vietnamese; never reply in Chinese unless the driver explicitly spoke Chinese.
 Keep "speech" short (1-3 spoken sentences, no markdown, friendly for driving).
 Always output valid JSON with exactly these fields:
 {"speech":"spoken answer","action":"none|navigate|play_media|pause_media|resume_media|next_track|previous_track|open_app","target":"destination/song/app or empty string"}
@@ -428,4 +798,6 @@ $ctxBlock
             appendLine("Recent notifications: none")
         }
     }
+
+    private val REJECTED = Any()
 }

@@ -381,6 +381,29 @@ fun CarSettingsScreen() {
             checked = systemSpeech,
         ) { CarSettings.setSystemSpeech(it) }
 
+        val geminiKey by GeminiBrain.apiKey.collectAsState()
+        if (geminiKey.isNotBlank()) {
+            val geminiModel by GeminiBrain.model.collectAsState()
+            val geminiModels by GeminiBrain.availableModels.collectAsState()
+            val geminiVoiceMode by GeminiBrain.voiceMode.collectAsState()
+            val modelOptions = listOf(GeminiBrain.MODEL_AUTO to stringResource(R.string.gemini_model_auto)) +
+                geminiModels.take(3).map { it to it }
+            ChoiceRow(
+                stringResource(R.string.gemini_settings_model),
+                modelOptions,
+                geminiModel,
+            ) { GeminiBrain.setModel(context, it) }
+            ChoiceRow(
+                stringResource(R.string.gemini_voice_title),
+                listOf(
+                    GeminiVoiceMode.AUTO to stringResource(R.string.gemini_voice_auto),
+                    GeminiVoiceMode.ALWAYS to stringResource(R.string.gemini_voice_always),
+                    GeminiVoiceMode.LOCAL to stringResource(R.string.gemini_voice_local),
+                ),
+                geminiVoiceMode,
+            ) { GeminiBrain.setVoiceMode(context, it) }
+        }
+
         WebPageSetting()
 
         ScreenFit(vehicle)

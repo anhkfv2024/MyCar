@@ -75,7 +75,7 @@ enum class AppLanguage(
         fun chosen(context: Context): AppLanguage? {
             if (Build.VERSION.SDK_INT >= 33) {
                 val locales = context.getSystemService(LocaleManager::class.java)?.applicationLocales
-                return if (locales == null || locales.isEmpty) null else of(locales[0])
+                if (locales != null && !locales.isEmpty) return of(locales[0])
             }
             val tag = AppSettings.getString(context, KEY, "")
             return entries.firstOrNull { it.tag == tag }

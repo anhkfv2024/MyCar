@@ -5,7 +5,7 @@ Concise map for token-efficient sessions. Keep updated when features or releases
 ## Project & Branch
 - **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
 - **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
-- **Latest release:** `v1.2.4` (`versionCode = 67` in `app/build.gradle.kts`).
+- **Latest release:** `v1.2.5` (`versionCode = 68` in `app/build.gradle.kts`).
 
 ## Token-Efficiency Rules
 - **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.
@@ -55,8 +55,9 @@ All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
 ## Smart features (1–6)
 - Location links from messages → navigate: `notify/LocationLinkExtractor.kt`, `car/LocationNavigator.kt`, Shizuku `launchUri`.
 - OTT calls on car screen: `call/OttCallNotification.kt`, `CarCalls.kt`.
-- Cinema floating PiP: `car/CinemaPip.kt`.
+- Cinema floating PiP: `car/CinemaPip.kt` (rebinds WebView callbacks & resets field focus tracking on expand).
 - Vietnamese Telex/VNI: `car/VietnameseIme.kt`, `CarKeyboard.kt`.
 - Floating/karaoke lyrics: `car/LyricsOverlay.kt`, `MediaScreen.kt`.
-- Gemini assistant: `car/GeminiBrain.kt` (key in Settings > Assistant). Strings in `strings_smart.xml` (non-vi locales use English text, to translate).
-- Tests: `notify/LocationLinkExtractorTest.kt`, `car/VietnameseImeTest.kt`.
+- Gemini assistant: `car/GeminiBrain.kt` (key, **Automatic** live `/v1beta/models` discovery/failover, and AI reply voice mode in Settings > Assistant; car quick pickers in `CarSettingsScreen.kt`). Strings in `strings_smart.xml` (non-vi locales use English text, to translate).
+- Smart local TTS & reply language detection: `speech/TtsLocaleHelper.kt`, `speech/VoiceLanguages.kt` (avoids Chinese OEM TTS engines reading Vietnamese/English replies; switches to Google TTS when installed, falls back to Gemini TTS).
+- Tests: `notify/LocationLinkExtractorTest.kt`, `car/VietnameseImeTest.kt`, `car/GeminiResponseParserTest.kt`, `speech/TtsLocaleHelperTest.kt`.

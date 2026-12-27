@@ -18,4 +18,13 @@
     <string name="gemini_settings_api_key_placeholder">Paste your key</string>
     <string name="gemini_settings_model">Model</string>
     <string name="gemini_settings_footer">Free personal key from Google AI Studio. Your questions are sent to Google.</string>
+    <string name="gemini_model_auto">Automatic (recommended)</string>
+    <string name="gemini_model_active">Using: %1$s</string>
+    <string name="gemini_models_refresh">Refresh model list</string>
+    <string name="gemini_models_loading">Loading models…</string>
+    <string name="gemini_model_custom">Custom model ID</string>
+    <string name="gemini_voice_title">AI reply voice</string>
+    <string name="gemini_voice_auto">Auto (Gemini voice if phone lacks voice)</string>
+    <string name="gemini_voice_always">Always Gemini AI voice</string>
+    <string name="gemini_voice_local">Phone voice only</string>
 </resources>

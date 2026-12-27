@@ -18,4 +18,13 @@
     <string name="gemini_settings_api_key_placeholder">Dán khóa của bạn</string>
     <string name="gemini_settings_model">Mô hình</string>
     <string name="gemini_settings_footer">Khóa cá nhân miễn phí từ Google AI Studio. Câu hỏi của bạn được gửi tới Google.</string>
+    <string name="gemini_model_auto">Tự động (khuyên dùng)</string>
+    <string name="gemini_model_active">Đang dùng: %1$s</string>
+    <string name="gemini_models_refresh">Tải danh sách model mới nhất</string>
+    <string name="gemini_models_loading">Đang tải danh sách model…</string>
+    <string name="gemini_model_custom">Mã model tùy chọn</string>
+    <string name="gemini_voice_title">Giọng đọc phản hồi AI</string>
+    <string name="gemini_voice_auto">Tự động (giọng Gemini khi máy thiếu giọng)</string>
+    <string name="gemini_voice_always">Luôn dùng giọng AI Gemini</string>
+    <string name="gemini_voice_local">Chỉ dùng giọng đọc của máy</string>
 </resources>
