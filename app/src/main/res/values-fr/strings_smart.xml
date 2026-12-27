@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">Auto (voix Gemini si la voix locale manque)</string>
     <string name="gemini_voice_always">Toujours la voix IA Gemini</string>
     <string name="gemini_voice_local">Voix du téléphone uniquement</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">Vietnamien hors ligne rapide avec ponctuation. Zipformer2, Apache-2.0</string>
 </resources>

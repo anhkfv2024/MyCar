@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">Automatisch (Gemini-Stimme, wenn Telefonstimme fehlt)</string>
     <string name="gemini_voice_always">Immer Gemini-KI-Stimme</string>
     <string name="gemini_voice_local">Nur Telefonstimme</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">Schnelles Offline-Vietnamesisch mit Satzzeichen. Zipformer2, Apache-2.0</string>
 </resources>

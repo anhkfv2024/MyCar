@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">Αυτόματο (φωνή Gemini αν λείπει φωνή συσκευής)</string>
     <string name="gemini_voice_always">Πάντα φωνή AI Gemini</string>
     <string name="gemini_voice_local">Μόνο φωνή συσκευής</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">Γρήγορα βιετναμέζικα εκτός σύνδεσης με στίξη. Zipformer2, Apache-2.0</string>
 </resources>

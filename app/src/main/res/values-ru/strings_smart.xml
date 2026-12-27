@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">Авто (голос Gemini, если нет системного)</string>
     <string name="gemini_voice_always">Всегда голос ИИ Gemini</string>
     <string name="gemini_voice_local">Только голос телефона</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">Быстрый офлайн-вьетнамский с пунктуацией. Zipformer2, Apache-2.0</string>
 </resources>

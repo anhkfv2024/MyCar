@@ -448,31 +448,8 @@ object SpeechEngine {
             "speech: $audioMs ms of audio (${language.code}, ended: $ended), decoding took $decodeMs ms " +
                 "(${"%.2f".format(decodeMs.toFloat() / max(1L, audioMs))} of real time)",
         )
-        if (id != run || held == 0) { phrase.fill(0f); return "" }
-        // Online mode (e.g. Gemini audio STT) when available: handles Vietnamese diacritics, mixed
-        // languages and proper nouns accurately without loading a large offline model. Falls back
-        // seamlessly to offline Kroko/Whisper/Parakeet if offline, disabled, or the request fails.
-        val online = if (anySound && held >= RATE / 4) {
-            onlineTranscriber?.let { fn ->
-                onStopped()
-                val t0 = SystemClock.uptimeMillis()
-                runCatching { fn(phrase.copyOf(held), RATE, language) }
-                    .onFailure { MyCarLog.w("speech: online transcriber failed: ${it.message}") }
-                    .getOrNull()
-                    ?.trim()
-                    ?.takeIf { it.isNotEmpty() }
-                    ?.also { MyCarLog.i("speech: online transcription took ${SystemClock.uptimeMillis() - t0} ms") }
-            }
-        } else {
-            null
-        }
-        if (online != null) {
-            phrase.fill(0f)
-            if (online != last) onPartial(online)
-            return online
-        }
         // Another language: Kroko may have written nothing for it, so only quiet ends it here.
-        if (english && last.isEmpty()) { phrase.fill(0f); return last }
+        if ((english && last.isEmpty()) || id != run || (!english && held == 0)) { phrase.fill(0f); return if (english) last else "" }
         val wanted = SpeechModels.finalFor(context, language)
         if (english && (wanted == null || finalRecognizer == null || loadedFinal != wanted || loadedLanguage != language)) {
             // Still loading (just connected, or back after going idle): the live words now beat
@@ -624,13 +601,6 @@ object SpeechEngine {
      * muted as myCar captures its sound. False to play it on the media stream. Set by the assistant.
      */
     @Volatile var cueOnCar: () -> Boolean = { false }
-
-    /**
-     * Optional online speech-to-text transcriber (e.g. Gemini audio). Given mono PCM float samples
-     * at [RATE] Hz and the target [VoiceLanguage], returns the transcribed text or null/blank to
-     * fall back to the offline speech model.
-     */
-    @Volatile var onlineTranscriber: ((FloatArray, Int, VoiceLanguage) -> String?)? = null
 
     /**
      * A short beep on the media stream, so it plays through the car like everything else, then a

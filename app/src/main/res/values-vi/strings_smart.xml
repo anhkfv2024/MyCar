@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">Tự động (giọng Gemini khi máy thiếu giọng)</string>
     <string name="gemini_voice_always">Luôn dùng giọng AI Gemini</string>
     <string name="gemini_voice_local">Chỉ dùng giọng đọc của máy</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">Tiếng Việt offline nhanh, tự thêm dấu câu &amp; viết hoa. Zipformer2, Apache-2.0</string>
 </resources>

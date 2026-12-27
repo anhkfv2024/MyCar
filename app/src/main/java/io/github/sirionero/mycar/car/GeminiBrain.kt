@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.SystemClock
 import io.github.sirionero.mycar.AppSettings
@@ -16,7 +14,6 @@ import io.github.sirionero.mycar.media.CarMedia
 import io.github.sirionero.mycar.notify.CarNotifications
 import io.github.sirionero.mycar.shizuku.ShizukuHelper
 import io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay
-import io.github.sirionero.mycar.speech.SpeechEngine
 import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceFocus
 import io.github.sirionero.mycar.speech.VoiceLanguage
@@ -126,10 +123,6 @@ object GeminiResponseParser {
         val text = extractNonThoughtText(httpBody) ?: return null
         return parseModelText(text)
     }
-
-    /** Extracts raw non-thought text from a Gemini REST response (used for audio transcription). */
-    fun extractPlainText(httpBody: String): String? =
-        extractNonThoughtText(httpBody)?.trim()?.ifEmpty { null }
 
     fun parseModelText(rawText: String): ParsedReply? {
         val stripped = rawText.replace(CTRL_TOKEN_REGEX, "").trim()
@@ -566,9 +559,6 @@ object GeminiBrain {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
         cachedTtsModels = if (savedTts.isNotEmpty()) savedTts else FALLBACK_TTS_MODELS
-        SpeechEngine.onlineTranscriber = { samples, sampleRate, language ->
-            transcribeAudio(ctx, samples, sampleRate, language)
-        }
     }
 
     fun setEnabled(context: Context, on: Boolean) {
@@ -798,119 +788,6 @@ object GeminiBrain {
             if (audio != null) return audio
         }
         return null
-    }
-
-    /**
-     * Transcribes mono PCM float audio using Gemini when enabled, an API key is configured, and
-     * the device is online. Returns null when offline or on failure so [SpeechEngine] falls back
-     * seamlessly to the local offline model.
-     */
-    fun transcribeAudio(
-        context: Context,
-        samples: FloatArray,
-        sampleRate: Int,
-        language: VoiceLanguage,
-    ): String? {
-        val key = _apiKey.value
-        if (!_enabled.value || key.isBlank() || samples.isEmpty() || !hasNetwork(context)) return null
-
-        val wav = encodePcm16Wav(samples, sampleRate)
-        val b64 = Base64.getEncoder().encodeToString(wav)
-        val langHint = VoiceLanguages.current(context).takeIf { it != VoiceLanguage.EN } ?: language
-        val prompt = "Transcribe this in-car voice command verbatim in its spoken language (hint: ${langHint.code}). " +
-            "Preserve Vietnamese diacritics, street names, app names, and song titles. " +
-            "Output ONLY the transcribed text with no quotes or extra commentary. If no speech is audible, output nothing."
-        val bodyJson = buildString(b64.length + 512) {
-            append("{\"contents\":[{\"parts\":[{\"text\":")
-            append(GeminiResponseParser.jsonQuote(prompt))
-            append("},{\"inline_data\":{\"mime_type\":\"audio/wav\",\"data\":")
-            append(GeminiResponseParser.jsonQuote(b64))
-            append("}}]}],\"generationConfig\":{\"temperature\":0.0}}")
-        }
-
-        val chosen = _model.value
-        val candidates = if (chosen == MODEL_AUTO) {
-            (listOfNotNull(lastWorkingAutoModel) + GeminiResponseParser.rankModelsForAuto(_availableModels.value) + FALLBACK_MODELS)
-                .distinct()
-                .take(3)
-        } else {
-            listOf(chosen, "gemini-flash-latest").distinct()
-        }
-
-        for (candidate in candidates) {
-            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
-            val result = try {
-                val request = Request.Builder()
-                    .url(endpoint)
-                    .header("x-goog-api-key", key)
-                    .post(bodyJson.toRequestBody(JSON_MEDIA))
-                    .build()
-                ttsHttpClient.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        MyCarLog.w("gemini-stt: $candidate HTTP ${response.code}")
-                        return@use null
-                    }
-                    GeminiResponseParser.extractPlainText(response.body.string())
-                }
-            } catch (e: Exception) {
-                MyCarLog.w("gemini-stt: $candidate failed: ${e.message}")
-                null
-            }
-            if (!result.isNullOrBlank()) {
-                _activeModel.value = candidate
-                if (chosen == MODEL_AUTO) lastWorkingAutoModel = candidate
-                return result
-            }
-        }
-        return null
-    }
-
-    private fun hasNetwork(context: Context): Boolean = runCatching {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val net = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(net) ?: return false
-        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    }.getOrDefault(false)
-
-    private fun encodePcm16Wav(samples: FloatArray, sampleRate: Int): ByteArray {
-        val dataSize = samples.size * 2
-        val totalSize = 44 + dataSize
-        val out = ByteArray(totalSize)
-        fun putAscii(offset: Int, s: String) {
-            for (i in s.indices) out[offset + i] = s[i].code.toByte()
-        }
-        fun putIntLE(offset: Int, v: Int) {
-            out[offset] = (v and 0xFF).toByte()
-            out[offset + 1] = ((v ushr 8) and 0xFF).toByte()
-            out[offset + 2] = ((v ushr 16) and 0xFF).toByte()
-            out[offset + 3] = ((v ushr 24) and 0xFF).toByte()
-        }
-        fun putShortLE(offset: Int, v: Int) {
-            out[offset] = (v and 0xFF).toByte()
-            out[offset + 1] = ((v ushr 8) and 0xFF).toByte()
-        }
-        putAscii(0, "RIFF")
-        putIntLE(4, 36 + dataSize)
-        putAscii(8, "WAVE")
-        putAscii(12, "fmt ")
-        putIntLE(16, 16) // PCM chunk size
-        putShortLE(20, 1) // AudioFormat PCM
-        putShortLE(22, 1) // Mono
-        putIntLE(24, sampleRate)
-        putIntLE(28, sampleRate * 2) // ByteRate
-        putShortLE(32, 2) // BlockAlign
-        putShortLE(34, 16) // BitsPerSample
-        putAscii(36, "data")
-        putIntLE(40, dataSize)
-        var pos = 44
-        for (s in samples) {
-            val clamped = s.coerceIn(-1f, 1f)
-            val pcm = (clamped * 32767f).toInt().coerceIn(-32768, 32767)
-            out[pos++] = (pcm and 0xFF).toByte()
-            out[pos++] = ((pcm ushr 8) and 0xFF).toByte()
-        }
-        return out
     }
 
     private suspend fun executeAction(

@@ -27,4 +27,6 @@
     <string name="gemini_voice_auto">自动（手机缺少语音时使用 Gemini 语音）</string>
     <string name="gemini_voice_always">始终使用 Gemini AI 语音</string>
     <string name="gemini_voice_local">仅使用手机语音</string>
+    <string name="voice_model_viet_asr">VietASR (int8)</string>
+    <string name="voice_model_viet_asr_detail">快速离线越南语（自动标点与大小写）。Zipformer2，Apache-2.0</string>
 </resources>

@@ -87,6 +87,13 @@ object SpeechModels {
             // The European ones: Chinese is Whisper's.
             languages = VoiceLanguage.entries.toSet() - setOf(VoiceLanguage.ZH, VoiceLanguage.VI),
         ),
+        VIET_ASR(
+            Role.FINAL, "viet-asr-int8", "VietASR", R.string.voice_model_viet_asr, R.string.voice_model_viet_asr_detail, 82,
+            "viet-asr",
+            "encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", modelType = "",
+            filesAt = "dangvansam/viet-asr/resolve/main/int8",
+            languages = setOf(VoiceLanguage.VI),
+        ),
         WHISPER(
             Role.FINAL, "whisper-small", "Whisper small", R.string.voice_model_whisper, R.string.voice_model_whisper_detail, 358,
             "sherpa-onnx-whisper-small",
@@ -101,14 +108,16 @@ object SpeechModels {
 
     /**
      * What setup offers in one tap for [language]: Kroko for the live words (and to hear when the
-     * driver stops), Canary for the final ones; Parakeet multilingual where Canary doesn't know the
-     * language (Italian, Portuguese, Greek, Russian), Whisper for Chinese.
+     * driver stops), Canary for the final ones; VietASR (82 MB int8) for Vietnamese, Parakeet
+     * multilingual where Canary doesn't know the language (Italian, Portuguese, Greek, Russian),
+     * Whisper for Chinese.
      */
     fun recommended(language: VoiceLanguage = VoiceLanguages.phone()): List<Model> =
         listOf(
             Model.KROKO,
             when (language) {
                 in Model.CANARY.languages -> Model.CANARY
+                VoiceLanguage.VI -> Model.VIET_ASR
                 in Model.WHISPER.languages -> Model.WHISPER
                 else -> Model.PARAKEET_MULTI
             },
@@ -124,7 +133,8 @@ object SpeechModels {
     /**
      * The model that rereads the phrase in [language]. English: the one chosen (or none), as
      * always. Another language: the chosen one if it knows it, or any downloaded one that does,
-     * Canary first (quicker); null when none is downloaded, and the assistant stays in English.
+     * VietASR first for Vietnamese and Canary first for European languages; null when none is
+     * downloaded, and the assistant stays in English.
      */
     fun finalFor(context: Context, language: VoiceLanguage): Model? {
         val chosen = _final.value
@@ -134,7 +144,7 @@ object SpeechModels {
             return listOf(Model.CANARY, Model.PARAKEET_LARGE, Model.PARAKEET_MULTI, Model.PARAKEET_SMALL)
                 .firstOrNull { isReady(context, it) } ?: chosen
         }
-        return listOfNotNull(chosen, Model.CANARY, Model.PARAKEET_MULTI, Model.WHISPER)
+        return listOfNotNull(chosen, Model.VIET_ASR, Model.CANARY, Model.PARAKEET_MULTI, Model.WHISPER)
             .firstOrNull { language in it.languages && isReady(context, it) }
     }
 
