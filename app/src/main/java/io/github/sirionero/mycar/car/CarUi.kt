@@ -140,7 +140,12 @@ fun CarUi() {
     // The knob counts as a touch: the map's buttons can't be found while they're faded out.
     LaunchedEffect(controlsWake) { CarKeys.focusMoves.collect { controlsWake.touch() } }
     remember(appContext) { Prefetch.warm(appContext, force = true); CarServices.init(appContext) }
-    DisposableEffect(Unit) { onDispose { CarServices.shutdown() } }
+    DisposableEffect(Unit) {
+        onDispose {
+            CinemaPip.onDisplayDisposed()
+            CarServices.shutdown()
+        }
+    }
     // Plancia's page, alive through the drive once Plancia is set up, drawn at the car screen's
     // density (this context's) and in the car's light or dark. Made a moment after the car's screen
     // is up rather than with it: making it takes the main thread, and the first frames and the map
@@ -205,7 +210,7 @@ fun CarUi() {
                         "Something went wrong. Try again."
                     }
                     // None of myCar's commands: the driver's Home Assistant may know, or run it.
-                    val geminiReply = if (AssistantCommands.missed(reply) && GeminiBrain.ready) {
+                    val geminiReply = if (AssistantCommands.missedForBrain(reply) && GeminiBrain.ready) {
                         CarAssistant.askingBrain(heard, "Gemini")
                         GeminiBrain.ask(appContext, navigator, frameForAssistant, heard)
                     } else {

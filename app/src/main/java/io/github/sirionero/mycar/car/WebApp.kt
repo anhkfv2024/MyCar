@@ -38,6 +38,20 @@ import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.Words
 import org.json.JSONObject
 
+internal object BrowserRequests {
+    private val _url = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
+    val url: kotlinx.coroutines.flow.StateFlow<Pair<Long, String>?> = _url
+
+    fun open(navigator: CarNavigator, targetUrl: String) {
+        _url.value = System.nanoTime() to targetUrl
+        BuiltInApps.Web.open(navigator)
+    }
+
+    fun consume(stamp: Long) {
+        if (_url.value?.first == stamp) _url.value = null
+    }
+}
+
 /**
  * A browser inside the car UI. [content] is a URL, or raw HTML when it does not look like one.
  * The bottom bar's Back walks the page history first and only leaves the app at the start.

@@ -409,6 +409,7 @@ private fun CinemaSiteView(
         bindings.onShowCustom = { v, cb -> fullScreen = v to cb }
         bindings.onHideCustom = { fullScreen = null }
         bindings.onIcon = { if (!shared) SiteIcons.offer(appContext, site.host, it) }
+        bindings.onPageFinishedExtra = null
     }
     val enterPip: (() -> Unit)? = web?.let { view ->
         {
@@ -519,42 +520,15 @@ private fun CinemaSiteView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     val reused = if (generation == 0) adoptedWeb?.webView else null
-                    val target = reused ?: WebView(carWebContext(ctx)).apply {
-                        // As tall as its place: with AndroidView's WRAP_CONTENT, WebView lays the
-                        // page out 0 px tall (100vh, bars fixed at the bottom, full-window pages).
-                        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.mediaPlaybackRequiresUserGesture = false
-                        settings.loadWithOverviewMode = true
-                        settings.useWideViewPort = true
-                        settings.userAgentString = userAgentFor(this, site.desktop)
-                        android.webkit.CookieManager.getInstance().setAcceptCookie(true)
-                        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                        val bindings = cinemaWebBindings.getOrPut(this) {
-                            CinemaWebBindings(ring = ring, quiet = shared && !BuildConfig.DEBUG)
-                        }
-                        webViewClient = CinemaClient(bindings)
-                        webChromeClient = CinemaChrome(
-                            context = ctx,
-                            onShow = { view, callback -> bindings.onShowCustom(view, callback) },
-                            onHide = { bindings.onHideCustom() },
-                            // For its tile: a shared link's site has none, and leaves no icon behind on the phone.
-                            onIcon = { bindings.onIcon(it) },
-                        )
-                        addJavascriptInterface(
-                            FieldFocusBridge(
-                                onFocus = { bindings.onFieldFocus(it) },
-                                onBlur = { bindings.onFieldBlur() },
-                            ),
-                            "MyCarField",
-                        )
-                        WebSelect.install(this)
+                    val target = reused ?: createCinemaWebView(ctx, site, shared, ring).apply {
                         loadUrl(lastUrl ?: site.url)
                     }
                     bindWebCallbacks(target)
                     target.isFocusable = true
                     target.isFocusableInTouchMode = true
+                    target.settings.useWideViewPort = true
+                    target.settings.loadWithOverviewMode = true
+                    target.setInitialScale(0)
                     (target.parent as? ViewGroup)?.removeView(target)
                     target.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     if (reused != null) {
@@ -569,7 +543,7 @@ private fun CinemaSiteView(
                 onRelease = {
                     WebSelect.cancel(it)
                     if (!transferredToPip && !CinemaPip.ownsWebView(it)) {
-                        cinemaWebBindings.remove(it)
+                        removeCinemaWebBindings(it)
                         runCatching { it.destroy() }
                     } else {
                         (it.parent as? ViewGroup)?.removeView(it)
@@ -737,7 +711,7 @@ internal fun userAgentFor(view: WebView, desktop: Boolean): String? {
 
 private val CHROME_VERSION = Regex("Chrome/([\\d.]+)")
 
-private class CinemaWebBindings(
+internal class CinemaWebBindings(
     var ring: String,
     var quiet: Boolean,
 ) {
@@ -751,9 +725,53 @@ private class CinemaWebBindings(
     var onShowCustom: (View, WebChromeClient.CustomViewCallback) -> Unit = { _, _ -> }
     var onHideCustom: () -> Unit = {}
     var onIcon: (Bitmap) -> Unit = {}
+    var onPageFinishedExtra: ((WebView) -> Unit)? = null
 }
 
 private val cinemaWebBindings = java.util.WeakHashMap<WebView, CinemaWebBindings>()
+
+internal fun getOrPutCinemaWebBindings(view: WebView, ring: String, quiet: Boolean): CinemaWebBindings =
+    cinemaWebBindings.getOrPut(view) { CinemaWebBindings(ring = ring, quiet = quiet) }
+
+internal fun removeCinemaWebBindings(view: WebView) {
+    cinemaWebBindings.remove(view)
+}
+
+internal fun createCinemaWebView(
+    carContext: android.content.Context,
+    site: CinemaSite,
+    shared: Boolean,
+    ring: String,
+): WebView = WebView(carWebContext(carContext)).apply {
+    // As tall as its place: with AndroidView's WRAP_CONTENT, WebView lays the
+    // page out 0 px tall (100vh, bars fixed at the bottom, full-window pages).
+    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    settings.javaScriptEnabled = true
+    settings.domStorageEnabled = true
+    settings.mediaPlaybackRequiresUserGesture = false
+    settings.loadWithOverviewMode = true
+    settings.useWideViewPort = true
+    settings.userAgentString = userAgentFor(this, site.desktop)
+    android.webkit.CookieManager.getInstance().setAcceptCookie(true)
+    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+    val bindings = getOrPutCinemaWebBindings(this, ring, shared && !BuildConfig.DEBUG)
+    webViewClient = CinemaClient(bindings)
+    webChromeClient = CinemaChrome(
+        context = carContext,
+        onShow = { view, callback -> bindings.onShowCustom(view, callback) },
+        onHide = { bindings.onHideCustom() },
+        // For its tile: a shared link's site has none, and leaves no icon behind on the phone.
+        onIcon = { bindings.onIcon(it) },
+    )
+    addJavascriptInterface(
+        FieldFocusBridge(
+            onFocus = { bindings.onFieldFocus(it) },
+            onBlur = { bindings.onFieldBlur() },
+        ),
+        "MyCarField",
+    )
+    WebSelect.install(this)
+}
 
 private class CinemaClient(
     private val bindings: CinemaWebBindings,
@@ -775,7 +793,7 @@ private class CinemaClient(
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
         MyCarLog.w("cinema: web page process gone (crash: ${detail?.didCrash()}) - opening the site again")
         if (view != null) {
-            cinemaWebBindings.remove(view)
+            removeCinemaWebBindings(view)
             (view.parent as? ViewGroup)?.removeView(view)
             runCatching { view.destroy() }
         }
@@ -786,6 +804,7 @@ private class CinemaClient(
     override fun onPageFinished(view: WebView?, url: String?) {
         view?.evaluateJavascript(FOCUS_TRACKING_JS, null)
         view?.evaluateJavascript(focusRingJs(bindings.ring), null)
+        view?.let { bindings.onPageFinishedExtra?.invoke(it) }
     }
 
     override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {

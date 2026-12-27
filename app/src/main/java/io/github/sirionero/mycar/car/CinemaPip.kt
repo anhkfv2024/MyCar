@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.mycar.AppSettings
+import io.github.sirionero.mycar.BuildConfig
 import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.cinema.Cinema
 import io.github.sirionero.mycar.cinema.CinemaSite
@@ -97,11 +99,12 @@ internal sealed interface PipSession {
 
     class Web(
         val site: CinemaSite,
-        val webView: WebView,
+        var webView: WebView?,
         val shared: Boolean,
         var customView: View? = null,
         var customCallback: WebChromeClient.CustomViewCallback? = null,
         var currentUrl: String? = null,
+        var displayId: Int? = runCatching { webView?.context?.display?.displayId }.getOrNull(),
     ) : PipSession {
         override val title: String get() = site.name
     }
@@ -117,7 +120,8 @@ internal sealed interface PipSession {
 /**
  * Holds a live Cinema web or media session while floating in Picture-in-Picture over Maps,
  * Shizuku apps, or any other screen. Transfers ownership cleanly back to `CinemaScreen` on expand
- * without tearing down the `WebView` or `MediaPlayer`.
+ * without tearing down the `WebView` or `MediaPlayer`, and transparently recreates the `WebView`
+ * when the underlying `VirtualDisplay` changes (e.g. exiting and re-entering Car Preview).
  */
 internal object CinemaPip {
 
@@ -180,6 +184,20 @@ internal object CinemaPip {
         return s?.playback === playback || p?.playback === playback
     }
 
+    private fun applyPipViewport(webView: WebView) {
+        webView.settings.useWideViewPort = false
+        webView.settings.loadWithOverviewMode = false
+        webView.setInitialScale(0)
+        runCatching { webView.evaluateJavascript(ENTER_PIP_VIDEO_JS, null) }
+    }
+
+    private fun destroyWebView(wv: WebView) {
+        (wv.parent as? ViewGroup)?.removeView(wv)
+        WebSelect.cancel(wv)
+        removeCinemaWebBindings(wv)
+        runCatching { wv.destroy() }
+    }
+
     fun enterWeb(
         context: Context,
         site: CinemaSite,
@@ -195,9 +213,17 @@ internal object CinemaPip {
         close(resumeMusic = false)
         heldMusic = music ?: existingMusic
         if (customView == null) {
-            runCatching { webView.evaluateJavascript(ENTER_PIP_VIDEO_JS, null) }
+            applyPipViewport(webView)
         }
-        val webSession = PipSession.Web(site, webView, shared, customView, customCallback, currentUrl)
+        val webSession = PipSession.Web(
+            site = site,
+            webView = webView,
+            shared = shared,
+            customView = customView,
+            customCallback = customCallback,
+            currentUrl = currentUrl,
+            displayId = runCatching { webView.context.display?.displayId }.getOrNull(),
+        )
         val pause = CinemaNow.pausePage(webView)
         CinemaNow.pause = pause
         _session.value = webSession
@@ -216,15 +242,68 @@ internal object CinemaPip {
         _session.value = PipSession.Media(media, playback)
     }
 
+    /**
+     * Releases a PiP WebView tied to a dying VirtualDisplay (e.g. exiting Car Preview) while
+     * keeping the PiP session alive so the next display recreates it cleanly at the right density.
+     */
+    fun onDisplayDisposed() {
+        val s = _session.value as? PipSession.Web ?: return
+        val latest = runCatching { s.webView?.url }.getOrNull()?.takeIf { it.startsWith("http") }
+            ?: s.currentUrl
+            ?: s.site.url
+        s.currentUrl = latest
+        runCatching { s.customCallback?.onCustomViewHidden() }
+        s.customView = null
+        s.customCallback = null
+        s.webView?.let(::destroyWebView)
+        s.webView = null
+        s.displayId = null
+        CinemaNow.pause = null
+    }
+
+    /** Returns a WebView bound to [carContext]'s display, rebuilding if the display changed. */
+    fun ensureWebViewForDisplay(session: PipSession.Web, carContext: Context, ring: String): WebView {
+        val targetDisplayId = runCatching { carContext.display?.displayId }.getOrNull()
+        val existing = session.webView
+        if (existing != null && (targetDisplayId == null || session.displayId == targetDisplayId)) {
+            return existing
+        }
+        if (existing != null) {
+            runCatching { session.customCallback?.onCustomViewHidden() }
+            destroyWebView(existing)
+        }
+        val fresh = createCinemaWebView(carContext, session.site, session.shared, ring)
+        val bindings = getOrPutCinemaWebBindings(fresh, ring, session.shared && !BuildConfig.DEBUG)
+        bindings.onLoading = { url -> if (url != null && url.startsWith("http")) session.currentUrl = url }
+        bindings.onVisited = { url -> session.currentUrl = url }
+        bindings.onPageFinishedExtra = { wv -> applyPipViewport(wv) }
+        fresh.settings.useWideViewPort = false
+        fresh.settings.loadWithOverviewMode = false
+        fresh.setInitialScale(0)
+        session.webView = fresh
+        session.customView = null
+        session.customCallback = null
+        session.displayId = targetDisplayId
+        CinemaNow.pause = CinemaNow.pausePage(fresh)
+        fresh.loadUrl(session.currentUrl ?: session.site.url)
+        return fresh
+    }
+
     /** Moves the live session back to `CinemaScreen` without destroying its underlying player. */
     fun takeForFullScreen(): PipSession? {
         val current = _session.value ?: return null
         _session.value = null
         if (current is PipSession.Web) {
-            current.webView.isFocusable = true
-            current.webView.isFocusableInTouchMode = true
-            if (current.customView == null) {
-                runCatching { current.webView.evaluateJavascript(EXIT_PIP_VIDEO_JS, null) }
+            current.webView?.let { wv ->
+                wv.isFocusable = true
+                wv.isFocusableInTouchMode = true
+                wv.settings.useWideViewPort = true
+                wv.settings.loadWithOverviewMode = true
+                wv.setInitialScale(0)
+                getOrPutCinemaWebBindings(wv, "#FFFFFF", false).onPageFinishedExtra = null
+                if (current.customView == null) {
+                    runCatching { wv.evaluateJavascript(EXIT_PIP_VIDEO_JS, null) }
+                }
             }
         }
         pendingAdopt = current
@@ -238,7 +317,7 @@ internal object CinemaPip {
     fun togglePlayPause() {
         when (val s = _session.value) {
             is PipSession.Media -> s.playback.toggle()
-            is PipSession.Web -> runCatching { s.webView.evaluateJavascript(TOGGLE_VIDEO_JS, null) }
+            is PipSession.Web -> s.webView?.let { wv -> runCatching { wv.evaluateJavascript(TOGGLE_VIDEO_JS, null) } }
             null -> Unit
         }
     }
@@ -250,8 +329,9 @@ internal object CinemaPip {
             is PipSession.Media -> runCatching { s.playback.release() }
             is PipSession.Web -> {
                 runCatching { s.customCallback?.onCustomViewHidden() }
-                WebSelect.cancel(s.webView)
-                runCatching { s.webView.destroy() }
+                s.webView?.let(::destroyWebView)
+                s.webView = null
+                s.displayId = null
                 CinemaNow.pause = null
             }
             null -> Unit
@@ -264,35 +344,89 @@ internal object CinemaPip {
 
     private const val ENTER_PIP_VIDEO_JS = """
         (function() {
-            var videos = document.querySelectorAll('video');
-            if (!videos.length) return;
-            var best = videos[0];
-            for (var i = 1; i < videos.length; i++) {
-                if ((videos[i].videoWidth * videos[i].videoHeight) > (best.videoWidth * best.videoHeight)) {
-                    best = videos[i];
+            var vp = document.querySelector('meta[name="viewport"]');
+            if (vp) {
+                if (!vp.hasAttribute('data-mycar-orig-vp')) {
+                    vp.setAttribute('data-mycar-orig-vp', vp.getAttribute('content') || '');
                 }
+                vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            } else if (document.head) {
+                var added = document.createElement('meta');
+                added.name = 'viewport';
+                added.setAttribute('data-mycar-added-vp', '1');
+                added.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                document.head.appendChild(added);
             }
-            var old = document.getElementById('__mycar_pip_css');
-            if (old) old.remove();
-            var keep = document.querySelectorAll('[data-mycar-pip-keep]');
-            for (var j = 0; j < keep.length; j++) keep[j].removeAttribute('data-mycar-pip-keep');
-            var el = best;
-            while (el && el !== document.body && el !== document.documentElement) {
-                el.setAttribute('data-mycar-pip-keep', '1');
-                el = el.parentElement;
+            window.scrollTo(0, 0);
+
+            function applyVideoPin() {
+                var videos = document.querySelectorAll('video');
+                if (!videos.length) return false;
+                var best = videos[0];
+                for (var i = 1; i < videos.length; i++) {
+                    var score = (videos[i].videoWidth * videos[i].videoHeight) || (videos[i].clientWidth * videos[i].clientHeight);
+                    var bestScore = (best.videoWidth * best.videoHeight) || (best.clientWidth * best.clientHeight);
+                    if (score > bestScore) best = videos[i];
+                }
+                var old = document.getElementById('__mycar_pip_css');
+                if (old) old.remove();
+                var keep = document.querySelectorAll('[data-mycar-pip-keep]');
+                for (var j = 0; j < keep.length; j++) keep[j].removeAttribute('data-mycar-pip-keep');
+                var el = best;
+                while (el && el !== document.body && el !== document.documentElement) {
+                    el.setAttribute('data-mycar-pip-keep', '1');
+                    el = el.parentElement;
+                }
+                var st = document.createElement('style');
+                st.id = '__mycar_pip_css';
+                st.textContent = 'html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; overflow: hidden !important; background: #000 !important; transform: none !important; contain: none !important; } ' +
+                    'body *:not([data-mycar-pip-keep]) { visibility: hidden !important; } ' +
+                    '[data-mycar-pip-keep] { visibility: visible !important; position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; filter: none !important; backdrop-filter: none !important; perspective: none !important; contain: none !important; will-change: auto !important; overflow: hidden !important; background: #000 !important; } ' +
+                    'video[data-mycar-pip-keep] { z-index: 2147483647 !important; object-fit: contain !important; }';
+                (document.head || document.documentElement).appendChild(st);
+                if (best.paused && best.readyState >= 1) {
+                    try { best.play().catch(function(){}); } catch (e) {}
+                }
+                return best.readyState >= 1;
             }
-            var st = document.createElement('style');
-            st.id = '__mycar_pip_css';
-            st.textContent = 'html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #000 !important; } ' +
-                'body > *:not([data-mycar-pip-keep]) { visibility: hidden !important; } ' +
-                '[data-mycar-pip-keep] { visibility: visible !important; } ' +
-                'video[data-mycar-pip-keep] { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; }';
-            document.head.appendChild(st);
+
+            if (window.__mycarPipObserver) {
+                try { window.__mycarPipObserver.disconnect(); } catch (e) {}
+                window.__mycarPipObserver = null;
+            }
+            var ready = applyVideoPin();
+            if (!ready && typeof MutationObserver !== 'undefined') {
+                var obs = new MutationObserver(function() {
+                    if (applyVideoPin()) {
+                        try { obs.disconnect(); } catch (e) {}
+                        if (window.__mycarPipObserver === obs) window.__mycarPipObserver = null;
+                    }
+                });
+                window.__mycarPipObserver = obs;
+                obs.observe(document.documentElement, { childList: true, subtree: true });
+                setTimeout(function() {
+                    if (window.__mycarPipObserver === obs) {
+                        try { obs.disconnect(); } catch (e) {}
+                        window.__mycarPipObserver = null;
+                    }
+                }, 15000);
+            }
         })();
     """
 
     private const val EXIT_PIP_VIDEO_JS = """
         (function() {
+            if (window.__mycarPipObserver) {
+                try { window.__mycarPipObserver.disconnect(); } catch (e) {}
+                window.__mycarPipObserver = null;
+            }
+            var addedVp = document.querySelector('meta[data-mycar-added-vp]');
+            if (addedVp) addedVp.remove();
+            var origVp = document.querySelector('meta[data-mycar-orig-vp]');
+            if (origVp) {
+                origVp.setAttribute('content', origVp.getAttribute('data-mycar-orig-vp') || '');
+                origVp.removeAttribute('data-mycar-orig-vp');
+            }
             var old = document.getElementById('__mycar_pip_css');
             if (old) old.remove();
             var keep = document.querySelectorAll('[data-mycar-pip-keep]');
@@ -322,7 +456,9 @@ internal fun CinemaPipOverlay(
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current.applicationContext
+    val carContext = LocalContext.current
+    val context = carContext.applicationContext
+    val ring = String.format("#%06X", MaterialTheme.colorScheme.primary.toArgb() and 0xFFFFFF)
     LaunchedEffect(context) { CinemaPip.init(context) }
     val session by CinemaPip.session.collectAsState()
     val pipSize by CinemaPip.size.collectAsState()
@@ -414,7 +550,10 @@ internal fun CinemaPipOverlay(
                     }
 
                     is PipSession.Web -> {
-                        val shownView: View = current.customView ?: current.webView
+                        val activeWeb = remember(current, carContext) {
+                            CinemaPip.ensureWebViewForDisplay(current, carContext, ring)
+                        }
+                        val shownView: View = current.customView ?: activeWeb
                         DisposableEffect(shownView) {
                             onDispose { runCatching { hostView.dropInteropFocus() } }
                         }

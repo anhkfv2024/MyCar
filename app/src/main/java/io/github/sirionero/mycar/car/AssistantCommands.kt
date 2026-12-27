@@ -29,7 +29,11 @@ object AssistantCommands {
 
     suspend fun handle(context: Context, navigator: CarNavigator, frame: CarEnvironment.Frame, heardRaw: String): String {
         // Said in another language: the English command it means (AssistantLanguage).
-        val heard = natural(AssistantLanguage.toEnglish(heardRaw))
+        return executeEnglish(context, navigator, frame, AssistantLanguage.toEnglish(heardRaw))
+    }
+
+    internal suspend fun executeEnglish(context: Context, navigator: CarNavigator, frame: CarEnvironment.Frame, heardRaw: String): String {
+        val heard = natural(heardRaw)
         VoiceHelp.hide()
         if (heard in HELP_WORDS || heard.startsWith("what can i say") || heard.startsWith("what can you do")) {
             VoiceHelp.show()
@@ -62,6 +66,17 @@ object AssistantCommands {
      * after "open" - "open the gate" is for the house, which Home Assistant may run (AssistantBrain).
      */
     fun missed(reply: String) = reply == UNKNOWN || Said.NO_APP_CALLED.regex.matches(reply)
+
+    /**
+     * Whether [reply] should be handed over to an AI brain (Gemini) — includes dead-end refusals
+     * where the phone lacks a media/nav app or cached weather data.
+     */
+    fun missedForBrain(reply: String) = missed(reply) ||
+        Said.OPEN_MUSIC_FIRST.regex.matches(reply) ||
+        Said.MUSIC_APP_LATE.regex.matches(reply) ||
+        Said.IGNORES_SEARCH.regex.matches(reply) ||
+        Said.NO_NAV_APPS.regex.matches(reply) ||
+        Said.NO_WEATHER.regex.matches(reply)
 
     /**
      * What was said, minus the padding people wrap a command in: "hey", "can you", "I want to",

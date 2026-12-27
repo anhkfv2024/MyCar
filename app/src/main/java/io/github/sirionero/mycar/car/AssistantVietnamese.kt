@@ -108,7 +108,10 @@ internal object VietnamesePhrases : Phrasebook() {
                 "bài này là bài gì|bài này tên gì|bài này của ai|đây là bài hát gì)(?: vậy| thế| đấy| đang phát| này)?",
             "what's playing",
         ),
-        Rule("(?:phát|bật|mở bài|mở nhạc|nghe|cho tôi nghe|cho nghe|chơi|hát) (.+)", "play $1"),
+        Rule("(?:phát|bật|mở bài|mở nhạc|nghe|cho tôi nghe|cho nghe|chơi|hát) (.+)") { m ->
+            val q = m.groupValues[1]
+            if ("youtube" in q || "trên web" in q || "google" in q) null else "play $q"
+        },
         Rule("(?:tìm|tìm kiếm|tìm giúp|kiếm) (.+)") { m ->
             m.groupValues[1].takeIf { place(it).startsWith("the nearest ") }?.let(::navigate)
         },
@@ -127,7 +130,7 @@ internal object VietnamesePhrases : Phrasebook() {
         Rule("(?:mấy giờ rồi|mấy giờ|bây giờ là mấy giờ|giờ là mấy giờ|bao nhiêu giờ|cho tôi biết giờ|cho biết giờ|xem giờ|giờ|bây giờ)", "what time is it"),
         Rule(
             "(?:thời tiết|thời tiết thế nào|thời tiết hôm nay|thời tiết bây giờ|trời thế nào|trời hôm nay thế nào|trời có mưa không|" +
-                "trời mưa không|có mưa không|dự báo thời tiết|nhiệt độ|ngoài trời thế nào|trời sao)(?: .*)?",
+                "trời mưa không|có mưa không|dự báo thời tiết|nhiệt độ|ngoài trời thế nào|trời sao)(?: vậy| thế| nhỉ)?",
             "what's the weather",
         ),
     )

@@ -104,12 +104,16 @@ object LocationNavigator {
             return true
         }
 
-        val fallbackUri = if (resolved.isWebUrl) {
+        val mapsWebUrl = if (resolved.isWebUrl) {
             resolved.rawMatch
         } else {
-            "geo:0,0?q=" + Uri.encode(LocationLinkExtractor.toTemplateDestination(resolved))
+            "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(LocationLinkExtractor.toTemplateDestination(resolved))
         }
-        return openOnPhoneFallback(appContext, fallbackUri, null)
+        MyCarLog.i("location-nav: opening web maps in car browser")
+        withContext(Dispatchers.Main) {
+            BrowserRequests.open(navigator, mapsWebUrl)
+        }
+        return true
     }
 
     private fun openOnPhoneFallback(context: Context, uriString: String, packageName: String?): Boolean = runCatching {

@@ -2,17 +2,26 @@ package io.github.sirionero.mycar.car
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.net.Uri
 import android.os.SystemClock
 import io.github.sirionero.mycar.AppSettings
 import io.github.sirionero.mycar.MyCarLog
+import io.github.sirionero.mycar.cinema.Cinema
+import io.github.sirionero.mycar.media.CarMedia
 import io.github.sirionero.mycar.notify.CarNotifications
+import io.github.sirionero.mycar.shizuku.ShizukuHelper
+import io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay
 import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceFocus
 import io.github.sirionero.mycar.speech.VoiceLanguage
 import io.github.sirionero.mycar.speech.VoiceLanguages
 import io.github.sirionero.mycar.vmfeed.VmFeedReceiver
+import io.github.sirionero.mycar.webmusic.WebMusic
+import io.github.sirionero.mycar.webmusic.WebMusicPlayer
+import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.util.Base64
 import java.util.Date
@@ -20,10 +29,12 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -39,21 +50,29 @@ object GeminiResponseParser {
         NONE,
         NAVIGATE,
         PLAY_MEDIA,
+        SEARCH_VIDEO,
+        SEARCH_WEB,
         PAUSE_MEDIA,
         RESUME_MEDIA,
         NEXT_TRACK,
         PREVIOUS_TRACK,
-        OPEN_APP;
+        OPEN_APP,
+        CALL,
+        STOP_NAVIGATION;
 
         companion object {
             fun fromWire(raw: String): ActionType = when (raw.trim().lowercase(Locale.US)) {
-                "navigate", "nav", "directions" -> NAVIGATE
-                "play_media", "play", "play_music" -> PLAY_MEDIA
+                "navigate", "nav", "directions", "map", "route" -> NAVIGATE
+                "play_media", "play", "play_music", "search_music" -> PLAY_MEDIA
+                "search_video", "search_youtube", "youtube", "play_video", "watch_video" -> SEARCH_VIDEO
+                "search_web", "web_search", "google_search", "open_url", "browse" -> SEARCH_WEB
                 "pause_media", "pause", "stop_media" -> PAUSE_MEDIA
                 "resume_media", "resume", "continue" -> RESUME_MEDIA
                 "next_track", "next", "skip" -> NEXT_TRACK
                 "previous_track", "previous", "prev" -> PREVIOUS_TRACK
-                "open_app", "open", "launch_app" -> OPEN_APP
+                "open_app", "open", "launch_app", "open_screen" -> OPEN_APP
+                "call", "phone_call", "dial" -> CALL
+                "stop_navigation", "cancel_route", "end_route" -> STOP_NAVIGATION
                 else -> NONE
             }
         }
@@ -79,6 +98,8 @@ object GeminiResponseParser {
     private val VERSION_REGEX = Regex("""^gemini-(\d+)(?:\.(\d+))?""")
     private val SNAPSHOT_SUFFIX = Regex("""(?:-\d{3}|-\d{2}-\d{2,4}|-\d{4,})$""")
     private val RATE_REGEX = Regex("""rate=(\d+)""", RegexOption.IGNORE_CASE)
+    private val CTRL_TOKEN_REGEX = Regex("""<ctrl\d+>""")
+    private val FENCE_REGEX = Regex("""```(?:json)?""", RegexOption.IGNORE_CASE)
 
     fun jsonQuote(value: String): String = buildString(value.length + 2) {
         append('"')
@@ -97,23 +118,28 @@ object GeminiResponseParser {
         append('"')
     }
 
-    /** Extracts the assistant response from a Gemini REST `candidates[0].content.parts[0].text` body. */
+    /** Extracts the assistant response from a Gemini REST response, skipping `thought: true` parts. */
     fun parseApiEnvelope(httpBody: String): ParsedReply? {
-        val text = extractFirstTextField(httpBody) ?: return null
+        val text = extractNonThoughtText(httpBody) ?: return null
         return parseModelText(text)
     }
 
     fun parseModelText(rawText: String): ParsedReply? {
-        var cleaned = rawText.trim()
-        if (cleaned.isEmpty()) return null
-        val fence = Regex("""^```(?:json)?\s*(.*?)\s*```$""", RegexOption.DOT_MATCHES_ALL).matchEntire(cleaned)
-        if (fence != null) cleaned = fence.groupValues[1].trim()
+        val stripped = rawText.replace(CTRL_TOKEN_REGEX, "").trim()
+        if (stripped.isEmpty()) return null
 
-        if (cleaned.startsWith("{")) {
-            val speech = findJsonStringField(cleaned, "speech")
-            val actionRaw = findJsonStringField(cleaned, "action").orEmpty()
-            val target = findJsonStringField(cleaned, "target").orEmpty().trim()
+        val candidates = collectTopLevelJsonObjects(stripped)
+        for (obj in candidates.asReversed()) {
+            val speech = findJsonStringField(obj, "speech")
+                ?: findJsonStringField(obj, "reply")
+                ?: findJsonStringField(obj, "answer")
             if (!speech.isNullOrBlank()) {
+                val actionRaw = findJsonStringField(obj, "action").orEmpty()
+                val target = (
+                    findJsonStringField(obj, "target")
+                        ?: findJsonStringField(obj, "query")
+                        ?: findJsonStringField(obj, "url")
+                    ).orEmpty().trim()
                 return ParsedReply(
                     speech = stripMarkdown(speech),
                     action = ActionType.fromWire(actionRaw),
@@ -121,7 +147,83 @@ object GeminiResponseParser {
                 )
             }
         }
+
+        val cleaned = stripped.replace(FENCE_REGEX, "").replace("```", "").trim()
+        if (cleaned.isEmpty()) return null
         return ParsedReply(speech = stripMarkdown(cleaned), action = ActionType.NONE, target = "")
+    }
+
+    private fun extractNonThoughtText(json: String): String? {
+        val partsIdx = json.indexOf("\"parts\"")
+        if (partsIdx >= 0) {
+            val arrStart = json.indexOf('[', partsIdx)
+            val arrEnd = if (arrStart >= 0) findMatchingBracket(json, arrStart) else null
+            if (arrStart >= 0 && arrEnd != null) {
+                val texts = mutableListOf<String>()
+                var i = arrStart + 1
+                while (i < arrEnd) {
+                    while (i < arrEnd && json[i].isWhitespace()) i++
+                    if (i >= arrEnd) break
+                    if (json[i] != '{') {
+                        i++
+                        continue
+                    }
+                    val objEnd = findMatchingBrace(json, i) ?: break
+                    val partObj = json.substring(i, objEnd + 1)
+                    if (!isThoughtPart(partObj)) {
+                        findJsonStringField(partObj, "text")?.let { if (it.isNotBlank()) texts.add(it) }
+                    }
+                    i = objEnd + 1
+                }
+                if (texts.isNotEmpty()) return texts.joinToString("\n")
+            }
+        }
+        return findJsonStringField(json, "text")
+    }
+
+    private fun isThoughtPart(partObj: String): Boolean {
+        var i = 0
+        var depth = 0
+        while (i < partObj.length) {
+            val c = partObj[i]
+            when {
+                c == '"' -> {
+                    val parsed = readJsonString(partObj, i) ?: return false
+                    if (depth == 1 && parsed.first == "thought") {
+                        var j = parsed.second
+                        while (j < partObj.length && partObj[j].isWhitespace()) j++
+                        if (j < partObj.length && partObj[j] == ':') {
+                            j++
+                            while (j < partObj.length && partObj[j].isWhitespace()) j++
+                            return partObj.startsWith("true", startIndex = j)
+                        }
+                    }
+                    i = parsed.second
+                    continue
+                }
+                c == '{' || c == '[' -> depth++
+                c == '}' || c == ']' -> depth--
+            }
+            i++
+        }
+        return false
+    }
+
+    private fun collectTopLevelJsonObjects(s: String): List<String> {
+        val out = mutableListOf<String>()
+        var i = 0
+        while (i < s.length) {
+            if (s[i] == '{') {
+                val end = findMatchingBrace(s, i)
+                if (end != null) {
+                    out.add(s.substring(i, end + 1))
+                    i = end + 1
+                    continue
+                }
+            }
+            i++
+        }
+        return out
     }
 
     fun parseModelsList(rawJson: String): List<String> {
@@ -268,12 +370,6 @@ object GeminiResponseParser {
         return if (bytes.isNotEmpty()) AudioInlineData(bytes, rate) else null
     }
 
-    private fun extractFirstTextField(json: String): String? {
-        val partsIdx = json.indexOf("\"parts\"")
-        val searchFrom = if (partsIdx >= 0) partsIdx else 0
-        return findJsonStringField(json, "text", searchFrom)
-    }
-
     internal fun findJsonStringField(json: String, fieldName: String, startIndex: Int = 0): String? {
         val needle = "\"$fieldName\""
         var from = startIndex
@@ -352,9 +448,9 @@ enum class GeminiVoiceMode(val id: String) {
 
 /**
  * Direct Gemini AI voice assistant brain for MyCar: automatically discovers modern models from
- * the user's Google AI Studio key, answers natural Vietnamese/multilingual queries, summarizes
- * recent Zalo/Messenger/SMS notifications, dispatches car actions, and optionally synthesizes
- * natural Gemini TTS audio when the phone lacks a matching local voice.
+ * the user's Google AI Studio key, enables Google Search grounding for live queries, dispatches
+ * rich car/media/browser/Cinema/Shizuku actions, and optionally synthesizes Gemini TTS audio
+ * when the phone lacks a matching local voice.
  */
 object GeminiBrain {
 
@@ -378,7 +474,9 @@ object GeminiBrain {
     private const val MODEL_FETCH_TIMEOUT_S = 5L
     private const val TTS_TIMEOUT_S = 8L
     private const val GEMINI_TTS_VOICE = "Kore"
+    private const val MEDIA_CONNECT_WAIT_MS = 2_500L
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
+    private val MARKS = Regex("\\p{Mn}+")
 
     val FALLBACK_MODELS = listOf(
         "gemini-flash-latest",
@@ -564,45 +662,30 @@ object GeminiBrain {
         }
 
         val systemPrompt = buildSystemPrompt(appCtx, heard)
-        val bodyJson = buildRequestJson(systemPrompt, heard)
 
         var parsed: GeminiResponseParser.ParsedReply? = null
         var networkFailed = false
         for (candidate in candidates) {
-            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
-            val outcome = try {
-                withContext(Dispatchers.IO) {
-                    val request = Request.Builder()
-                        .url(endpoint)
-                        .header("x-goog-api-key", key)
-                        .post(bodyJson.toRequestBody(JSON_MEDIA))
-                        .build()
-                    httpClient.newCall(request).execute().use { response ->
-                        val raw = response.body.string()
-                        if (!response.isSuccessful) {
-                            val code = response.code
-                            MyCarLog.w("gemini: $candidate HTTP $code")
-                            val retryNext = if (isAuto) code in setOf(400, 404, 429, 503) else code == 404
-                            return@withContext if (retryNext) null else REJECTED
-                        }
-                        GeminiResponseParser.parseApiEnvelope(raw) ?: REJECTED
-                    }
+            val outcome = callCandidate(key, candidate, systemPrompt, heard, withSearchTool = true)
+            val finalOutcome = if (outcome === BAD_REQUEST) {
+                MyCarLog.i("gemini: $candidate rejected google_search tool - retrying JSON mode")
+                callCandidate(key, candidate, systemPrompt, heard, withSearchTool = false)
+            } else {
+                outcome
+            }
+            when (finalOutcome) {
+                is GeminiResponseParser.ParsedReply -> {
+                    parsed = finalOutcome
+                    _activeModel.value = candidate
+                    if (isAuto) lastWorkingAutoModel = candidate
+                    break
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                MyCarLog.w("gemini: $candidate request failed: ${e.message}")
-                networkFailed = true
-                null
+                NETWORK_ERROR -> networkFailed = true
+                RETRY_NEXT -> Unit
+                BAD_REQUEST -> if (!isAuto) break
+                REJECTED -> break
             }
-
-            if (outcome is GeminiResponseParser.ParsedReply) {
-                parsed = outcome
-                _activeModel.value = candidate
-                if (isAuto) lastWorkingAutoModel = candidate
-                break
-            }
-            if (outcome === REJECTED) break
+            if (finalOutcome === REJECTED) break
         }
 
         if (parsed == null) {
@@ -618,6 +701,7 @@ object GeminiBrain {
         }
 
         if (parsed.action != GeminiResponseParser.ActionType.NONE) {
+            MyCarLog.i("gemini: action=${parsed.action.name} target=${parsed.target.take(60)}")
             executeAction(appCtx, navigator, frame, parsed)
         }
 
@@ -626,6 +710,44 @@ object GeminiBrain {
             (_voiceMode.value == GeminiVoiceMode.AUTO && !hasLocalVoice)
         val audio = if (wantGeminiVoice) synthesizeSpeech(parsed.speech) else null
         return Answer(parsed.speech, audio)
+    }
+
+    private suspend fun callCandidate(
+        key: String,
+        candidate: String,
+        systemPrompt: String,
+        heard: String,
+        withSearchTool: Boolean,
+    ): Any {
+        val bodyJson = buildRequestJson(systemPrompt, heard, withSearchTool)
+        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
+        return try {
+            withContext(Dispatchers.IO) {
+                val request = Request.Builder()
+                    .url(endpoint)
+                    .header("x-goog-api-key", key)
+                    .post(bodyJson.toRequestBody(JSON_MEDIA))
+                    .build()
+                httpClient.newCall(request).execute().use { response ->
+                    val raw = response.body.string()
+                    if (!response.isSuccessful) {
+                        val code = response.code
+                        MyCarLog.w("gemini: $candidate (search=$withSearchTool) HTTP $code")
+                        return@withContext when (code) {
+                            400 -> BAD_REQUEST
+                            404, 429, 503 -> RETRY_NEXT
+                            else -> REJECTED
+                        }
+                    }
+                    GeminiResponseParser.parseApiEnvelope(raw) ?: RETRY_NEXT
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            MyCarLog.w("gemini: $candidate request failed: ${e.message}")
+            NETWORK_ERROR
+        }
     }
 
     private suspend fun synthesizeSpeech(text: String): GeminiResponseParser.AudioInlineData? {
@@ -683,8 +805,30 @@ object GeminiBrain {
             }
             GeminiResponseParser.ActionType.PLAY_MEDIA -> {
                 if (reply.target.isNotBlank()) {
+                    playMediaQuery(context, navigator, reply.target)
+                }
+            }
+            GeminiResponseParser.ActionType.SEARCH_VIDEO -> {
+                if (reply.target.isNotBlank()) {
+                    val url = if (reply.target.startsWith("http://") || reply.target.startsWith("https://")) {
+                        reply.target
+                    } else {
+                        "https://m.youtube.com/results?search_query=" + Uri.encode(reply.target)
+                    }
                     withContext(Dispatchers.Main) {
-                        AssistantCommands.handle(context, navigator, frame, "play ${reply.target}")
+                        CinemaAsks.send(CinemaAsks.Page(url, SystemClock.elapsedRealtime(), agreed = true))
+                    }
+                }
+            }
+            GeminiResponseParser.ActionType.SEARCH_WEB -> {
+                if (reply.target.isNotBlank()) {
+                    val url = if (reply.target.startsWith("http://") || reply.target.startsWith("https://")) {
+                        reply.target
+                    } else {
+                        "https://www.google.com/search?q=" + Uri.encode(reply.target)
+                    }
+                    withContext(Dispatchers.Main) {
+                        BrowserRequests.open(navigator, url)
                     }
                 }
             }
@@ -692,6 +836,11 @@ object GeminiBrain {
                 withContext(Dispatchers.Main) {
                     CarServices.media.pause()
                     VoiceFocus.afterRelease(CarServices.media.pauseLater())
+                    CinemaNow.pause?.invoke()
+                    val pip = CinemaPip.session.value
+                    if (pip is PipSession.Media && pip.playback.playing) {
+                        CinemaPip.togglePlayPause()
+                    }
                 }
             }
             GeminiResponseParser.ActionType.RESUME_MEDIA -> {
@@ -708,15 +857,166 @@ object GeminiBrain {
             }
             GeminiResponseParser.ActionType.OPEN_APP -> {
                 if (reply.target.isNotBlank()) {
+                    openAppOrScreen(context, navigator, frame, reply.target)
+                }
+            }
+            GeminiResponseParser.ActionType.CALL -> {
+                if (reply.target.isNotBlank()) {
                     withContext(Dispatchers.Main) {
-                        AssistantCommands.handle(context, navigator, frame, "open ${reply.target}")
+                        AssistantCommands.executeEnglish(context, navigator, frame, "call ${reply.target}")
                     }
+                }
+            }
+            GeminiResponseParser.ActionType.STOP_NAVIGATION -> {
+                withContext(Dispatchers.Main) { CarServices.nav.stopNavigating() }
+            }
+        }
+    }
+
+    private suspend fun playMediaQuery(context: Context, navigator: CarNavigator, rawQuery: String) {
+        val query = rawQuery.trim()
+        if (query.isEmpty()) return
+        val media = CarServices.media
+        val playedOnMedia = withContext(Dispatchers.Main) {
+            val phase = media.phase.value
+            val readyNow = phase == CarMedia.Phase.READY && (media.canSearchLibrary || media.now.value.canSearch)
+            if (readyNow) {
+                media.playBestMatch(query)
+                navigator.media()
+                return@withContext true
+            }
+            if ((media.appLabel == null || phase == CarMedia.Phase.IDLE || phase == CarMedia.Phase.REJECTED) &&
+                CarServices.reopenLastMedia()
+            ) {
+                navigator.media()
+                withTimeoutOrNull(MEDIA_CONNECT_WAIT_MS) {
+                    while (media.phase.value != CarMedia.Phase.READY ||
+                        (!media.canSearchLibrary && !media.now.value.canSearch)
+                    ) delay(200)
+                }
+                if (media.canSearchLibrary || media.now.value.canSearch) {
+                    media.playBestMatch(query)
+                    return@withContext true
+                }
+            }
+            false
+        }
+        if (playedOnMedia) return
+
+        val enabledWeb = WebMusic.enabled().filter { it.search != null }
+        val foldedQuery = foldAccent(query)
+        val matchedService = enabledWeb.firstOrNull { foldedQuery.contains(foldAccent(it.name)) } ?: enabledWeb.firstOrNull()
+        if (matchedService != null) {
+            withContext(Dispatchers.Main) {
+                CarServices.openMedia(WebMusic.mediaApp(context, matchedService))
+                navigator.media()
+                WebMusicPlayer.search(matchedService, query)
+            }
+            return
+        }
+
+        val ytUrl = "https://m.youtube.com/results?search_query=" + Uri.encode(query)
+        withContext(Dispatchers.Main) {
+            CinemaAsks.send(CinemaAsks.Page(ytUrl, SystemClock.elapsedRealtime(), agreed = true))
+        }
+    }
+
+    private suspend fun openAppOrScreen(
+        context: Context,
+        navigator: CarNavigator,
+        frame: CarEnvironment.Frame,
+        rawTarget: String,
+    ) {
+        val folded = foldAccent(rawTarget)
+        val openedScreen = withContext(Dispatchers.Main) {
+            when {
+                folded in setOf("home", "trang chu", "man hinh chinh") -> {
+                    navigator.home(); true
+                }
+                folded in setOf("apps", "ung dung", "all apps") -> {
+                    navigator.apps(); true
+                }
+                folded in setOf("dashboard", "bang dieu khien") -> {
+                    navigator.dashboard(); true
+                }
+                folded in setOf("settings", "cai dat", "thiet lap") -> {
+                    navigator.settings(); true
+                }
+                folded in setOf("phone", "dialer", "dien thoai") -> {
+                    BuiltInApps.Phone.open(navigator); true
+                }
+                folded in setOf("messages", "tin nhan", "thong bao", "notifications") -> {
+                    navigator.dashboard(); true
+                }
+                folded in setOf("browser", "web", "trinh duyet") -> {
+                    BuiltInApps.Web.open(navigator); true
+                }
+                folded in setOf("cinema", "rap phim", "phim") -> {
+                    BuiltInApps.Cinema.open(navigator); true
+                }
+                folded in setOf("weather", "thoi tiet") -> {
+                    navigator.weather(); true
+                }
+                folded in setOf("music", "media", "nhac") -> {
+                    if (CarServices.mediaApp.value != null || CarServices.reopenLastMedia(autoplay = false)) {
+                        navigator.media(); true
+                    } else {
+                        false
+                    }
+                }
+                folded in setOf("screen sharing", "shizuku", "ung dung dien thoai") -> {
+                    BuiltInApps.ScreenSharing.open(navigator); true
+                }
+                else -> false
+            }
+        }
+        if (openedScreen) return
+
+        val cinemaSite = Cinema.sites.value.firstOrNull { site ->
+            val sn = foldAccent(site.name)
+            val sh = foldAccent(site.host)
+            sn == folded || (folded.length >= 3 && (sn.contains(folded) || sh.contains(folded)))
+        }
+        if (cinemaSite != null) {
+            withContext(Dispatchers.Main) {
+                CinemaAsks.send(CinemaAsks.Page(cinemaSite.url, SystemClock.elapsedRealtime(), agreed = true))
+            }
+            return
+        }
+
+        val reply = withContext(Dispatchers.Main) {
+            AssistantCommands.executeEnglish(context, navigator, frame, "open $rawTarget")
+        }
+        if (!AssistantCommands.missed(reply)) return
+
+        if (ShizukuHelper.status(context) == ShizukuHelper.Status.READY) {
+            val matchedPkg = withContext(Dispatchers.IO) {
+                val pm = context.packageManager
+                val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                val resolved = pm.queryIntentActivities(intent, 0)
+                resolved.firstOrNull { foldAccent(it.loadLabel(pm).toString()) == folded }?.activityInfo?.packageName
+                    ?: if (folded.length >= 3) {
+                        resolved.firstOrNull { foldAccent(it.loadLabel(pm).toString()).contains(folded) }?.activityInfo?.packageName
+                    } else {
+                        null
+                    }
+            }
+            if (matchedPkg != null) {
+                withContext(Dispatchers.Main) {
+                    BuiltInApps.ScreenSharing.open(navigator)
+                    ShizukuVirtualDisplay.openInSlot(context, ShizukuVirtualDisplay.Slot.PRIMARY, matchedPkg) {}
                 }
             }
         }
     }
 
-    private fun buildRequestJson(systemPrompt: String, heard: String): String = buildString {
+    private fun foldAccent(s: String): String =
+        Normalizer.normalize(s.lowercase(Locale.ROOT).trim(), Normalizer.Form.NFD)
+            .replace(MARKS, "")
+            .replace('đ', 'd')
+            .replace('Đ', 'd')
+
+    private fun buildRequestJson(systemPrompt: String, heard: String, withSearchTool: Boolean): String = buildString {
         append("{\"system_instruction\":{\"parts\":[{\"text\":")
         append(GeminiResponseParser.jsonQuote(systemPrompt))
         append("}]},\"contents\":[")
@@ -729,7 +1029,13 @@ object GeminiBrain {
         }
         append("{\"role\":\"user\",\"parts\":[{\"text\":")
         append(GeminiResponseParser.jsonQuote(heard))
-        append("}]}],\"generationConfig\":{\"temperature\":0.4,\"responseMimeType\":\"application/json\"}}")
+        append("}]}],")
+        if (withSearchTool) {
+            append("\"tools\":[{\"google_search\":{}}],")
+            append("\"generationConfig\":{\"temperature\":0.4}}")
+        } else {
+            append("\"generationConfig\":{\"temperature\":0.4,\"responseMimeType\":\"application/json\"}}")
+        }
     }
 
     private fun buildSystemPrompt(context: Context, heard: String): String {
@@ -743,11 +1049,18 @@ object GeminiBrain {
         return """
 You are MyCar's concise in-car voice assistant.
 Always reply in language "$lang". Always reply in natural Vietnamese ("vi") when language is "vi" or the driver spoke Vietnamese; never reply in Chinese unless the driver explicitly spoke Chinese.
+Use Google Search whenever the driver asks for real-time facts, news, prices, weather forecasts, or nearby places/addresses (using the car's GPS coordinates when relevant).
 Keep "speech" short (1-3 spoken sentences, no markdown, friendly for driving).
-Always output valid JSON with exactly these fields:
-{"speech":"spoken answer","action":"none|navigate|play_media|pause_media|resume_media|next_track|previous_track|open_app","target":"destination/song/app or empty string"}
-Use "navigate" with a clear place/address query when the driver asks to find or go to a place.
-Use "speech" to summarize notifications when asked about recent Zalo/Messenger/SMS messages.
+Output ONLY a single raw JSON object (no markdown fences, no extra prose):
+{"speech":"concise spoken reply","action":"none|navigate|play_media|search_video|search_web|pause_media|resume_media|next_track|previous_track|open_app|call|stop_navigation","target":"query/place/song/url/app/contact or empty"}
+Action rules:
+- "navigate": driver wants directions or to find/go to a physical place/address ("target" = specific place name or address).
+- "play_media": driver wants to play/listen to a song, artist, or music genre ("target" = song/artist query).
+- "search_video": driver wants to watch or search a video/YouTube/TV ("target" = search query or video URL).
+- "search_web": driver explicitly asks to open a website or search on the browser screen ("target" = URL or search query). For factual questions (prices, weather, news, sports), answer directly in "speech" using Google Search with action "none".
+- "open_app": driver wants to open an app or car screen ("target" = app or screen name).
+- "call": driver wants to call a contact or phone number ("target" = contact name or number).
+- "pause_media" / "resume_media" / "next_track" / "previous_track" / "stop_navigation": transport and route controls.
 
 Live car context:
 $ctxBlock
@@ -781,6 +1094,23 @@ $ctxBlock
         if (now.title.isNotBlank()) {
             appendLine("Now playing: ${now.title} - ${now.artist} (${if (now.playing) "playing" else "paused"})")
         }
+        appendLine("Car screens: Home, Apps, Dashboard, Settings, Phone, Browser, Cinema, Weather, Media, ScreenSharing")
+        val webMusicNames = WebMusic.enabled().map { it.name }
+        if (webMusicNames.isNotEmpty()) {
+            appendLine("Enabled WebMusic: ${webMusicNames.joinToString(", ")}")
+        }
+        val cinemaNames = Cinema.sites.value.take(8).map { it.name }
+        if (cinemaNames.isNotEmpty()) {
+            appendLine("Cinema sites: ${cinemaNames.joinToString(", ")}")
+        }
+        val shizukuPkgs = ShizukuHelper.selectedApps.value
+        if (shizukuPkgs.isNotEmpty()) {
+            val pm = context.packageManager
+            val labels = shizukuPkgs.take(12).mapNotNull { pkg ->
+                runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+            }
+            if (labels.isNotEmpty()) appendLine("Shizuku apps: ${labels.joinToString(", ")}")
+        }
         val recentNotifs = CarNotifications.history.value.take(8)
         if (recentNotifs.isNotEmpty()) {
             appendLine("Recent notifications (newest first):")
@@ -799,5 +1129,8 @@ $ctxBlock
         }
     }
 
+    private val RETRY_NEXT = Any()
+    private val BAD_REQUEST = Any()
     private val REJECTED = Any()
+    private val NETWORK_ERROR = Any()
 }

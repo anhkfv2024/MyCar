@@ -115,4 +115,55 @@ class GeminiResponseParserTest {
         assertEquals(GeminiResponseParser.ActionType.NAVIGATE, reply.action)
         assertEquals("Hồ Hoàn Kiếm", reply.target)
     }
+
+    @Test
+    fun parseApiEnvelopeSkipsThoughtPartsInMultiPartResponse() {
+        val body = """
+            {
+              "candidates": [{
+                "content": {
+                  "parts": [
+                    {
+                      "thought": true,
+                      "text": "The driver wants to watch karaoke on YouTube."
+                    },
+                    {
+                      "text": "{\"speech\":\"Đang tìm video karaoke trên YouTube.\",\"action\":\"search_video\",\"target\":\"karaoke bolero\"}"
+                    }
+                  ]
+                }
+              }]
+            }
+        """.trimIndent()
+
+        val reply = GeminiResponseParser.parseApiEnvelope(body)
+        assertNotNull(reply)
+        assertEquals("Đang tìm video karaoke trên YouTube.", reply!!.speech)
+        assertEquals(GeminiResponseParser.ActionType.SEARCH_VIDEO, reply.action)
+        assertEquals("karaoke bolero", reply.target)
+    }
+
+    @Test
+    fun parseModelTextExtractsEmbeddedJsonFromProseAndFences() {
+        val raw = """
+            I looked up the current weather for Da Nang.
+            ```json
+            {"speech":"Đà Nẵng hôm nay nắng nhẹ 28 độ.","action":"search_web","target":"https://www.google.com/search?q=thoi+tiet+da+nang"}
+            ```
+        """.trimIndent()
+
+        val reply = GeminiResponseParser.parseModelText(raw)
+        assertNotNull(reply)
+        assertEquals("Đà Nẵng hôm nay nắng nhẹ 28 độ.", reply!!.speech)
+        assertEquals(GeminiResponseParser.ActionType.SEARCH_WEB, reply.action)
+        assertEquals("https://www.google.com/search?q=thoi+tiet+da+nang", reply.target)
+    }
+
+    @Test
+    fun actionTypeFromWireSupportsNewActions() {
+        assertEquals(GeminiResponseParser.ActionType.SEARCH_VIDEO, GeminiResponseParser.ActionType.fromWire("search_youtube"))
+        assertEquals(GeminiResponseParser.ActionType.SEARCH_WEB, GeminiResponseParser.ActionType.fromWire("google_search"))
+        assertEquals(GeminiResponseParser.ActionType.CALL, GeminiResponseParser.ActionType.fromWire("phone_call"))
+        assertEquals(GeminiResponseParser.ActionType.STOP_NAVIGATION, GeminiResponseParser.ActionType.fromWire("cancel_route"))
+    }
 }
