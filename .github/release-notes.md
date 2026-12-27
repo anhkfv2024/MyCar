@@ -1,16 +1,14 @@
-# myCar v1.2.7
+# myCar v1.2.8
 
-Bản sửa lỗi tập trung vào **tự động phát nhạc khi khởi động / nút Phát WebMusic** và **đọc tin nhắn đến, kết quả tìm kiếm bằng tiếng Việt**.
+Bản cập nhật bổ sung **nhận diện giọng nói online bằng Gemini (tự động fallback về offline khi mất mạng)** và **hoàn thiện dịch `strings_smart.xml` cho đầy đủ 10 ngôn ngữ**.
 
-## Sửa lỗi & Cải tiến
-- **Tự phát nhạc khi khởi động & bấm Phát trên WebMusic:**
-  - `CarServices.autoplayIfDue()` gọi thẳng `media.play()` thay vì `media.togglePlay()`, tránh gửi nhầm lệnh tạm dừng khi trình phát đang ở trạng thái buffering.
-  - Bổ sung fallback bấm nút Phát đang hiển thị (bỏ qua nút Tạm dừng) và xử lý Promise `el.play()` trong `WebMusicScripts` cho các dịch vụ không có selector player bar riêng (YouTube Music, Zing MP3, NhacCuaTui, Apple Music, Deezer, SoundCloud, TIDAL, Qobuz).
-  - Cho phép thao tác bấm Phát thủ công trong `WebMusicPage` tự thử lại ngắn hạn khi trang vừa tải xong chưa kịp gắn script hoặc nút điều khiển.
-- **Đọc tin nhắn đến & phản hồi TTS đúng tiếng Việt:**
-  - `CarAssistant` dùng ngôn ngữ giao diện ứng dụng (`VoiceLanguages.current`) làm ngôn ngữ dự phòng cho TTS thay vì phụ thuộc vào việc đã tải model nhận diện giọng nói offline (`VoiceLanguages.effective`).
-  - `VoiceReply` và `GeminiBrain` tạo câu đọc tin nhắn đến ("… nói: …", "Cuộc gọi nhỡ từ …") và thông báo lỗi theo đúng ngôn ngữ đã chọn của ứng dụng.
-  - `TtsLocaleHelper.detectReplyLanguage` nhận diện từ khóa tiếng Việt không phụ thuộc `fallback == ZH`, tránh rơi nhầm về giọng đọc tiếng Anh.
+## Tính năng & Cải tiến
+- **Nhận diện giọng nói Online bằng Gemini + Fallback Offline:**
+  - `SpeechEngine` bổ sung hook `onlineTranscriber`: khi thu âm xong đoạn có tiếng nói, ứng dụng thử chuyển giọng nói thành văn bản qua Gemini trước (`GeminiBrain.transcribeAudio`, gửi WAV 16 kHz mono qua `inline_data`).
+  - Giữ dấu tiếng Việt, tên đường, tên ứng dụng và tên bài hát chính xác hơn khi có mạng & khóa API Gemini.
+  - Khi mất mạng, tắt Gemini hoặc gặp lỗi API, hệ thống tự động fallback mượt mà về model offline (`Whisper small` / `Parakeet` / `Canary` / `Kroko`).
+- **Hoàn thiện đa ngôn ngữ cho `strings_smart.xml`:**
+  - Dịch đầy đủ cho 8 locale còn lại (`de`, `el`, `es`, `fr`, `it`, `pt`, `ru`, `zh`), đồng bộ với `en` và `vi` (đã qua `python3 tools/check_strings.py`).
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.6` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.7` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.

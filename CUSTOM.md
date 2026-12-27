@@ -5,7 +5,7 @@ Concise map for token-efficient sessions. Keep updated when features or releases
 ## Project & Branch
 - **Fork:** `https://github.com/anhkfv2024/MyCar` (upstream `sirionero/mycar`, AGPL-3.0 — keep `ui/AboutLinks.kt` `SOURCE` pointing upstream).
 - **Active branch:** `custom/youtube-signin-vi` (**never** commit or push to `main`).
-- **Latest release:** `v1.2.7` (`versionCode = 70` in `app/build.gradle.kts`).
+- **Latest release:** `v1.2.8` (`versionCode = 71` in `app/build.gradle.kts`).
 
 ## Token-Efficiency Rules
 - **NEVER read `CLAUDE.md` (283 KB) in full.** Use `rg -n` and ranged `view_file` (`StartLine`–`EndLine`) on large files.
@@ -58,6 +58,6 @@ All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
 - Cinema floating PiP: `car/CinemaPip.kt` (rebinds WebView callbacks, resets field focus tracking on expand, rebuilds WebView when VirtualDisplay changes across Car Preview restarts, and pins `<video>` to 100% viewport).
 - Vietnamese Telex/VNI: `car/VietnameseIme.kt`, `CarKeyboard.kt`.
 - Floating/karaoke lyrics: `car/LyricsOverlay.kt`, `MediaScreen.kt`.
-- Gemini assistant: `car/GeminiBrain.kt` (key, **Automatic** live `/v1beta/models` discovery/failover, Google Search grounding with JSON-mode 400 fallback, thought-part JSON parsing, expanded actions `search_video`/`search_web`/`call`/`stop_navigation`/bilingual app+Cinema+WebMusic+Shizuku dispatch, and AI reply voice mode in Settings > Assistant; car quick pickers in `CarSettingsScreen.kt`; `BrowserRequests` in `WebApp.kt`/`CarApps.kt`). Strings in `strings_smart.xml` (non-vi locales use English text, to translate).
+- Gemini assistant: `car/GeminiBrain.kt` (key, **Automatic** live `/v1beta/models` discovery/failover, online PCM-WAV audio STT via `SpeechEngine.onlineTranscriber` with seamless offline fallback, Google Search grounding with JSON-mode 400 fallback, thought-part JSON parsing, expanded actions `search_video`/`search_web`/`call`/`stop_navigation`/bilingual app+Cinema+WebMusic+Shizuku dispatch, and AI reply voice mode in Settings > Assistant; car quick pickers in `CarSettingsScreen.kt`; `BrowserRequests` in `WebApp.kt`/`CarApps.kt`). Strings in `strings_smart.xml` translated across all 10 locales.
 - Smart local TTS & reply language detection: `speech/TtsLocaleHelper.kt`, `speech/VoiceLanguages.kt` (avoids Chinese OEM TTS engines reading Vietnamese/English replies; switches to Google TTS when installed, falls back to Gemini TTS).
 - Tests: `notify/LocationLinkExtractorTest.kt`, `car/VietnameseImeTest.kt`, `car/GeminiResponseParserTest.kt`, `speech/TtsLocaleHelperTest.kt`.
