@@ -4,15 +4,19 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,6 +95,8 @@ internal fun WebApp(content: String, tile: WebTile?) {
     val ring = String.format("#%06X", MaterialTheme.colorScheme.primary.toArgb() and 0xFFFFFF)
     var web by remember { mutableStateOf<WebView?>(null) }
     var fieldText by remember { mutableStateOf<String?>(null) }
+    var fullScreen by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
+    var zoomFill by remember { mutableStateOf(false) }
     // A new web view after the web engine's page process died (see LoggingClient.onRenderProcessGone).
     var generation by remember { mutableIntStateOf(0) }
     // Opened full screen, for a video or a radio maybe: its sound reaches the car only through the
@@ -103,15 +109,31 @@ internal fun WebApp(content: String, tile: WebTile?) {
         }
     }
 
+    LaunchedEffect(web, zoomFill) {
+        val view = web ?: return@LaunchedEffect
+        view.evaluateJavascript(if (zoomFill) ENTER_ZOOM_FILL_JS else EXIT_ZOOM_FILL_JS, null)
+    }
+
     DisposableEffect(web, tile) {
         if (tile != null) return@DisposableEffect onDispose { }
         navigator.backInterceptor = {
             val view = web
-            if (view != null && view.canGoBack()) {
-                view.goBack()
-                true
-            } else {
-                false
+            val fs = fullScreen
+            when {
+                fs != null -> {
+                    fs.second.onCustomViewHidden()
+                    fullScreen = null
+                    true
+                }
+                zoomFill -> {
+                    zoomFill = false
+                    true
+                }
+                view != null && view.canGoBack() -> {
+                    view.goBack()
+                    true
+                }
+                else -> false
             }
         }
         // The car taking its speakers back for good (the radio): a page's radio or video pauses, as
@@ -120,15 +142,16 @@ internal fun WebApp(content: String, tile: WebTile?) {
         if (pause != null) CinemaNow.pause = pause
         onDispose {
             navigator.backInterceptor = null
+            fullScreen?.second?.onCustomViewHidden()
             if (pause != null && CinemaNow.pause === pause) CinemaNow.pause = null
         }
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (tile == null) {
+        if (tile == null && fullScreen == null) {
             // Back steps through the page's history first (the interceptor above), then leaves.
             ScreenHeader(stringResource(R.string.car_web_title), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-        } else if (tile.showBar) {
+        } else if (tile != null && tile.showBar && fullScreen == null) {
             TileBar(
                 tile.title ?: stringResource(R.string.car_web_title),
                 onBack = { web?.takeIf { it.canGoBack() }?.goBack() },
@@ -153,13 +176,25 @@ internal fun WebApp(content: String, tile: WebTile?) {
                             setInitialScale(0)
                             // A new page (a search sent, a link): the field typed in went with the old one,
                             // which the engine doesn't say, and the keyboard stayed over the results.
-                            webViewClient = LoggingClient(ring, onNewPage = { fieldText = null }) {
+                            webViewClient = LoggingClient(ring, onNewPage = {
+                                fieldText = null
+                                zoomFill = false
+                            }) {
                                 web = null
                                 fieldText = null
+                                fullScreen = null
+                                zoomFill = false
                                 generation++
                             }
-                            // A page asking for the phone's location: the driver answers on the car's screen (WebLocation).
-                            webChromeClient = WebLocationChrome(context)
+                            // A page asking for the phone's location or video fullscreen (WebLocation).
+                            webChromeClient = WebLocationChrome(
+                                context,
+                                onShowCustom = { view, cb ->
+                                    fullScreen?.second?.onCustomViewHidden()
+                                    fullScreen = view to cb
+                                },
+                                onHideCustom = { fullScreen = null },
+                            )
                             addJavascriptInterface(
                                 FieldFocusBridge(onFocus = { fieldText = it }, onBlur = { fieldText = null }),
                                 "MyCarField",
@@ -186,6 +221,18 @@ internal fun WebApp(content: String, tile: WebTile?) {
                     },
                 )
             }
+            fullScreen?.let { (view, _) ->
+                AndroidView(
+                    modifier = Modifier.fillMaxSize().background(Color.Black),
+                    factory = { ctx ->
+                        FrameLayout(ctx).apply {
+                            (view.parent as? ViewGroup)?.removeView(view)
+                            addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        }
+                    },
+                    onRelease = { it.removeAllViews() },
+                )
+            }
             if (tile != null && !tile.showBar) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -201,7 +248,17 @@ internal fun WebApp(content: String, tile: WebTile?) {
                             Modifier
                                 .size(32.dp)
                                 .combinedClickable(
-                                    onClick = { web?.takeIf { it.canGoBack() }?.goBack() },
+                                    onClick = {
+                                        val fs = fullScreen
+                                        when {
+                                            fs != null -> {
+                                                fs.second.onCustomViewHidden()
+                                                fullScreen = null
+                                            }
+                                            zoomFill -> zoomFill = false
+                                            else -> web?.takeIf { it.canGoBack() }?.goBack()
+                                        }
+                                    },
                                     onLongClick = tile.onHold,
                                 ),
                             contentAlignment = Alignment.Center,
@@ -213,20 +270,29 @@ internal fun WebApp(content: String, tile: WebTile?) {
                                 modifier = Modifier.size(16.dp),
                             )
                         }
-                        tile.onOpenFull?.let { openFull ->
-                            Box(
-                                Modifier
-                                    .size(32.dp)
-                                    .combinedClickable(onClick = openFull, onLongClick = tile.onHold),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    painterResource(R.drawable.sym_open_in_full),
-                                    contentDescription = tile.title ?: stringResource(R.string.car_web_title),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
+                        Box(
+                            Modifier
+                                .size(32.dp)
+                                .combinedClickable(
+                                    onClick = {
+                                        val fs = fullScreen
+                                        if (fs != null) {
+                                            fs.second.onCustomViewHidden()
+                                            fullScreen = null
+                                        } else {
+                                            zoomFill = !zoomFill
+                                        }
+                                    },
+                                    onLongClick = tile.onHold,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.sym_open_in_full),
+                                contentDescription = tile.title ?: stringResource(R.string.car_web_title),
+                                tint = if (zoomFill || fullScreen != null) MaterialTheme.colorScheme.primary else Color.White,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }
@@ -462,5 +528,47 @@ internal const val FOCUS_TRACKING_JS = """
             var el = fieldOf(e);
             if (el !== shown && isEditable(el) && deepActive() === el) report(el);
         }, true);
+    })();
+"""
+
+private const val ENTER_ZOOM_FILL_JS = """
+    (function() {
+        var videos = document.querySelectorAll('video');
+        if (!videos.length) return;
+        var best = videos[0];
+        for (var i = 1; i < videos.length; i++) {
+            var score = (videos[i].videoWidth * videos[i].videoHeight) || (videos[i].clientWidth * videos[i].clientHeight);
+            var bestScore = (best.videoWidth * best.videoHeight) || (best.clientWidth * best.clientHeight);
+            if (score > bestScore) best = videos[i];
+        }
+        var old = document.getElementById('__mycar_zoom_css');
+        if (old) old.remove();
+        var prev = document.querySelectorAll('[data-mycar-zoom-keep]');
+        for (var j = 0; j < prev.length; j++) prev[j].removeAttribute('data-mycar-zoom-keep');
+        var el = best;
+        while (el && el !== document.body && el !== document.documentElement) {
+            el.setAttribute('data-mycar-zoom-keep', '1');
+            el = el.parentElement;
+        }
+        var st = document.createElement('style');
+        st.id = '__mycar_zoom_css';
+        st.textContent =
+            'html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; overflow: hidden !important; background: #000 !important; transform: none !important; contain: none !important; } ' +
+            'body *:not([data-mycar-zoom-keep]) { visibility: hidden !important; } ' +
+            '[data-mycar-zoom-keep] { visibility: visible !important; position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; filter: none !important; backdrop-filter: none !important; perspective: none !important; contain: none !important; will-change: auto !important; overflow: hidden !important; background: #000 !important; } ' +
+            'video[data-mycar-zoom-keep] { z-index: 2147483647 !important; object-fit: cover !important; }';
+        (document.head || document.documentElement).appendChild(st);
+        if (best.paused && best.readyState >= 1) {
+            try { best.play().catch(function(){}); } catch (e) {}
+        }
+    })();
+"""
+
+private const val EXIT_ZOOM_FILL_JS = """
+    (function() {
+        var st = document.getElementById('__mycar_zoom_css');
+        if (st) st.remove();
+        var kept = document.querySelectorAll('[data-mycar-zoom-keep]');
+        for (var i = 0; i < kept.length; i++) kept[i].removeAttribute('data-mycar-zoom-keep');
     })();
 """

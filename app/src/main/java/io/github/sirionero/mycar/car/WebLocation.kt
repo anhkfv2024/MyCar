@@ -111,9 +111,21 @@ object WebLocation {
  * The browser's chrome client (WebApp): only the location question, as Cinema's has it (CinemaChrome).
  * Every other call does what the web engine does with a chrome client that doesn't take it.
  */
-internal class WebLocationChrome(private val context: Context) : android.webkit.WebChromeClient() {
+internal class WebLocationChrome(
+    private val context: Context,
+    private val onShowCustom: ((android.view.View, CustomViewCallback) -> Unit)? = null,
+    private val onHideCustom: (() -> Unit)? = null,
+) : android.webkit.WebChromeClient() {
     override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) =
         WebLocation.ask(context, origin, callback)
 
     override fun onGeolocationPermissionsHidePrompt() = WebLocation.withdraw()
+
+    override fun onShowCustomView(view: android.view.View, callback: CustomViewCallback) {
+        onShowCustom?.invoke(view, callback) ?: super.onShowCustomView(view, callback)
+    }
+
+    override fun onHideCustomView() {
+        onHideCustom?.invoke() ?: super.onHideCustomView()
+    }
 }

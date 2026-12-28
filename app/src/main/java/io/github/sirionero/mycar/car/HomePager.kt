@@ -506,9 +506,13 @@ private fun PagePart(
     }
 }
 
+/** Any Android Auto templated car app (including navigation apps like Vietmap Live) can sit in a Home page part. */
+internal val Entry.fitsOnHomePage: Boolean
+    get() = template != null && componentId != null
+
 /** The car app [content] names, if it's one that can sit in a part of a page. */
 internal fun carAppIn(content: String?, entries: List<Entry>): TemplateApp? =
-    content?.let { id -> entries.find { it.componentId == id && it.fitsBesideMap }?.template }
+    content?.let { id -> entries.find { it.componentId == id && it.fitsOnHomePage }?.template }
 
 /** What a part holds, in a word or two, for the card that covers it while the page is changed. */
 @Composable
@@ -1057,7 +1061,7 @@ private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Uni
     val otherApp = page.slots.withIndex().firstOrNull { (i, id) -> i != slot && carAppIn(id, entries) != null }?.value
     // One game plays at a time: Games once on a page.
     val otherGames = page.slots.withIndex().any { (i, id) -> i != slot && id == PageContent.GAMES }
-    val apps = entries.filter { it.fitsBesideMap && it.template != null && it.componentId != null }
+    val apps = entries.filter { it.fitsOnHomePage }
         .sortedBy { it.label.lowercase() }
     val scheme = MaterialTheme.colorScheme
     Box(

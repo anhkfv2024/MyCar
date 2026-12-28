@@ -46,7 +46,7 @@ import io.github.sirionero.mycar.car.PageContent
 import io.github.sirionero.mycar.car.PageLayout
 import io.github.sirionero.mycar.car.SHIZUKU_PREFIX
 import io.github.sirionero.mycar.car.carAppIn
-import io.github.sirionero.mycar.car.fitsBesideMap
+import io.github.sirionero.mycar.car.fitsOnHomePage
 import io.github.sirionero.mycar.car.label
 import io.github.sirionero.mycar.car.moved
 import io.github.sirionero.mycar.car.partName
@@ -247,7 +247,7 @@ private fun PartDialog(page: HomePage, slot: Int, entries: List<Entry>, onPick: 
     val otherApp = page.slots.withIndex().firstOrNull { (i, id) -> i != slot && carAppIn(id, entries) != null }?.value
     // One game plays at a time: Games once on a page.
     val otherGames = page.slots.withIndex().any { (i, id) -> i != slot && id == PageContent.GAMES }
-    val apps = entries.filter { it.fitsBesideMap && it.template != null && it.componentId != null }
+    val apps = entries.filter { it.fitsOnHomePage }
         .sortedBy { it.label.lowercase() }
     val shizukuApps = rememberShizukuEntries()
     val appNames = apps.map { it.shownLabel }
