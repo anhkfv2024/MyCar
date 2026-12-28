@@ -387,6 +387,8 @@ private fun PagePart(
     modifier: Modifier,
 ) {
     val loaded by LauncherCache.state.collectAsState()
+    val navigator = LocalCarNavigator.current
+    val shizukuApps = rememberShizukuEntries()
     Box(modifier) {
         val fill = Modifier.fillMaxSize()
         when (val shown = withPlanciaInside(content, entries)) {
@@ -395,6 +397,15 @@ private fun PagePart(
             PageContent.WEATHER -> WeatherWidget(onEdit, fill)
             PageContent.AGENDA -> AgendaWidget(onEdit, fill)
             PageContent.BROWSER -> BrowserPart(inView, onEdit, keyboard, fill)
+            PageContent.YOUTUBE -> BrowserPart(inView, onEdit, keyboard, fill, startUrl = "https://m.youtube.com")
+            PageContent.CINEMA -> ShortcutPart(
+                label = stringResource(R.string.car_dashboard_shortcut_cinema),
+                icon = null,
+                modifier = fill,
+                onHold = onEdit,
+                onClick = { BuiltInApps.Cinema.open(navigator) },
+                builtInId = BuiltInApps.Cinema.id,
+            )
             // Plancia isn't on the browse connection: it shows whenever its page is in view.
             PageContent.PLANCIA ->
                 if (entries.any { it.builtIn == BuiltInApps.Plancia }) PlanciaPart(inView, onEdit, fill)
@@ -402,9 +413,18 @@ private fun PagePart(
             // Plays only on the page in view and settled: out of view it waits, paused, as its picture.
             PageContent.GAMES -> GamesPart(runs = inView && !editing, onHold = onEdit, modifier = fill)
             else -> {
+                val shizukuPkg = shown.removePrefix(SHIZUKU_PREFIX).takeIf { shown.startsWith(SHIZUKU_PREFIX) }
+                val shizukuEntry = shizukuPkg?.let { pkg -> shizukuApps.find { it.shizukuPackage == pkg } ?: shizukuEntryFor(shown) }
                 val entry = entries.find { it.componentId == shown }
                 val app = carAppIn(shown, entries)
                 when {
+                    shizukuEntry != null && shizukuPkg != null -> ShortcutPart(
+                        label = shizukuEntry.shownLabel,
+                        icon = shizukuEntry.icon,
+                        modifier = fill,
+                        onHold = onEdit,
+                        onClick = { launchShizukuApp(shizukuPkg, navigator) },
+                    )
                     entry != null && app != null -> AppPart(entry, app, runs, onEdit, fill)
                     // Still being looked for: the phone's apps are scanned as the car connects.
                     loaded == null -> WidgetCard(onClick = null, onHold = onEdit, modifier = fill) { }
@@ -422,13 +442,21 @@ internal fun carAppIn(content: String?, entries: List<Entry>): TemplateApp? =
 
 /** What a part holds, in a word or two, for the card that covers it while the page is changed. */
 @Composable
-internal fun partName(content: String?, entries: List<Entry>): String = when (content) {
-    null -> stringResource(R.string.car_pages_nothing_yet)
-    PageContent.WEATHER -> stringResource(R.string.car_weather_title)
-    PageContent.AGENDA -> stringResource(R.string.car_pages_agenda)
-    PageContent.BROWSER -> stringResource(R.string.car_apps_browser)
-    PageContent.PLANCIA -> "Plancia"
-    PageContent.GAMES -> stringResource(R.string.car_apps_games)
+internal fun partName(content: String?, entries: List<Entry>): String = when {
+    content == null -> stringResource(R.string.car_pages_nothing_yet)
+    content == PageContent.WEATHER -> stringResource(R.string.car_weather_title)
+    content == PageContent.AGENDA -> stringResource(R.string.car_pages_agenda)
+    content == PageContent.BROWSER -> stringResource(R.string.car_apps_browser)
+    content == PageContent.YOUTUBE -> "YouTube"
+    content == PageContent.CINEMA -> stringResource(R.string.car_dashboard_shortcut_cinema)
+    content == PageContent.PLANCIA -> "Plancia"
+    content == PageContent.GAMES -> stringResource(R.string.car_apps_games)
+    content.startsWith(SHIZUKU_PREFIX) -> {
+        val pkg = content.removePrefix(SHIZUKU_PREFIX)
+        rememberShizukuEntries().find { it.shizukuPackage == pkg }?.shownLabel
+            ?: shizukuEntryFor(content)?.shownLabel
+            ?: pkg
+    }
     else -> entries.find { it.componentId == withPlanciaInside(content, entries) }?.shownLabel ?: stringResource(R.string.car_pages_app_missing)
 }
 
@@ -515,22 +543,62 @@ internal fun AppPlaceholder(
     }
 }
 
+/** A glass tile inside a Home page that opens Cinema or a Shizuku app on tap. */
+@Composable
+private fun ShortcutPart(
+    label: String,
+    icon: ImageBitmap?,
+    modifier: Modifier,
+    onHold: () -> Unit,
+    onClick: () -> Unit,
+    builtInId: String? = null,
+) {
+    WidgetCard(onClick = onClick, onHold = onHold, modifier = modifier) {
+        Column(
+            Modifier.align(Alignment.Center).padding(MyCarSpace.L),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(MyCarSpace.M),
+        ) {
+            AppIcon(icon, builtInId, PlaceholderIcon)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /**
- * myCar's browser in a part of a page, on the start page set on the phone. Built the first time
- * its page is turned to, then kept: the first browser of a session holds up the whole car screen
- * for a few seconds as it starts, which must not happen as the car connects, and most drives
+ * myCar's browser in a part of a page, on the start page set on the phone (or [startUrl] for YouTube Web).
+ * Built the first time its page is turned to, then kept: the first browser of a session holds up the whole
+ * car screen for a few seconds as it starts, which must not happen as the car connects, and most drives
  * never turn to it.
  */
 @Composable
-private fun BrowserPart(inView: Boolean, onHold: () -> Unit, keyboard: MutableState<(@Composable () -> Unit)?>, modifier: Modifier) {
+private fun BrowserPart(
+    inView: Boolean,
+    onHold: () -> Unit,
+    keyboard: MutableState<(@Composable () -> Unit)?>,
+    modifier: Modifier,
+    startUrl: String? = null,
+) {
     var opened by remember { mutableStateOf(false) }
     LaunchedEffect(inView) { if (inView) opened = true }
     if (!opened) {
-        AppPlaceholder(stringResource(R.string.car_apps_browser), null, modifier, onHold, builtInId = BuiltInApps.Web.id)
+        AppPlaceholder(
+            if (startUrl != null) "YouTube" else stringResource(R.string.car_apps_browser),
+            null,
+            modifier,
+            onHold,
+            builtInId = if (startUrl != null) BuiltInApps.Cinema.id else BuiltInApps.Web.id,
+        )
         return
     }
     val context = LocalContext.current
-    val start = remember { ProjectedContent.resolve(context) }
+    val start = remember(startUrl) { startUrl ?: ProjectedContent.resolve(context) }
     val hold by rememberUpdatedState(onHold)
     val tile = remember(keyboard) { WebTile({ hold() }, keyboard) }
     // The web page may not keep to the panel's clip (see raisedPanel): its corners are painted over.
@@ -786,6 +854,7 @@ private fun BarButton(
 @Composable
 private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Unit, onClose: () -> Unit) {
     val entries = rememberAllEntries()
+    val shizukuApps = rememberShizukuEntries()
     val current = page.slots.getOrNull(slot)
     val otherApp = page.slots.withIndex().firstOrNull { (i, id) -> i != slot && carAppIn(id, entries) != null }?.value
     // One game plays at a time: Games once on a page.
@@ -842,6 +911,16 @@ private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Uni
                         AppIcon(null, BuiltInApps.Web.id, ChoiceIcon)
                     }
                 }
+                item {
+                    Choice("YouTube", current == PageContent.YOUTUBE, onClick = { onChoose(PageContent.YOUTUBE) }) {
+                        AppIcon(null, BuiltInApps.Cinema.id, ChoiceIcon)
+                    }
+                }
+                item {
+                    Choice(stringResource(R.string.car_dashboard_shortcut_cinema), current == PageContent.CINEMA, onClick = { onChoose(PageContent.CINEMA) }) {
+                        AppIcon(null, BuiltInApps.Cinema.id, ChoiceIcon)
+                    }
+                }
                 if (entries.any { it.builtIn == BuiltInApps.Plancia }) {
                     item {
                         Choice("Plancia", withPlanciaInside(current, entries) == PageContent.PLANCIA, onClick = { onChoose(PageContent.PLANCIA) }) {
@@ -857,6 +936,16 @@ private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Uni
                         onClick = { onChoose(PageContent.GAMES) },
                     ) {
                         AppIcon(null, BuiltInApps.Games.id, ChoiceIcon)
+                    }
+                }
+                items(shizukuApps, key = { SHIZUKU_PREFIX + it.shizukuPackage!! }) { app ->
+                    val id = SHIZUKU_PREFIX + app.shizukuPackage!!
+                    Choice(
+                        app.shownLabel,
+                        current == id,
+                        onClick = { onChoose(id) },
+                    ) {
+                        AppIcon(app.icon, null, ChoiceIcon)
                     }
                 }
                 items(apps, key = { it.componentId!! }) { app ->

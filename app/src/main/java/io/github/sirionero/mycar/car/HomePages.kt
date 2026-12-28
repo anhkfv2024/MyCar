@@ -62,6 +62,12 @@ internal object PageContent {
 
     /** Games, the game playing or the one played last, playable right there (see GamesPart). */
     const val GAMES = BUILT_IN_PREFIX + "games"
+
+    /** YouTube Web in myCar's own browser panel. */
+    const val YOUTUBE = BUILT_IN_PREFIX + "youtube"
+
+    /** Cinema shortcut inside a Home page tile (opens full Cinema with PiP). */
+    const val CINEMA = BUILT_IN_PREFIX + "cinema"
 }
 
 /**

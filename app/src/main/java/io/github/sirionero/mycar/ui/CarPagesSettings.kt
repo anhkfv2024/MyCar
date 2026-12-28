@@ -44,6 +44,7 @@ import io.github.sirionero.mycar.car.HomePages
 import io.github.sirionero.mycar.car.LayoutDiagram
 import io.github.sirionero.mycar.car.PageContent
 import io.github.sirionero.mycar.car.PageLayout
+import io.github.sirionero.mycar.car.SHIZUKU_PREFIX
 import io.github.sirionero.mycar.car.carAppIn
 import io.github.sirionero.mycar.car.fitsBesideMap
 import io.github.sirionero.mycar.car.label
@@ -51,6 +52,7 @@ import io.github.sirionero.mycar.car.moved
 import io.github.sirionero.mycar.car.partName
 import io.github.sirionero.mycar.car.rememberAllEntries
 import io.github.sirionero.mycar.car.rememberHomePages
+import io.github.sirionero.mycar.car.rememberShizukuEntries
 import io.github.sirionero.mycar.car.withLayout
 import io.github.sirionero.mycar.car.withNewPage
 import io.github.sirionero.mycar.car.withPlanciaInside
@@ -247,6 +249,7 @@ private fun PartDialog(page: HomePage, slot: Int, entries: List<Entry>, onPick: 
     val otherGames = page.slots.withIndex().any { (i, id) -> i != slot && id == PageContent.GAMES }
     val apps = entries.filter { it.fitsBesideMap && it.template != null && it.componentId != null }
         .sortedBy { it.label.lowercase() }
+    val shizukuApps = rememberShizukuEntries()
     val appNames = apps.map { it.shownLabel }
     val plancia = entries.any { it.builtIn == BuiltInApps.Plancia }
     // The Plancia app saved in a part reads as Plancia inside myCar, once that's set up.
@@ -255,8 +258,14 @@ private fun PartDialog(page: HomePage, slot: Int, entries: List<Entry>, onPick: 
         add(Pick(PageContent.WEATHER, stringResource(R.string.car_weather_title)))
         add(Pick(PageContent.AGENDA, stringResource(R.string.car_pages_agenda)))
         add(Pick(PageContent.BROWSER, stringResource(R.string.car_apps_browser)))
+        add(Pick(PageContent.YOUTUBE, "YouTube"))
+        add(Pick(PageContent.CINEMA, stringResource(R.string.car_dashboard_shortcut_cinema)))
         if (plancia) add(Pick(PageContent.PLANCIA, "Plancia"))
         add(Pick(PageContent.GAMES, stringResource(R.string.car_apps_games), enabled = !otherGames))
+        shizukuApps.forEach { app ->
+            val pkg = app.shizukuPackage ?: return@forEach
+            add(Pick(SHIZUKU_PREFIX + pkg, app.shownLabel))
+        }
         apps.forEachIndexed { i, app ->
             val id = app.componentId!!
             add(Pick(id, appNames[i], enabled = otherApp == null || otherApp == id))
