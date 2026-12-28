@@ -86,8 +86,15 @@ import io.github.sirionero.mycar.car.theme.GsIconBox
 import io.github.sirionero.mycar.car.theme.GsIconButton
 import io.github.sirionero.mycar.car.theme.GsTone
 import io.github.sirionero.mycar.car.theme.gsColors
+import android.graphics.SurfaceTexture
+import android.view.TextureView
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.mycar.host.CarAppConnection
 import io.github.sirionero.mycar.host.TemplateApp
+import io.github.sirionero.mycar.mirror.PhoneMirror
+import io.github.sirionero.mycar.shizuku.ShizukuHelper
+import io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -232,6 +239,7 @@ internal fun HomePager(onHome: Boolean, mapSplit: Boolean, mapPage: @Composable 
                     page,
                     inView = inView && !changing,
                     editing = editing == page.id,
+                    reserveBottom = pages.size > 1 && editing == null,
                     onEdit = { editing = page.id },
                     onChoose = { slot ->
                         editing = page.id
@@ -302,26 +310,69 @@ internal fun HomePager(onHome: Boolean, mapSplit: Boolean, mapPage: @Composable 
     }
 }
 
-/** What the browser in a part of a page hands it: what holding its bar does, and its keyboard. */
-internal class WebTile(val onHold: () -> Unit, val keyboard: MutableState<(@Composable () -> Unit)?>)
+/** What the browser in a part of a page hands it: what holding its bar does, its keyboard, and optional compact mode. */
+internal class WebTile(
+    val onHold: () -> Unit,
+    val keyboard: MutableState<(@Composable () -> Unit)?>,
+    val title: String? = null,
+    val showBar: Boolean = true,
+    val onOpenFull: (() -> Unit)? = null,
+)
 
 /** One of the driver's pages: its parts, and under them, the page's whole width, the browser's keyboard. */
 @Composable
-private fun DriverPage(page: HomePage, inView: Boolean, editing: Boolean, onEdit: () -> Unit, onChoose: (Int) -> Unit) {
+private fun DriverPage(
+    page: HomePage,
+    inView: Boolean,
+    editing: Boolean,
+    reserveBottom: Boolean,
+    onEdit: () -> Unit,
+    onChoose: (Int) -> Unit,
+) {
     val entries = rememberAllEntries()
     val keyboard = remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     // A page runs one car app, in the first part that holds one; the list of choices keeps it so.
     val runner = page.slots.indexOfFirst { carAppIn(it, entries) != null }
-    val part: @Composable (Int, Modifier) -> Unit = { slot, modifier ->
-        PagePart(page.slots[slot], entries, inView, inView && slot == runner, editing, onEdit, { onChoose(slot) }, keyboard, modifier)
+    // Up to two Shizuku apps can run live side-by-side inside a Home page using PRIMARY and SECONDARY slots.
+    val shizukuSlots = remember(page.slots) {
+        val map = mutableMapOf<Int, ShizukuVirtualDisplay.Slot>()
+        val available = listOf(ShizukuVirtualDisplay.Slot.PRIMARY, ShizukuVirtualDisplay.Slot.SECONDARY)
+        var next = 0
+        page.slots.forEachIndexed { index, id ->
+            if (id != null && id.startsWith(SHIZUKU_PREFIX) && next < available.size) {
+                map[index] = available[next++]
+            }
+        }
+        map
     }
+    val part: @Composable (Int, Modifier) -> Unit = { slot, modifier ->
+        PagePart(
+            page.slots[slot],
+            entries,
+            inView,
+            inView && slot == runner,
+            editing,
+            shizukuSlots[slot],
+            onEdit,
+            { onChoose(slot) },
+            keyboard,
+            modifier,
+        )
+    }
+    val bottomClearance = if (reserveBottom) DotSize + MyCarSpace.XS else 0.dp
     Column(Modifier.fillMaxSize()) {
         // The parts are panels raised off the wallpaper (see Panels.kt), the same gap round them as between them.
-        Box(Modifier.weight(1f).fillMaxWidth().padding(PageGap)) {
+        // Leave space at the bottom for PageDots so YouTube's bottom tabs and app controls are never covered.
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(start = PageGap, top = PageGap, end = PageGap, bottom = PageGap + bottomClearance),
+        ) {
             when (page.layout) {
                 PageLayout.HALVES -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
                     repeat(2) { slot ->
-                        PagePart(page.slots[slot], entries, inView, inView && slot == runner, editing, onEdit, { onChoose(slot) }, keyboard, Modifier.weight(1f).fillMaxHeight())
+                        part(slot, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
                 PageLayout.GRID -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
@@ -329,7 +380,7 @@ private fun DriverPage(page: HomePage, inView: Boolean, editing: Boolean, onEdit
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
                             repeat(2) { column ->
                                 val slot = row * 2 + column
-                                PagePart(page.slots[slot], entries, inView, inView && slot == runner, editing, onEdit, { onChoose(slot) }, keyboard, Modifier.weight(1f).fillMaxHeight())
+                                part(slot, Modifier.weight(1f).fillMaxHeight())
                             }
                         }
                     }
@@ -381,6 +432,7 @@ private fun PagePart(
     inView: Boolean,
     runs: Boolean,
     editing: Boolean,
+    shizukuSlot: ShizukuVirtualDisplay.Slot?,
     onEdit: () -> Unit,
     onChoose: () -> Unit,
     keyboard: MutableState<(@Composable () -> Unit)?>,
@@ -397,7 +449,16 @@ private fun PagePart(
             PageContent.WEATHER -> WeatherWidget(onEdit, fill)
             PageContent.AGENDA -> AgendaWidget(onEdit, fill)
             PageContent.BROWSER -> BrowserPart(inView, onEdit, keyboard, fill)
-            PageContent.YOUTUBE -> BrowserPart(inView, onEdit, keyboard, fill, startUrl = "https://m.youtube.com")
+            PageContent.YOUTUBE -> BrowserPart(
+                inView,
+                onEdit,
+                keyboard,
+                fill,
+                startUrl = "https://m.youtube.com",
+                title = "YouTube",
+                showBar = false,
+                onOpenFull = { BuiltInApps.Cinema.open(navigator) },
+            )
             PageContent.CINEMA -> ShortcutPart(
                 label = stringResource(R.string.car_dashboard_shortcut_cinema),
                 icon = null,
@@ -418,6 +479,15 @@ private fun PagePart(
                 val entry = entries.find { it.componentId == shown }
                 val app = carAppIn(shown, entries)
                 when {
+                    shizukuEntry != null && shizukuPkg != null && shizukuSlot != null -> ShizukuPart(
+                        entry = shizukuEntry,
+                        packageName = shizukuPkg,
+                        slot = shizukuSlot,
+                        runs = inView && !editing,
+                        onHold = onEdit,
+                        onOpenFull = { launchShizukuApp(shizukuPkg, navigator) },
+                        modifier = fill,
+                    )
                     shizukuEntry != null && shizukuPkg != null -> ShortcutPart(
                         label = shizukuEntry.shownLabel,
                         icon = shizukuEntry.icon,
@@ -571,6 +641,122 @@ private fun ShortcutPart(
     }
 }
 
+/** A live Shizuku VirtualDisplay embedded inside a Home page tile, with ShortcutPart fallback when unavailable. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ShizukuPart(
+    entry: Entry,
+    packageName: String,
+    slot: ShizukuVirtualDisplay.Slot,
+    runs: Boolean,
+    onHold: () -> Unit,
+    onOpenFull: () -> Unit,
+    modifier: Modifier,
+) {
+    val context = LocalContext.current
+    val frame by CarEnvironment.frame.collectAsState()
+    val dpi = frame.densityDpi.coerceAtLeast(120)
+    val shizukuReady = remember(context, runs) {
+        ShizukuHelper.status(context) == ShizukuHelper.Status.READY
+    }
+    if (!runs || !shizukuReady) {
+        ShortcutPart(
+            label = entry.shownLabel,
+            icon = entry.icon,
+            modifier = modifier,
+            onHold = onHold,
+            onClick = onOpenFull,
+        )
+        return
+    }
+    val loading by ShizukuVirtualDisplay.loading(slot).collectAsState()
+    val hold by rememberUpdatedState(onHold)
+    LaunchedEffect(packageName, slot) {
+        ShizukuVirtualDisplay.openInSlot(context, slot, packageName) {
+            PhoneMirror.open(context, packageName)
+        }
+    }
+    Box(modifier.raisedPanel(coverCorners = true).background(Color.Black)) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                TextureView(ctx).apply {
+                    isOpaque = false
+                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                        override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
+                            ShizukuVirtualDisplay.attachSurface(context, slot, st, w, h, dpi) {
+                                PhoneMirror.open(context, packageName)
+                            }
+                        }
+
+                        override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
+                            ShizukuVirtualDisplay.resize(slot, w, h, dpi)
+                        }
+
+                        override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                            ShizukuVirtualDisplay.detachSurface(slot, st)
+                            return true
+                        }
+
+                        override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
+                    }
+                    setOnTouchListener { _, event ->
+                        ShizukuVirtualDisplay.dispatchTouch(slot, event)
+                        true
+                    }
+                }
+            },
+        )
+        if (loading) {
+            CircularProgressIndicator(
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center).size(36.dp),
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = Color.Black.copy(alpha = 0.62f),
+            contentColor = Color.White,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(6.dp)
+                .combinedClickable(onClick = {}, onLongClick = { hold() }),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .combinedClickable(
+                            onClick = { ShizukuVirtualDisplay.sendBack(slot) },
+                            onLongClick = { hold() },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.common_back),
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .combinedClickable(onClick = onOpenFull, onLongClick = { hold() }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.sym_open_in_full),
+                        contentDescription = entry.shownLabel,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
 /**
  * myCar's browser in a part of a page, on the start page set on the phone (or [startUrl] for YouTube Web).
  * Built the first time its page is turned to, then kept: the first browser of a session holds up the whole
@@ -584,12 +770,15 @@ private fun BrowserPart(
     keyboard: MutableState<(@Composable () -> Unit)?>,
     modifier: Modifier,
     startUrl: String? = null,
+    title: String? = null,
+    showBar: Boolean = true,
+    onOpenFull: (() -> Unit)? = null,
 ) {
     var opened by remember { mutableStateOf(false) }
     LaunchedEffect(inView) { if (inView) opened = true }
     if (!opened) {
         AppPlaceholder(
-            if (startUrl != null) "YouTube" else stringResource(R.string.car_apps_browser),
+            title ?: if (startUrl != null) "YouTube" else stringResource(R.string.car_apps_browser),
             null,
             modifier,
             onHold,
@@ -600,7 +789,16 @@ private fun BrowserPart(
     val context = LocalContext.current
     val start = remember(startUrl) { startUrl ?: ProjectedContent.resolve(context) }
     val hold by rememberUpdatedState(onHold)
-    val tile = remember(keyboard) { WebTile({ hold() }, keyboard) }
+    val openFull by rememberUpdatedState(onOpenFull)
+    val tile = remember(keyboard, title, showBar, onOpenFull != null) {
+        WebTile(
+            onHold = { hold() },
+            keyboard = keyboard,
+            title = title,
+            showBar = showBar,
+            onOpenFull = if (onOpenFull != null) ({ openFull?.invoke() }) else null,
+        )
+    }
     // The web page may not keep to the panel's clip (see raisedPanel): its corners are painted over.
     Box(modifier.raisedPanel(coverCorners = true)) {
         WebApp(start, tile)

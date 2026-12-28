@@ -12,11 +12,20 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,9 +35,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
@@ -115,56 +128,109 @@ internal fun WebApp(content: String, tile: WebTile?) {
         if (tile == null) {
             // Back steps through the page's history first (the interceptor above), then leaves.
             ScreenHeader(stringResource(R.string.car_web_title), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-        } else {
-            TileBar(stringResource(R.string.car_web_title), onBack = { web?.takeIf { it.canGoBack() }?.goBack() }, onHold = tile.onHold)
-        }
-        key(generation) {
-            AndroidView(
-                modifier = Modifier.weight(1f).fillMaxSize(),
-                factory = { context ->
-                    // A page's dropdown can't close myCar on the car's screen (see carWebContext).
-                    WebView(carWebContext(context)).apply {
-                        // As tall as its place: with AndroidView's WRAP_CONTENT, WebView lays the
-                        // page out 0 px tall (100vh, bars fixed at the bottom, full-window pages).
-                        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.loadWithOverviewMode = true
-                        settings.useWideViewPort = true
-                        // A new page (a search sent, a link): the field typed in went with the old one,
-                        // which the engine doesn't say, and the keyboard stayed over the results.
-                        webViewClient = LoggingClient(ring, onNewPage = { fieldText = null }) {
-                            web = null
-                            fieldText = null
-                            generation++
-                        }
-                        // A page asking for the phone's location: the driver answers on the car's screen (WebLocation).
-                        webChromeClient = WebLocationChrome(context)
-                        addJavascriptInterface(
-                            FieldFocusBridge(onFocus = { fieldText = it }, onBlur = { fieldText = null }),
-                            "MyCarField",
-                        )
-                        WebSelect.install(this)
-                        if (content.startsWith("http://") || content.startsWith("https://")) {
-                            loadUrl(content)
-                        } else {
-                            loadDataWithBaseURL(null, content, "text/html", "utf-8", null)
-                        }
-                        web = this
-                    }
-                },
-                // Pages that honour it follow the darkness outside; a first, tweakable use of the signal.
-                // Through androidx.webkit: the platform call exists only from Android 13.
-                update = {
-                    if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(it.settings, darkOutside)
-                    }
-                },
-                onRelease = {
-                    WebSelect.cancel(it)
-                    runCatching { it.destroy() }
-                },
+        } else if (tile.showBar) {
+            TileBar(
+                tile.title ?: stringResource(R.string.car_web_title),
+                onBack = { web?.takeIf { it.canGoBack() }?.goBack() },
+                onHold = tile.onHold,
             )
+        }
+        Box(Modifier.weight(1f).fillMaxSize()) {
+            key(generation) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context ->
+                        // A page's dropdown can't close myCar on the car's screen (see carWebContext).
+                        WebView(carWebContext(context)).apply {
+                            // As tall as its place: with AndroidView's WRAP_CONTENT, WebView lays the
+                            // page out 0 px tall (100vh, bars fixed at the bottom, full-window pages).
+                            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.loadWithOverviewMode = true
+                            settings.useWideViewPort = true
+                            settings.mediaPlaybackRequiresUserGesture = false
+                            setInitialScale(0)
+                            // A new page (a search sent, a link): the field typed in went with the old one,
+                            // which the engine doesn't say, and the keyboard stayed over the results.
+                            webViewClient = LoggingClient(ring, onNewPage = { fieldText = null }) {
+                                web = null
+                                fieldText = null
+                                generation++
+                            }
+                            // A page asking for the phone's location: the driver answers on the car's screen (WebLocation).
+                            webChromeClient = WebLocationChrome(context)
+                            addJavascriptInterface(
+                                FieldFocusBridge(onFocus = { fieldText = it }, onBlur = { fieldText = null }),
+                                "MyCarField",
+                            )
+                            WebSelect.install(this)
+                            if (content.startsWith("http://") || content.startsWith("https://")) {
+                                loadUrl(content)
+                            } else {
+                                loadDataWithBaseURL(null, content, "text/html", "utf-8", null)
+                            }
+                            web = this
+                        }
+                    },
+                    // Pages that honour it follow the darkness outside; a first, tweakable use of the signal.
+                    // Through androidx.webkit: the platform call exists only from Android 13.
+                    update = {
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                            WebSettingsCompat.setAlgorithmicDarkeningAllowed(it.settings, darkOutside)
+                        }
+                    },
+                    onRelease = {
+                        WebSelect.cancel(it)
+                        runCatching { it.destroy() }
+                    },
+                )
+            }
+            if (tile != null && !tile.showBar) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Black.copy(alpha = 0.62f),
+                    contentColor = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .combinedClickable(onClick = {}, onLongClick = tile.onHold),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(32.dp)
+                                .combinedClickable(
+                                    onClick = { web?.takeIf { it.canGoBack() }?.goBack() },
+                                    onLongClick = tile.onHold,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.car_pages_back_a_page),
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        tile.onOpenFull?.let { openFull ->
+                            Box(
+                                Modifier
+                                    .size(32.dp)
+                                    .combinedClickable(onClick = openFull, onLongClick = tile.onHold),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painterResource(R.drawable.sym_open_in_full),
+                                    contentDescription = tile.title ?: stringResource(R.string.car_web_title),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
         val text = fieldText
         val keyboard: @Composable () -> Unit = {
