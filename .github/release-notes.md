@@ -1,15 +1,14 @@
-# myCar v1.2.13
+# myCar v1.2.14
 
-Tối ưu hiển thị **YouTube Web** full ô trong trang chia tab, tránh bị thanh chấm trang che mất nút dưới cùng, và **nhúng trực tiếp ứng dụng Shizuku** chạy thật ngay bên trong ô chia tab.
+Hỗ trợ **YouTube fullscreen / zoom-fill tràn ô** và **gắn trực tiếp app bản đồ Android Auto gốc (như Vietmap Live)** vào các trang chia tab không cần Shizuku.
 
 ## Thay đổi chính
-- **YouTube Web full chiều cao (`WebApp.kt`, `HomePager.kt`):**
-  - Ẩn thanh `← Trình duyệt` (44dp) khi hiển thị `PageContent.YOUTUBE`, thay bằng cụm nút nổi nhỏ gọn góc trên bên phải (**Quay lại** + **Mở toàn màn hình Cinema**, nhấn giữ để đổi nội dung ô).
-  - Bật `mediaPlaybackRequiresUserGesture = false` và `setInitialScale(0)`.
-  - Chừa khoảng trống phía dưới (`DotSize + MyCarSpace.XS`) trên `DriverPage` để thanh chấm trang (`PageDots`) không bao giờ đè lên thanh tab của YouTube (`Trang chủ`, `Shorts`, `Kênh đăng ký`, `Bạn`).
-- **Nhúng trực tiếp ứng dụng Shizuku (`ShizukuPart`):**
-  - Hiển thị trực tiếp `TextureView` của `ShizukuVirtualDisplay` ngay bên trong ô chia tab (hỗ trợ tối đa **2 app Shizuku chạy song song** bằng `PRIMARY` / `SECONDARY`), cảm ứng trực tiếp, tự động `resize`, giữ app sống khi vuốt trang khác.
-  - Kèm nút nổi **Quay lại** + **Mở toàn màn hình** (`PhoneAppsScreen`). Tự động fallback về thẻ shortcut nếu Shizuku chưa sẵn sàng.
+- **YouTube Web fullscreen & zoom-fill (`WebLocation.kt`, `WebApp.kt`):**
+  - Bổ sung `onShowCustomView` / `onHideCustomView` cho `WebLocationChrome` để nút toàn màn hình của YouTube hoạt động trong ô chia tab.
+  - Bổ sung chế độ **Zoom-Fill** (nút `⤢` trên cụm nút nổi góc trên phải) phóng video tràn viền kín 100% ô (`object-fit: cover`), ẩn thanh tiêu đề và viền đen 2 bên; bấm lại hoặc bấm `←` để quay về giao diện duyệt YouTube.
+- **Cho phép app bản đồ Android Auto gốc trong trang chia tab (`HomePager.kt`, `CarPagesSettings.kt`):**
+  - Thêm `Entry.fitsOnHomePage` (`template != null && componentId != null`) dùng cho `carAppIn`, `ContentChooser` (màn xe) và `PartDialog` (điện thoại).
+  - Các ứng dụng bản đồ gốc như **Vietmap Live**, Organic Maps, MAPS.ME, Vela Maps hiện ra để gắn trực tiếp vào ô chia tab **không cần Shizuku** (chạy qua `CarServices.browse`).
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.12` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.13` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
