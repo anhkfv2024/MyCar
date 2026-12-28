@@ -14,14 +14,8 @@ object AndroidAuto {
      * this one has no launcher icon on current builds for a launcher-category query to find. */
     private val KNOWN_PACKAGES = listOf("com.google.android.projection.gearhead")
 
-    private val PACKAGE_MARKERS = listOf("gearhead", "projection.gearhead", "android.auto", "androidauto")
-
-    fun matches(packageName: String, label: String): Boolean {
-        val pkg = packageName.lowercase()
-        if (PACKAGE_MARKERS.any { it in pkg }) return true
-        val name = label.lowercase().replace(Regex("[^a-z ]"), " ")
-        return "android auto" in name || "androidauto" in name.replace(" ", "")
-    }
+    fun matches(packageName: String, label: String): Boolean =
+        packageName in KNOWN_PACKAGES
 
     /** The package name of Google's Android Auto, if it is installed. */
     fun installedPackage(context: Context): String? {
