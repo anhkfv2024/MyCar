@@ -1,6 +1,7 @@
 package io.github.sirionero.mycar.car
 
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -122,7 +124,7 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
                     loc?.summary ?: n.text,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -137,19 +139,23 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
                         LocationNavigator.navigateToLocation(context, navigator, CarEnvironment.frame.value, loc)
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {
                 Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.message_navigate_location), Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (n.reply != null) {
+            QuickReplies(n)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GsButton(onClick = { VoiceReply.read(n) }, tone = GsTone.Neutral, modifier = Modifier.weight(1f)) {
+            val btnMod = Modifier.weight(1f).heightIn(min = 52.dp)
+            GsButton(onClick = { VoiceReply.read(n) }, tone = GsTone.Neutral, modifier = btnMod) {
                 ReadGlyph(Modifier.size(20.dp))
                 Text(stringResource(R.string.message_read), Modifier.padding(start = 8.dp))
             }
             if (n.reply != null) {
-                GsButton(onClick = { VoiceReply.reply(n) }, tone = if (loc != null) GsTone.Tonal else GsTone.Primary, modifier = Modifier.weight(1f)) {
+                GsButton(onClick = { VoiceReply.reply(n) }, tone = if (loc != null) GsTone.Tonal else GsTone.Primary, modifier = btnMod) {
                     ReplyGlyph(Modifier.size(20.dp))
                     Text(stringResource(R.string.message_reply), Modifier.padding(start = 8.dp))
                 }
@@ -165,7 +171,7 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
                             BuiltInApps.Phone.open(navigator)
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = btnMod,
                 ) {
                     Icon(ImageVector.vectorResource(R.drawable.sym_call), contentDescription = null, Modifier.size(20.dp))
                     Text(stringResource(R.string.message_call_back), Modifier.padding(start = 8.dp))
@@ -184,8 +190,9 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
 private fun PopupCard(until: Long, span: Long, modifier: Modifier, held: Float = 0f, content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
         shadowElevation = 8.dp,
         modifier = modifier.padding(12.dp).widthIn(min = 300.dp, max = 400.dp).fillMaxWidth(0.34f),
     ) {
@@ -246,7 +253,7 @@ private fun VoiceReplyBody(s: VoiceReply.State, n: CarNotification) {
         QuickReplies(n)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        val wide = Modifier.weight(1f)
+        val wide = Modifier.weight(1f).heightIn(min = 52.dp)
         when (s.phase) {
             VoiceReply.Phase.READING, VoiceReply.Phase.READ -> {
                 GsButton(onClick = VoiceReply::cancel, tone = GsTone.Neutral, modifier = wide) {
@@ -267,9 +274,9 @@ private fun VoiceReplyBody(s: VoiceReply.State, n: CarNotification) {
                 }
             }
             VoiceReply.Phase.ASKING, VoiceReply.Phase.LISTENING ->
-                GsButton(onClick = VoiceReply::cancel, tone = GsTone.Neutral, modifier = wide) { Text(stringResource(R.string.common_cancel)) }
+                GsButton(onClick = VoiceReply::cancel, tone = GsTone.Danger, modifier = wide) { Text(stringResource(R.string.common_cancel)) }
             VoiceReply.Phase.CONFIRMING -> {
-                GsButton(onClick = VoiceReply::cancel, tone = GsTone.Neutral, modifier = wide) { Text(stringResource(R.string.common_cancel)) }
+                GsButton(onClick = VoiceReply::cancel, tone = GsTone.Danger, modifier = wide) { Text(stringResource(R.string.common_cancel)) }
                 GsButton(onClick = VoiceReply::sendNow, modifier = wide) { Text(stringResource(R.string.message_send_now)) }
             }
             VoiceReply.Phase.ERROR -> {

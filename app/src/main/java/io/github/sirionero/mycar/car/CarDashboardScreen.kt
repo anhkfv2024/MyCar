@@ -12,6 +12,7 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.Looper
 import android.provider.CalendarContract
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import io.github.sirionero.mycar.car.theme.GsColors
 import io.github.sirionero.mycar.car.theme.GsIconBox
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -104,10 +106,13 @@ fun CarDashboardScreen() {
     val vmFeedOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled.collectAsState()
     val vmBubbleOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.bubbleEnabled.collectAsState()
 
+    val wallpaper = rememberWallpaper()
+    val glass = wallpaper != null
+
     Column(
         Modifier
             .fillMaxSize()
-            .then(rememberWallpaper()?.let { Modifier.wallpaperBackground(it) } ?: Modifier)
+            .then(wallpaper?.let { Modifier.wallpaperBackground(it) } ?: Modifier)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp)
             // As bubbles off Home: the last card scrolls up clear of the maxi bubble, the wallpaper goes on under it.
@@ -147,12 +152,13 @@ fun CarDashboardScreen() {
             }
         }
         if (showShortcuts) {
-            QuickShortcutsRow()
+            QuickShortcutsRow(glass = glass)
         }
         if (showSpeed) {
             SpeedCard(
                 context = context,
                 limitKmh = speedLimit,
+                glass = glass,
                 onCycleLimit = {
                     val idx = DashboardPrefs.SPEED_LIMITS.indexOf(speedLimit)
                     val next = DashboardPrefs.SPEED_LIMITS[(idx + 1) % DashboardPrefs.SPEED_LIMITS.size]
@@ -161,8 +167,8 @@ fun CarDashboardScreen() {
                 },
             )
         }
-        WeatherCard(context)
-        AgendaCard(context)
+        WeatherCard(context, glass = glass)
+        AgendaCard(context, glass = glass)
         NotificationsSection()
     }
 
@@ -280,7 +286,24 @@ private fun DashboardToggleRow(label: String, checked: Boolean, onChange: (Boole
 }
 
 @Composable
-private fun QuickShortcutsRow() {
+private fun dashboardCardColors(glass: Boolean, alert: Boolean = false): GsColors {
+    val base = MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = MaterialTheme.colorScheme.onSurface
+    val container = when {
+        alert -> MaterialTheme.colorScheme.errorContainer.copy(alpha = if (glass) 0.72f else 0.90f)
+        glass -> base.copy(alpha = 0.74f)
+        else -> base
+    }
+    val border = when {
+        alert -> MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
+        glass -> fg.copy(alpha = 0.16f)
+        else -> Color.Unspecified
+    }
+    return GsColors(container, fg, border)
+}
+
+@Composable
+private fun QuickShortcutsRow(glass: Boolean) {
     val navigator = LocalCarNavigator.current
     Row(
         Modifier.fillMaxWidth(),
@@ -290,24 +313,28 @@ private fun QuickShortcutsRow() {
             label = stringResource(R.string.car_dashboard_shortcut_map),
             icon = Icons.Filled.LocationOn,
             onClick = { navigator.home() },
+            glass = glass,
             modifier = Modifier.weight(1f),
         )
         ShortcutButton(
             label = stringResource(R.string.car_dashboard_shortcut_music),
             icon = Icons.Filled.PlayArrow,
             onClick = { navigator.media() },
+            glass = glass,
             modifier = Modifier.weight(1f),
         )
         ShortcutButton(
             label = stringResource(R.string.car_dashboard_shortcut_cinema),
             icon = Icons.Filled.PlayArrow,
             onClick = { navigator.open("cinema") },
+            glass = glass,
             modifier = Modifier.weight(1f),
         )
         ShortcutButton(
             label = stringResource(R.string.car_dashboard_shortcut_phone),
             icon = Icons.Filled.Call,
             onClick = { navigator.open("dialer") },
+            glass = glass,
             modifier = Modifier.weight(1f),
         )
     }
@@ -318,16 +345,17 @@ private fun ShortcutButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    glass: Boolean,
     modifier: Modifier = Modifier,
 ) {
     GsIconBox(
         onClick = onClick,
-        colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface),
+        colors = dashboardCardColors(glass),
         shape = MaterialTheme.shapes.large,
         modifier = modifier,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
@@ -347,6 +375,7 @@ private fun ShortcutButton(
 private fun SpeedCard(
     context: Context,
     limitKmh: Int,
+    glass: Boolean,
     onCycleLimit: () -> Unit,
 ) {
     val liveVm = rememberLiveVmFeed()
@@ -380,13 +409,12 @@ private fun SpeedCard(
     val shownSpeed = liveVm?.speedKmh ?: gpsSpeedKmh
     val shownLimit = liveVm?.speedLimitKmh ?: limitKmh
     val overLimit = liveVm?.overspeed ?: (limitKmh > 0 && shownSpeed > limitKmh)
-    val bgColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val fgColor = MaterialTheme.colorScheme.onSurface
     val speedColor = if (overLimit) MaterialTheme.colorScheme.error else fgColor
 
     GsIconBox(
         onClick = { if (liveVm == null) onCycleLimit() },
-        colors = GsColors(bgColor, fgColor),
+        colors = dashboardCardColors(glass, alert = overLimit),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(
@@ -411,7 +439,7 @@ private fun SpeedCard(
                     ) {
                         Text(
                             "$shownSpeed",
-                            style = MaterialTheme.typography.displaySmall,
+                            style = MaterialTheme.typography.displayMedium,
                             fontWeight = FontWeight.Bold,
                             color = speedColor,
                         )
@@ -419,7 +447,7 @@ private fun SpeedCard(
                             stringResource(R.string.car_dashboard_speed_unit),
                             style = MaterialTheme.typography.titleMedium,
                             color = speedColor,
-                            modifier = Modifier.padding(bottom = 6.dp),
+                            modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
                     Row(
@@ -469,14 +497,14 @@ private fun SpeedCard(
 }
 
 @Composable
-private fun WeatherCard(context: Context) {
+private fun WeatherCard(context: Context, glass: Boolean) {
     val state by Weather.state.collectAsState()
     val navigator = LocalCarNavigator.current
     LaunchedEffect(Unit) { Weather.refresh(context) }
 
     GsIconBox(
         onClick = { navigator.weather() },
-        colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface),
+        colors = dashboardCardColors(glass),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Row(
@@ -507,7 +535,7 @@ private fun WeatherCard(context: Context) {
 }
 
 @Composable
-private fun AgendaCard(context: Context) {
+private fun AgendaCard(context: Context, glass: Boolean) {
     val events by produceState<List<AgendaEvent>?>(cachedAgenda) {
         value = withContext(Dispatchers.IO) { fetchAgenda(context) }.also { cachedAgenda = it }
     }
@@ -529,14 +557,20 @@ private fun AgendaCard(context: Context) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            else -> list.forEach { EventRow(it) }
+            else -> list.forEach { EventRow(it, glass = glass) }
         }
     }
 }
 
 @Composable
-private fun EventRow(event: AgendaEvent) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large) {
+private fun EventRow(event: AgendaEvent, glass: Boolean) {
+    val cardColors = dashboardCardColors(glass)
+    Surface(
+        color = cardColors.container,
+        contentColor = cardColors.content,
+        border = if (glass) BorderStroke(1.dp, cardColors.border) else null,
+        shape = MaterialTheme.shapes.large,
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

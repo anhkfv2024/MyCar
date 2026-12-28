@@ -11,6 +11,7 @@ import io.github.sirionero.mycar.call.CarCalls
 import io.github.sirionero.mycar.car.ReplyWords.Command
 import io.github.sirionero.mycar.notify.CarNotification
 import io.github.sirionero.mycar.notify.CarNotifications
+import io.github.sirionero.mycar.speech.VoiceLanguages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,7 +94,7 @@ object VoiceReply {
             lookups.launch {
                 val who = missedCaller(context, n.postedAt)
                 if (id != run) return@launch
-                CarAssistant.say(if (who != null) AssistantLanguage.answer("Missed call from $who.") else spoken(n)) { if (id == run) finish() }
+                CarAssistant.say(if (who != null) phrase("Missed call from $who.") else spoken(n)) { if (id == run) finish() }
             }
             return
         }
@@ -119,7 +120,7 @@ object VoiceReply {
      */
     private fun offer(id: Int) {
         _state.value = _state.value.copy(phase = Phase.OFFERING, heard = "", until = 0L, span = 0L, held = 0f)
-        CarAssistant.say(AssistantLanguage.answer("Do you want to reply?")) {
+        CarAssistant.say(phrase("Do you want to reply?")) {
             if (id != run) return@say
             val until = SystemClock.uptimeMillis() + OFFER_MS
             _state.value = _state.value.copy(until = until, span = OFFER_MS)
@@ -137,7 +138,7 @@ object VoiceReply {
                     if (id != run) return@dictate
                     if (ReplyWords.isYes(text)) {
                         _state.value = _state.value.copy(phase = Phase.ASKING, heard = "", until = 0L, span = 0L, held = 0f)
-                        CarAssistant.say(AssistantLanguage.answer("Go ahead.")) { if (id == run) listen(id) }
+                        CarAssistant.say(phrase("Go ahead.")) { if (id == run) listen(id) }
                     } else {
                         close()
                     }
@@ -159,14 +160,14 @@ object VoiceReply {
      */
     fun reply(n: CarNotification, readFirst: Boolean = true) {
         if (n.reply == null) {
-            val id = begin(State(Phase.ERROR, n, error = AssistantLanguage.answer("${n.appLabel} doesn't allow replies from the car.")))
+            val id = begin(State(Phase.ERROR, n, error = phrase("${n.appLabel} doesn't allow replies from the car.")))
             lingerThenIdle(id)
             return
         }
         // Android hands every app but the dialer a silent microphone during a call; while it rings,
         // the ringtone would be taken for the reply.
         if (CarCalls.state.value !is CallUiState.None) {
-            val id = begin(State(Phase.ERROR, n, error = AssistantLanguage.answer("Voice reply works once the call ends.")))
+            val id = begin(State(Phase.ERROR, n, error = phrase("Voice reply works once the call ends.")))
             lingerThenIdle(id)
             return
         }
@@ -182,7 +183,7 @@ object VoiceReply {
     private fun ask(id: Int) {
         // Whose chat, out loud: a reply asked for by voice ("reply to Anna") can't be checked by eye.
         val who = _state.value.target?.title?.takeIf { it.isNotBlank() }
-        CarAssistant.say(AssistantLanguage.answer(if (who != null) "What's your reply to $who?" else "What's your reply?")) {
+        CarAssistant.say(phrase(if (who != null) "What's your reply to $who?" else "What's your reply?")) {
             if (id == run) listen(id)
         }
     }
@@ -196,7 +197,7 @@ object VoiceReply {
                 // "Cancel" said in place of the reply ends it: taken as the reply, it was read back and sent to the chat.
                 if (ReplyWords.onlyCancel(text)) {
                     close()
-                    CarAssistant.say(AssistantLanguage.answer("Not sent.")) {}
+                    CarAssistant.say(phrase("Not sent.")) {}
                 } else {
                     confirm(id, text)
                 }
@@ -213,7 +214,7 @@ object VoiceReply {
         _state.value = _state.value.copy(phase = Phase.CONFIRMING, heard = text, until = 0L, span = 0L, held = 0f)
         // The countdown starts once the driver has heard the whole reply, not while it's read out.
         val who = _state.value.target?.title?.takeIf { it.isNotBlank() }
-        CarAssistant.say(AssistantLanguage.answer(if (who != null) "Sending to $who: $text" else "Sending: $text")) {
+        CarAssistant.say(phrase(if (who != null) "Sending to $who: $text" else "Sending: $text")) {
             if (id != run) return@say
             startCountdown(id, SEND_DELAY_MS)
             // A moment for the read-back to finish playing in the car before the microphone opens.
@@ -268,7 +269,7 @@ object VoiceReply {
                 when (ReplyWords.command(text)) {
                     Command.CANCEL -> {
                         close()
-                        CarAssistant.say(AssistantLanguage.answer("Not sent.")) {}
+                        CarAssistant.say(phrase("Not sent.")) {}
                     }
                     Command.CHANGE -> {
                         main.removeCallbacksAndMessages(SEND_TOKEN)
@@ -333,12 +334,12 @@ object VoiceReply {
         if (CarNotifications.reply(context, n, s.heard.trim())) {
             MyCarLog.i("voice reply: sent to ${n.appLabel}")
             CarNotifications.seen(n.key)
-            CarAssistant.say(AssistantLanguage.answer("Message sent.")) {}
+            CarAssistant.say(phrase("Message sent.")) {}
             CarNotifications.dismissPopup(n.id)
             _state.value = s.copy(phase = Phase.SENT, until = SystemClock.uptimeMillis() + SENT_MS, span = SENT_MS, held = 0f)
             main.postDelayed({ if (id == run) finish() }, SENT_MS)
         } else {
-            _state.value = s.copy(phase = Phase.ERROR, error = AssistantLanguage.answer("${n.appLabel} withdrew the reply. Open the app on the phone to answer."))
+            _state.value = s.copy(phase = Phase.ERROR, error = phrase("${n.appLabel} withdrew the reply. Open the app on the phone to answer."))
             lingerThenIdle(id)
         }
     }
@@ -404,9 +405,13 @@ object VoiceReply {
         _state.value = State()
     }
 
+    /** Always follows myCar's active language, even when no offline STT model is downloaded for it yet. */
+    private fun phrase(english: String): String =
+        AssistantLanguage.answer(english, VoiceLanguages.current(appContext))
+
     /** "Alex says: ..." or, in a group, "Sam in Climbing says: ...", for the newest messages. */
     private fun spoken(n: CarNotification): String {
-        val lang = io.github.sirionero.mycar.speech.VoiceLanguages.current(appContext)
+        val lang = VoiceLanguages.current(appContext)
         val from = n.title.ifBlank { n.appLabel }
         // Not a chat: "Mario Rossi says: Missed call" told it the wrong way round. Some dialers
         // put the name in the title, others in the text under a "Missed call" title.
