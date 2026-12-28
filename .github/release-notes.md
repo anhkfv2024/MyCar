@@ -1,15 +1,15 @@
-# myCar v1.2.12
+# myCar v1.2.13
 
-Mở rộng **Các trang cạnh bản đồ** để thêm trực tiếp **YouTube Web**, **Cinema** và các **ứng dụng Shizuku** đã chọn.
+Tối ưu hiển thị **YouTube Web** full ô trong trang chia tab, tránh bị thanh chấm trang che mất nút dưới cùng, và **nhúng trực tiếp ứng dụng Shizuku** chạy thật ngay bên trong ô chia tab.
 
-## Tính năng mới
-- **YouTube Web (`PageContent.YOUTUBE`):**
-  - Nhúng trực tiếp `m.youtube.com` ngay trong ô nửa/góc của các trang cạnh bản đồ thông qua `BrowserPart` (giữ thanh back, bàn phím xe, và lazy-load khi vuốt tới trang).
-- **Cinema (`PageContent.CINEMA`):**
-  - Thêm thẻ kính mờ `ShortcutPart` mở nhanh Cinema toàn màn hình (hỗ trợ PiP nổi).
-- **Ứng dụng Shizuku (`shizuku:<package>`):**
-  - Tự động hiển thị toàn bộ các app đã chọn trong Cài đặt → Shizuku vào hộp thoại chọn trên cả điện thoại (`CarPagesSettings.kt`) và màn hình xe (`HomePager.kt`).
-  - Chạm 1 lần trên thẻ để mở qua `ShizukuVirtualDisplay` (hoặc phản chiếu nếu Shizuku chưa sẵn sàng).
+## Thay đổi chính
+- **YouTube Web full chiều cao (`WebApp.kt`, `HomePager.kt`):**
+  - Ẩn thanh `← Trình duyệt` (44dp) khi hiển thị `PageContent.YOUTUBE`, thay bằng cụm nút nổi nhỏ gọn góc trên bên phải (**Quay lại** + **Mở toàn màn hình Cinema**, nhấn giữ để đổi nội dung ô).
+  - Bật `mediaPlaybackRequiresUserGesture = false` và `setInitialScale(0)`.
+  - Chừa khoảng trống phía dưới (`DotSize + MyCarSpace.XS`) trên `DriverPage` để thanh chấm trang (`PageDots`) không bao giờ đè lên thanh tab của YouTube (`Trang chủ`, `Shorts`, `Kênh đăng ký`, `Bạn`).
+- **Nhúng trực tiếp ứng dụng Shizuku (`ShizukuPart`):**
+  - Hiển thị trực tiếp `TextureView` của `ShizukuVirtualDisplay` ngay bên trong ô chia tab (hỗ trợ tối đa **2 app Shizuku chạy song song** bằng `PRIMARY` / `SECONDARY`), cảm ứng trực tiếp, tự động `resize`, giữ app sống khi vuốt trang khác.
+  - Kèm nút nổi **Quay lại** + **Mở toàn màn hình** (`PhoneAppsScreen`). Tự động fallback về thẻ shortcut nếu Shizuku chưa sẵn sàng.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.11` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.12` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
