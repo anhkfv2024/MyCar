@@ -256,4 +256,12 @@
     <string name="vm_feed_style_vertical">Κάθετο</string>
     <string name="vm_feed_style_horizontal">Οριζόντιο</string>
     <string name="vm_feed_style_card">Κάρτα 2 σειρών</string>
+
+    <string name="car_settings_tab_all">Όλα</string>
+    <string name="car_settings_tab_display">Οθόνη</string>
+    <string name="car_settings_tab_speed">Ταχύτητα &amp; Ειδοποιήσεις</string>
+    <string name="car_settings_tab_audio_ai">Ήχος &amp; AI</string>
+    <string name="car_settings_tab_system">Σύστημα</string>
+    <string name="message_summarize_ai">Περίληψη AI</string>
+    <string name="message_summarizing_ai">Σύνοψη…</string>
 </resources>

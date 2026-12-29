@@ -288,6 +288,7 @@ internal fun VmAlertBubbleOverlay(
     val bubbleOn by VmFeedPrefs.bubbleEnabled.collectAsState()
     val bubbleSizePref by VmFeedPrefs.bubbleSize.collectAsState()
     val bubbleStyle by VmFeedPrefs.bubbleStyle.collectAsState()
+    val toleranceKmh by VmFeedPrefs.overspeedToleranceKmh.collectAsState()
     val savedPos by VmFeedPrefs.bubblePos.collectAsState()
     val live = rememberLiveVmFeed()
 
@@ -316,7 +317,7 @@ internal fun VmAlertBubbleOverlay(
             }
         }
 
-        val overspeed = live?.overspeed == true
+        val overspeed = live?.isEffectiveOverspeed(toleranceKmh) == true
         val shownSpeed = live?.speedKmh ?: gpsSpeedKmh
         val alerts = live?.alerts.orEmpty().take(3)
         val glassBg = Color(0xFF151922).copy(alpha = 0.72f)

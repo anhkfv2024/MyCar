@@ -107,6 +107,28 @@ fun CarSettingsScreen() {
         // Whether what's changed below is this car's own or every car's.
         ThisCarSettings()
 
+        var section by remember { mutableStateOf(CarSettingsSection.ALL) }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                CarSettingsSection.ALL to R.string.car_settings_tab_all,
+                CarSettingsSection.DISPLAY to R.string.car_settings_tab_display,
+                CarSettingsSection.SPEED to R.string.car_settings_tab_speed,
+                CarSettingsSection.AUDIO_AI to R.string.car_settings_tab_audio_ai,
+                CarSettingsSection.SYSTEM to R.string.car_settings_tab_system,
+            ).forEach { (tab, labelRes) ->
+                GsButton(
+                    onClick = { section = tab },
+                    tone = if (section == tab) GsTone.Primary else GsTone.Neutral,
+                ) {
+                    Text(stringResource(labelRes), maxLines = 1)
+                }
+            }
+        }
+
+        if (section == CarSettingsSection.ALL || section == CarSettingsSection.DISPLAY) {
         ChoiceRow(
             stringResource(R.string.car_settings_open_on_connect),
             listOf(CarSettings.HOME to stringResource(R.string.car_settings_open_home)) + CarApps.all.filter { it.id != "settings" }.map { it.id to it.shownLabel },
@@ -265,6 +287,9 @@ fun CarSettingsScreen() {
             autoplay,
         ) { CarSettings.setAutoplay(it) }
 
+        }
+
+        if (section == CarSettingsSection.ALL || section == CarSettingsSection.SPEED) {
         val vmFeedOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.enabled
             .also { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.init(context) }
             .collectAsState()
@@ -309,8 +334,24 @@ fun CarSettingsScreen() {
                 listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
                 vmSoundOn,
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) }
+            if (vmSoundOn) {
+                val vmVoiceOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedVoiceEnabled.collectAsState()
+                val vmTol by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
+                ChoiceRow(
+                    stringResource(R.string.vm_feed_voice_title),
+                    listOf(false to stringResource(R.string.common_off), true to stringResource(R.string.common_on)),
+                    vmVoiceOn,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedVoiceEnabled(context, it) }
+                ChoiceRow(
+                    stringResource(R.string.vm_feed_tolerance_title),
+                    listOf(0 to "+0 km/h", 3 to "+3 km/h", 5 to "+5 km/h"),
+                    vmTol,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedToleranceKmh(context, it) }
+            }
+        }
         }
 
+        if (section == CarSettingsSection.ALL || section == CarSettingsSection.AUDIO_AI) {
         ChoiceRow(
             stringResource(R.string.car_settings_car_audio),
             listOf(
@@ -403,7 +444,9 @@ fun CarSettingsScreen() {
                 geminiVoiceMode,
             ) { GeminiBrain.setVoiceMode(context, it) }
         }
+        }
 
+        if (section == CarSettingsSection.ALL || section == CarSettingsSection.SYSTEM) {
         WebPageSetting()
 
         ScreenFit(vehicle)
@@ -442,8 +485,11 @@ fun CarSettingsScreen() {
                 Text(stringResource(R.string.car_settings_whats_new), style = MaterialTheme.typography.titleMedium)
             }
         }
+        }
     }
 }
+
+private enum class CarSettingsSection { ALL, DISPLAY, SPEED, AUDIO_AI, SYSTEM }
 
 /** The narrowest a choice gets before the row scrolls instead. */
 private val ROOMY_CHOICE = 110.dp

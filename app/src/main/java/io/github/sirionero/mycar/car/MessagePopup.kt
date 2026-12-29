@@ -28,8 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,20 +118,60 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
     val navigator = LocalCarNavigator.current
     val scope = rememberCoroutineScope()
     val loc = n.location
+    val fullText = remember(n.key, n.text, n.lines) {
+        if (n.lines.size >= 2) {
+            n.lines.takeLast(8).joinToString("\n") { line ->
+                if (!line.sender.isNullOrBlank()) "${line.sender}: ${line.text}" else line.text
+            }
+        } else {
+            n.text
+        }
+    }
+    var summaryText by remember(n.key) { mutableStateOf<String?>(null) }
+    var summarizing by remember(n.key) { mutableStateOf(false) }
+    val canSummarize = loc == null &&
+        GeminiBrain.isReadyForSummary() &&
+        GeminiResponseParser.shouldOfferSummary(fullText, n.lines.size)
+
     PopupCard(n.until(), n.spanMs(), modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NotificationIcon(n, size = 44.dp)
             Column(Modifier.weight(1f)) {
                 Text(n.heading(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    loc?.summary ?: n.text,
+                    summaryText ?: loc?.summary ?: n.text,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    color = if (summaryText != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             GsIconButton(Icons.Filled.Close, stringResource(R.string.message_dismiss), { CarNotifications.dismissPopup(n.id) }, size = 52.dp, iconSize = 24.dp)
+        }
+        if (canSummarize && summaryText == null) {
+            GsButton(
+                onClick = {
+                    if (summarizing) return@GsButton
+                    summarizing = true
+                    scope.launch {
+                        val result = GeminiBrain.summarizeNotification(context, n.heading(), fullText)
+                        summarizing = false
+                        if (!result.isNullOrBlank()) {
+                            summaryText = result
+                            CarAssistant.say(result) {}
+                        }
+                    }
+                },
+                enabled = !summarizing,
+                tone = GsTone.Tonal,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(if (summarizing) R.string.message_summarizing_ai else R.string.message_summarize_ai),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (loc != null) {
             GsButton(

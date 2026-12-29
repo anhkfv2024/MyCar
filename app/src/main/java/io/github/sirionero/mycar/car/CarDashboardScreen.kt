@@ -261,6 +261,33 @@ fun CarDashboardScreen() {
                             checked = vmSoundOn,
                             onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) },
                         )
+                        if (vmSoundOn) {
+                            val vmVoiceOn by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedVoiceEnabled.collectAsState()
+                            val vmTol by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
+                            DashboardToggleRow(
+                                label = stringResource(R.string.vm_feed_voice_title),
+                                checked = vmVoiceOn,
+                                onChange = { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedVoiceEnabled(context, it) },
+                            )
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    stringResource(R.string.vm_feed_tolerance_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = {
+                                    val choices = listOf(0, 3, 5)
+                                    val next = choices[(choices.indexOf(vmTol) + 1) % choices.size]
+                                    io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedToleranceKmh(context, next)
+                                }) {
+                                    Text("+$vmTol km/h")
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -406,9 +433,10 @@ private fun SpeedCard(
         }
     }
 
+    val toleranceKmh by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
     val shownSpeed = liveVm?.speedKmh ?: gpsSpeedKmh
     val shownLimit = liveVm?.speedLimitKmh ?: limitKmh
-    val overLimit = liveVm?.overspeed ?: (limitKmh > 0 && shownSpeed > limitKmh)
+    val overLimit = liveVm?.isEffectiveOverspeed(toleranceKmh) ?: (limitKmh > 0 && shownSpeed > limitKmh + toleranceKmh)
     val fgColor = MaterialTheme.colorScheme.onSurface
     val speedColor = if (overLimit) MaterialTheme.colorScheme.error else fgColor
 

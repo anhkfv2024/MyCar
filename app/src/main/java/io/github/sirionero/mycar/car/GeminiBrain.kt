@@ -101,6 +101,10 @@ object GeminiResponseParser {
     private val CTRL_TOKEN_REGEX = Regex("""<ctrl\d+>""")
     private val FENCE_REGEX = Regex("""```(?:json)?""", RegexOption.IGNORE_CASE)
 
+    /** Offers one-tap AI summarization for grouped bursts or long messages while driving. */
+    fun shouldOfferSummary(text: String, lineCount: Int): Boolean =
+        lineCount >= 2 || text.trim().length >= 160
+
     fun jsonQuote(value: String): String = buildString(value.length + 2) {
         append('"')
         for (c in value) {
@@ -748,6 +752,78 @@ object GeminiBrain {
             MyCarLog.w("gemini: $candidate request failed: ${e.message}")
             NETWORK_ERROR
         }
+    }
+
+    internal fun isReadyForSummary(): Boolean = _apiKey.value.isNotBlank()
+
+    internal suspend fun summarizeNotification(
+        context: Context,
+        sender: String,
+        text: String,
+    ): String? {
+        val key = _apiKey.value
+        if (key.isBlank() || text.isBlank()) return null
+        val appCtx = context.applicationContext
+        val chosen = _model.value
+        val isAuto = chosen == MODEL_AUTO
+        if (isAuto && !modelsFetchedThisSession) {
+            runCatching { refreshModels(appCtx) }
+        }
+        val candidates = if (isAuto) {
+            (listOfNotNull(lastWorkingAutoModel) + GeminiResponseParser.rankModelsForAuto(_availableModels.value) + FALLBACK_MODELS)
+                .distinct()
+                .take(3)
+        } else {
+            listOf(chosen, "gemini-flash-latest").distinct()
+        }
+        val lang = if (TtsLocaleHelper.looksVietnamese(text)) {
+            VoiceLanguage.VI
+        } else {
+            VoiceLanguages.current(appCtx)
+        }
+        val sys = """
+Summarize the incoming car notification message(s) in ONE short spoken sentence (max 25 words) in language "${lang.code}".
+No markdown, no quotes, no preamble. Capture the key point clearly for a driver.
+Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none","target":""}
+        """.trimIndent()
+        val payload = "From: ${sender.ifBlank { "Unknown" }}\nMessages:\n${text.take(1500)}"
+        val bodyJson = buildString {
+            append("{\"system_instruction\":{\"parts\":[{\"text\":")
+            append(GeminiResponseParser.jsonQuote(sys))
+            append("}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":")
+            append(GeminiResponseParser.jsonQuote(payload))
+            append("}]}],\"generationConfig\":{\"temperature\":0.2,\"responseMimeType\":\"application/json\"}}")
+        }
+        for (candidate in candidates) {
+            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
+            val summary = try {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url(endpoint)
+                        .header("x-goog-api-key", key)
+                        .post(bodyJson.toRequestBody(JSON_MEDIA))
+                        .build()
+                    httpClient.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) {
+                            MyCarLog.w("gemini-summary: $candidate HTTP ${response.code}")
+                            return@withContext null
+                        }
+                        GeminiResponseParser.parseApiEnvelope(response.body.string())?.speech
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                MyCarLog.w("gemini-summary: $candidate failed: ${e.message}")
+                null
+            }
+            if (!summary.isNullOrBlank()) {
+                _activeModel.value = candidate
+                if (isAuto) lastWorkingAutoModel = candidate
+                return summary.trim()
+            }
+        }
+        return null
     }
 
     internal fun wantsGeminiVoice(hasLocalVoice: Boolean): Boolean {

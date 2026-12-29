@@ -255,4 +255,12 @@
     <string name="vm_feed_style_vertical">Dọc</string>
     <string name="vm_feed_style_horizontal">Ngang đầy đủ</string>
     <string name="vm_feed_style_card">Thẻ 2 tầng</string>
+
+    <string name="car_settings_tab_all">Tất cả</string>
+    <string name="car_settings_tab_display">Giao diện</string>
+    <string name="car_settings_tab_speed">Tốc độ &amp; Cảnh báo</string>
+    <string name="car_settings_tab_audio_ai">Âm thanh &amp; AI</string>
+    <string name="car_settings_tab_system">Hệ thống</string>
+    <string name="message_summarize_ai">Tóm tắt AI</string>
+    <string name="message_summarizing_ai">Đang tóm tắt…</string>
 </resources>

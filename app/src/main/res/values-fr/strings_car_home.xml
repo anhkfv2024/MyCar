@@ -256,4 +256,12 @@
     <string name="vm_feed_style_vertical">Vertical</string>
     <string name="vm_feed_style_horizontal">Horizontal</string>
     <string name="vm_feed_style_card">Carte 2 lignes</string>
+
+    <string name="car_settings_tab_all">Tout</string>
+    <string name="car_settings_tab_display">Affichage</string>
+    <string name="car_settings_tab_speed">Vitesse et alertes</string>
+    <string name="car_settings_tab_audio_ai">Audio et IA</string>
+    <string name="car_settings_tab_system">Système</string>
+    <string name="message_summarize_ai">Résumé IA</string>
+    <string name="message_summarizing_ai">Résumé en cours…</string>
 </resources>

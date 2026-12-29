@@ -258,4 +258,12 @@
     <string name="vm_feed_style_vertical">Вертикальный</string>
     <string name="vm_feed_style_horizontal">Горизонтальный</string>
     <string name="vm_feed_style_card">Карточка (2 ряда)</string>
+
+    <string name="car_settings_tab_all">Все</string>
+    <string name="car_settings_tab_display">Экран</string>
+    <string name="car_settings_tab_speed">Скорость и сигналы</string>
+    <string name="car_settings_tab_audio_ai">Аудио и ИИ</string>
+    <string name="car_settings_tab_system">Система</string>
+    <string name="message_summarize_ai">ИИ-сводка</string>
+    <string name="message_summarizing_ai">Суммирую…</string>
 </resources>

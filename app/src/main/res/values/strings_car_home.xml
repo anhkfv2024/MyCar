@@ -358,4 +358,12 @@
     <string name="vm_feed_style_vertical">Vertical</string>
     <string name="vm_feed_style_horizontal">Horizontal</string>
     <string name="vm_feed_style_card">2-row card</string>
+
+    <string name="car_settings_tab_all">All</string>
+    <string name="car_settings_tab_display">Display</string>
+    <string name="car_settings_tab_speed">Speed &amp; Alerts</string>
+    <string name="car_settings_tab_audio_ai">Audio &amp; AI</string>
+    <string name="car_settings_tab_system">System</string>
+    <string name="message_summarize_ai">AI summary</string>
+    <string name="message_summarizing_ai">Summarizing…</string>
 </resources>

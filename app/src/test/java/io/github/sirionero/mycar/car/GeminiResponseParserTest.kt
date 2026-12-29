@@ -166,4 +166,12 @@ class GeminiResponseParserTest {
         assertEquals(GeminiResponseParser.ActionType.CALL, GeminiResponseParser.ActionType.fromWire("phone_call"))
         assertEquals(GeminiResponseParser.ActionType.STOP_NAVIGATION, GeminiResponseParser.ActionType.fromWire("cancel_route"))
     }
+
+    @Test
+    fun shouldOfferSummaryChecksLengthAndBurstLines() {
+        org.junit.Assert.assertFalse(GeminiResponseParser.shouldOfferSummary("Ok bạn ơi", 1))
+        org.junit.Assert.assertTrue(GeminiResponseParser.shouldOfferSummary("Tin 1\nTin 2", 2))
+        org.junit.Assert.assertTrue(GeminiResponseParser.shouldOfferSummary("a".repeat(160), 1))
+        org.junit.Assert.assertFalse(GeminiResponseParser.shouldOfferSummary("a".repeat(159), 1))
+    }
 }
