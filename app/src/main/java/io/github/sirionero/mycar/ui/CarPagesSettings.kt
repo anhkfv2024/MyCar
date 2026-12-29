@@ -257,6 +257,7 @@ private fun PartDialog(page: HomePage, slot: Int, entries: List<Entry>, onPick: 
     val options = buildList<Pick<String?>> {
         add(Pick(PageContent.WEATHER, stringResource(R.string.car_weather_title)))
         add(Pick(PageContent.AGENDA, stringResource(R.string.car_pages_agenda)))
+        add(Pick(PageContent.SPEEDOMETER, stringResource(R.string.car_widget_speedometer)))
         add(Pick(PageContent.BROWSER, stringResource(R.string.car_apps_browser)))
         add(Pick(PageContent.YOUTUBE, "YouTube"))
         add(Pick(PageContent.CINEMA, stringResource(R.string.car_dashboard_shortcut_cinema)))

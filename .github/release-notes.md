@@ -1,17 +1,18 @@
-# myCar v1.2.16
+# myCar v1.2.17
 
-Đồng bộ hiển thị cảnh báo tốc độ theo dung sai trên màn xe, bổ sung thanh chip phân mục **Cài đặt** trên xe, và thêm nút **Tóm tắt AI** bằng Gemini cho tin nhắn dài / tin dồn nhóm.
+Bổ sung **Widget Đồng hồ tốc độ + Biển báo + La bàn + Trip** trên trang Home chia ô, **Tự động lưu vị trí đỗ xe ("Tìm xe của tôi")** trên điện thoại, và **Chip gợi ý 1 chạm** trên màn Trợ lý.
 
 ## Thay đổi chính
-- **Đồng bộ & gọt giao diện màn xe (`VmAlertBubble.kt`, `CarDashboardScreen.kt`, `CarSettingsScreen.kt`):**
-  - Viền và số tốc độ đổi màu đỏ đúng theo **dung sai tốc độ cảnh báo** (`isEffectiveOverspeed(toleranceKmh)`).
-  - Đưa công tắc **Đọc cảnh báo quá tốc độ** và **Dung sai (`+0` / `+3` / `+5 km/h`)** trực tiếp lên màn `CarSettingsScreen` và hộp thoại tuỳ chỉnh của `CarDashboardScreen`.
-  - Thêm thanh chip lọc nhanh 5 nhóm trên `CarSettingsScreen`: *Tất cả · Giao diện · Tốc độ & Cảnh báo · Âm thanh & AI · Hệ thống*.
-- **Tóm tắt tin nhắn dài / tin dồn bằng Gemini (`GeminiBrain.kt`, `MessagePopup.kt`):**
-  - Tự hiện nút **Tóm tắt AI** khi thông báo có từ 2 tin trở lên hoặc nội dung ≥ 160 ký tự (khi đã cấu hình Gemini API key).
-  - Tóm tắt thành 1 câu ngắn gọn bằng tiếng Việt (hoặc ngôn ngữ app), **không** làm lẫn lịch sử hội thoại trợ lý, và tự đọc lên qua `CarAssistant.say(...)`.
+- **Widget Đồng hồ tốc độ + Biển báo Vietmap + La bàn + Trip (`TripCompass.kt`, `HomeWidgets.kt`, `HomePages.kt`, `HomePager.kt`, `CarPagesSettings.kt`):**
+  - Thêm widget `widget:speedometer` để gắn vào các trang Home chia ô (tốc độ số lớn, biển báo giới hạn Vietmap đổi màu theo dung sai, la bàn 8 hướng, quãng đường & thời gian chuyến đi).
+  - Chạm để đặt lại chuyến đi; nhấn giữ để đổi nội dung ô Home. Chỉ lắng nghe GPS khi widget đang hiển thị.
+- **Tự động lưu vị trí đỗ xe (`ParkedCar.kt`, `ParkedCarCard.kt`, `HomeScreen.kt`, `WirelessLink.kt`):**
+  - Tự động ghim tọa độ GPS cuối cùng khi xe ngắt kết nối Bluetooth (**0% pin nền**).
+  - Hiển thị thẻ **Vị trí đỗ xe** ngay trên màn chính điện thoại kèm nút **Chỉ đường** (đi bộ Google Maps), **Chia sẻ** và **Xóa**.
+- **Chip gợi ý 1 chạm trên màn Trợ lý (`AssistantOverlay.kt`):**
+  - Khi bấm micrô, hiện dãy nút cuộn ngang: *⛽ Cây xăng · ⚡ Trạm sạc · 🍜 Quán ăn · 💰 Giá xăng*, bấm là gửi lệnh trực tiếp qua `CarAssistant.runPhrase(...)`.
 - **Bản địa hóa 10 ngôn ngữ:**
-  - Bổ sung đầy đủ 7 chuỗi mới (`car_settings_tab_*`, `message_summarize*_ai`) trên cả 10 locale.
+  - Bổ sung đầy đủ 10 chuỗi mới (`car_widget_speedometer`, `car_widget_trip_reset_hint`, `parked_car_*`, `assistant_chip_*`) trên cả 10 locale.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.15` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.16` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.

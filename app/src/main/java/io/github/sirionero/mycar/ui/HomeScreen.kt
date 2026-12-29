@@ -117,6 +117,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.height(16.dp))
                     StatusCard(status)
+                    if (!live) ParkedCarCard()
                     if (!live) CertNoticeCard(onOpenHelp = onOpenHelp, onOpenSettings = onOpenCertificate)
                     if (!live) SetupLeftCard(onOpenSetup)
                     // Composed during a drive too: a car that came on this cable keeps it away until unplugged.

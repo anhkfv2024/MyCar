@@ -448,6 +448,7 @@ private fun PagePart(
             null -> EmptyPart(onChoose, onEdit, fill, hint = !editing)
             PageContent.WEATHER -> WeatherWidget(onEdit, fill)
             PageContent.AGENDA -> AgendaWidget(onEdit, fill)
+            PageContent.SPEEDOMETER -> SpeedometerWidget(onEdit, fill)
             PageContent.BROWSER -> BrowserPart(inView, onEdit, keyboard, fill)
             PageContent.YOUTUBE -> BrowserPart(
                 inView,
@@ -520,6 +521,7 @@ internal fun partName(content: String?, entries: List<Entry>): String = when {
     content == null -> stringResource(R.string.car_pages_nothing_yet)
     content == PageContent.WEATHER -> stringResource(R.string.car_weather_title)
     content == PageContent.AGENDA -> stringResource(R.string.car_pages_agenda)
+    content == PageContent.SPEEDOMETER -> stringResource(R.string.car_widget_speedometer)
     content == PageContent.BROWSER -> stringResource(R.string.car_apps_browser)
     content == PageContent.YOUTUBE -> "YouTube"
     content == PageContent.CINEMA -> stringResource(R.string.car_dashboard_shortcut_cinema)
@@ -1106,6 +1108,11 @@ private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Uni
                 item {
                     Choice(stringResource(R.string.car_pages_agenda), current == PageContent.AGENDA, onClick = { onChoose(PageContent.AGENDA) }) {
                         GlassTile(MyCarPalette.Negative, R.drawable.sym_calendar_month, ChoiceIcon)
+                    }
+                }
+                item {
+                    Choice(stringResource(R.string.car_widget_speedometer), current == PageContent.SPEEDOMETER, onClick = { onChoose(PageContent.SPEEDOMETER) }) {
+                        GlassTile(MyCarPalette.Positive, R.drawable.sym_navigation, ChoiceIcon)
                     }
                 }
                 item {

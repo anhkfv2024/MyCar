@@ -306,3 +306,138 @@ private val HOUR_WIDTH = 64.dp
 private val NOW_AND_HOURS = 232.dp
 private val DAY_ROW = 32.dp
 private val EVENT_ROW = 56.dp
+
+/**
+ * Speedometer, Vietmap speed limit sign, compass heading, and live trip computer widget for Home
+ * pages. Tap to reset trip; hold to edit the Home slot.
+ */
+@Composable
+internal fun SpeedometerWidget(onHold: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current.applicationContext
+    val liveVm = rememberLiveVmFeed()
+    val toleranceKmh by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
+    val trip by TripTracker.state.collectAsState()
+    val hasLocPerm = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    var gpsSpeed by remember { mutableStateOf(0) }
+
+    androidx.compose.runtime.DisposableEffect(hasLocPerm) {
+        if (!hasLocPerm) {
+            onDispose {}
+        } else {
+            val mgr = context.getSystemService(android.location.LocationManager::class.java)
+            val listener = object : android.location.LocationListener {
+                override fun onLocationChanged(location: android.location.Location) {
+                    val spd = if (location.hasSpeed()) (location.speed * 3.6f).toInt().coerceAtLeast(0) else 0
+                    gpsSpeed = spd
+                    TripTracker.onLocation(
+                        lat = location.latitude,
+                        lng = location.longitude,
+                        speedKmh = spd,
+                        bearing = if (location.hasBearing()) location.bearing else null,
+                        nowMs = System.currentTimeMillis(),
+                    )
+                }
+
+                @Deprecated("Deprecated in Java")
+                override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
+            }
+            runCatching {
+                mgr?.requestLocationUpdates(
+                    android.location.LocationManager.GPS_PROVIDER,
+                    1_000L,
+                    0f,
+                    listener,
+                    android.os.Looper.getMainLooper(),
+                )
+            }
+            onDispose { runCatching { mgr?.removeUpdates(listener) } }
+        }
+    }
+
+    val shownSpeed = liveVm?.speedKmh ?: gpsSpeed
+    val limitKmh = liveVm?.speedLimitKmh ?: 0
+    val overspeed = liveVm?.isEffectiveOverspeed(toleranceKmh) == true
+    val speedColor = if (overspeed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val headingText = trip.bearingDeg?.let { "${TripCompass.cardinal(it)} · ${it.toInt()}°" } ?: "--"
+    val elapsedMs = if (trip.startedAtMs > 0L) (System.currentTimeMillis() - trip.startedAtMs).coerceAtLeast(0L) else 0L
+
+    WidgetCard(
+        onClick = { TripTracker.reset() },
+        onHold = onHold,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(MyCarSpace.L),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.car_widget_speedometer),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    headingText,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        shownSpeed.toString(),
+                        fontSize = 56.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = speedColor,
+                        maxLines = 1,
+                    )
+                    Text(
+                        "km/h",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
+                if (limitKmh > 0) {
+                    VmSpeedLimitSign(limitKmh = limitKmh, sizeDp = 58)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "${TripCompass.formatDistanceKm(trip.distanceMeters)}  ·  ${TripCompass.formatDuration(elapsedMs)}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(R.string.car_widget_trip_reset_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+

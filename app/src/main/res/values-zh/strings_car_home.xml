@@ -263,4 +263,15 @@
     <string name="car_settings_tab_system">系统</string>
     <string name="message_summarize_ai">AI 摘要</string>
     <string name="message_summarizing_ai">正在摘要…</string>
+
+    <string name="car_widget_speedometer">速度计</string>
+    <string name="car_widget_trip_reset_hint">点击重置</string>
+    <string name="parked_car_title">停车位置</string>
+    <string name="parked_car_directions">导航</string>
+    <string name="parked_car_share">分享</string>
+    <string name="parked_car_clear">清除</string>
+    <string name="assistant_chip_gas">⛽ 加油站</string>
+    <string name="assistant_chip_ev">⚡ 充电站</string>
+    <string name="assistant_chip_food">🍜 美食</string>
+    <string name="assistant_chip_fuel_price">💰 油价</string>
 </resources>

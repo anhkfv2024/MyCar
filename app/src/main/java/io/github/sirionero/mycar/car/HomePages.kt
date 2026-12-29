@@ -53,6 +53,7 @@ internal data class HomePage(val id: Int, val layout: PageLayout, val slots: Lis
 internal object PageContent {
     const val WEATHER = "widget:weather"
     const val AGENDA = "widget:agenda"
+    const val SPEEDOMETER = "widget:speedometer"
 
     /** myCar's own browser, by the id the launcher and the dock know it by. */
     const val BROWSER = BUILT_IN_PREFIX + "web"

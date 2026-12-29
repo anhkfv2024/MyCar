@@ -7,8 +7,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -95,41 +97,66 @@ fun AssistantOverlay(modifier: Modifier = Modifier) {
             }
             .padding(start = 16.dp, end = 16.dp, top = 56.dp, bottom = 20.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            PulsingMic(listening)
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                // In the driver's language, like the answers (AssistantLanguage).
-                val listeningLabel = AssistantLanguage.label("Listening…")
-                val waitLabel = AssistantLanguage.label("One moment…")
-                val (small, big) = when (state.phase) {
-                    CarAssistant.Phase.LISTENING -> state.hint to state.heard.ifBlank { if (state.ready) listeningLabel else waitLabel }
-                    // Its name, the same in every language: who the words went to, and who's awaited.
-                    CarAssistant.Phase.THINKING -> state.brainLabel.ifEmpty { if (state.brain) "Home Assistant" else "" } to state.heard.ifBlank { "…" }
-                    else -> state.heard to state.reply
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (phase == CarAssistant.Phase.LISTENING && state.heard.isBlank()) {
+                val lang = io.github.sirionero.mycar.speech.VoiceLanguages.current(context)
+                val isVi = lang == io.github.sirionero.mycar.speech.VoiceLanguage.VI
+                val chips = listOf(
+                    R.string.assistant_chip_gas to if (isVi) "Tìm cây xăng gần nhất" else "Find the nearest gas station",
+                    R.string.assistant_chip_ev to if (isVi) "Tìm trạm sạc gần nhất" else "Find the nearest EV charger",
+                    R.string.assistant_chip_food to if (isVi) "Tìm quán ăn gần đây" else "Find nearby restaurants",
+                    R.string.assistant_chip_fuel_price to if (isVi) "Giá xăng hôm nay" else "Fuel prices today",
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    chips.forEach { (labelRes, query) ->
+                        GsButton(
+                            onClick = { CarAssistant.runPhrase(query, lang) },
+                            tone = GsTone.Tonal,
+                        ) {
+                            Text(stringResource(labelRes), maxLines = 1)
+                        }
+                    }
                 }
-                if (small.isNotBlank()) {
-                    // The hint is a sentence: on two lines, not cut after a few words.
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                PulsingMic(listening)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // In the driver's language, like the answers (AssistantLanguage).
+                    val listeningLabel = AssistantLanguage.label("Listening…")
+                    val waitLabel = AssistantLanguage.label("One moment…")
+                    val (small, big) = when (state.phase) {
+                        CarAssistant.Phase.LISTENING -> state.hint to state.heard.ifBlank { if (state.ready) listeningLabel else waitLabel }
+                        // Its name, the same in every language: who the words went to, and who's awaited.
+                        CarAssistant.Phase.THINKING -> state.brainLabel.ifEmpty { if (state.brain) "Home Assistant" else "" } to state.heard.ifBlank { "…" }
+                        else -> state.heard to state.reply
+                    }
+                    if (small.isNotBlank()) {
+                        // The hint is a sentence: on two lines, not cut after a few words.
+                        Text(
+                            small, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyLarge,
+                            maxLines = if (small == state.hint) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        )
+                    }
+                    // A long answer (Home Assistant's model, AssistantBrain) smaller, on more lines.
+                    val long = big.length > LONG_REPLY
                     Text(
-                        small, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyLarge,
-                        maxLines = if (small == state.hint) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        big,
+                        color = if (big == listeningLabel || big == waitLabel || big == "…") Color.White.copy(alpha = 0.7f) else Color.White,
+                        style = if (long) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        maxLines = if (long) 4 else 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                // A long answer (Home Assistant's model, AssistantBrain) smaller, on more lines.
-                val long = big.length > LONG_REPLY
-                Text(
-                    big,
-                    color = if (big == listeningLabel || big == waitLabel || big == "…") Color.White.copy(alpha = 0.7f) else Color.White,
-                    style = if (long) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = if (long) 4 else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (state.missingPermission) {
+                    GsButton(tone = GsTone.Tonal, onClick = { openAppSettings(context) }) { Text(stringResource(R.string.assistant_grant)) }
+                }
+                GsIconButton(Icons.Filled.Close, stringResource(R.string.assistant_dismiss), CarAssistant::cancel, size = 56.dp, iconSize = 28.dp)
             }
-            if (state.missingPermission) {
-                GsButton(tone = GsTone.Tonal, onClick = { openAppSettings(context) }) { Text(stringResource(R.string.assistant_grant)) }
-            }
-            GsIconButton(Icons.Filled.Close, stringResource(R.string.assistant_dismiss), CarAssistant::cancel, size = 56.dp, iconSize = 28.dp)
         }
     }
 }

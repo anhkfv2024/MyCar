@@ -264,4 +264,15 @@
     <string name="car_settings_tab_system">Sistema</string>
     <string name="message_summarize_ai">Riassunto AI</string>
     <string name="message_summarizing_ai">Riassumendo…</string>
+
+    <string name="car_widget_speedometer">Tachimetro</string>
+    <string name="car_widget_trip_reset_hint">Tocca per azzerare</string>
+    <string name="parked_car_title">Auto parcheggiata</string>
+    <string name="parked_car_directions">Indicazioni</string>
+    <string name="parked_car_share">Condividi</string>
+    <string name="parked_car_clear">Cancella</string>
+    <string name="assistant_chip_gas">⛽ Carburante</string>
+    <string name="assistant_chip_ev">⚡ Ricarica EV</string>
+    <string name="assistant_chip_food">🍜 Cibo</string>
+    <string name="assistant_chip_fuel_price">💰 Prezzo benzina</string>
 </resources>

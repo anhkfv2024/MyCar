@@ -506,6 +506,7 @@ object WirelessLink {
         // through its coming back, or 30 s on below.
         log.i("Bluetooth: ${device?.let { name(it) } ?: "a car myCar knows (…${address.takeLast(5)})"} disconnected")
         if (device == null) return
+        io.github.sirionero.mycar.ParkedCar.saveLastKnown(context, name(device))
         if (listeningQuietly) {
             log.i("Bluetooth: ${name(device)} went - no more listening for it after the drive")
             stop(context)

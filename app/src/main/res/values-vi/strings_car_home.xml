@@ -263,4 +263,15 @@
     <string name="car_settings_tab_system">Hệ thống</string>
     <string name="message_summarize_ai">Tóm tắt AI</string>
     <string name="message_summarizing_ai">Đang tóm tắt…</string>
+
+    <string name="car_widget_speedometer">Đồng hồ tốc độ</string>
+    <string name="car_widget_trip_reset_hint">Chạm để đặt lại</string>
+    <string name="parked_car_title">Vị trí đỗ xe</string>
+    <string name="parked_car_directions">Chỉ đường</string>
+    <string name="parked_car_share">Chia sẻ</string>
+    <string name="parked_car_clear">Xóa</string>
+    <string name="assistant_chip_gas">⛽ Cây xăng</string>
+    <string name="assistant_chip_ev">⚡ Trạm sạc</string>
+    <string name="assistant_chip_food">🍜 Quán ăn</string>
+    <string name="assistant_chip_fuel_price">💰 Giá xăng</string>
 </resources>

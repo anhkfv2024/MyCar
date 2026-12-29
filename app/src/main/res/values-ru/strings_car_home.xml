@@ -266,4 +266,15 @@
     <string name="car_settings_tab_system">Система</string>
     <string name="message_summarize_ai">ИИ-сводка</string>
     <string name="message_summarizing_ai">Суммирую…</string>
+
+    <string name="car_widget_speedometer">Спидометр</string>
+    <string name="car_widget_trip_reset_hint">Нажмите для сброса</string>
+    <string name="parked_car_title">Место парковки</string>
+    <string name="parked_car_directions">Маршрут</string>
+    <string name="parked_car_share">Поделиться</string>
+    <string name="parked_car_clear">Очистить</string>
+    <string name="assistant_chip_gas">⛽ АЗС</string>
+    <string name="assistant_chip_ev">⚡ Зарядка EV</string>
+    <string name="assistant_chip_food">🍜 Еда</string>
+    <string name="assistant_chip_fuel_price">💰 Цена топлива</string>
 </resources>

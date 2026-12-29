@@ -264,4 +264,15 @@
     <string name="car_settings_tab_system">Σύστημα</string>
     <string name="message_summarize_ai">Περίληψη AI</string>
     <string name="message_summarizing_ai">Σύνοψη…</string>
+
+    <string name="car_widget_speedometer">Ταχύμετρο</string>
+    <string name="car_widget_trip_reset_hint">Πατήστε για επαναφορά</string>
+    <string name="parked_car_title">Παρκαρισμένο όχημα</string>
+    <string name="parked_car_directions">Οδηγίες</string>
+    <string name="parked_car_share">Κοινοποίηση</string>
+    <string name="parked_car_clear">Διαγραφή</string>
+    <string name="assistant_chip_gas">⛽ Καύσιμα</string>
+    <string name="assistant_chip_ev">⚡ Φορτιστής EV</string>
+    <string name="assistant_chip_food">🍜 Φαγητό</string>
+    <string name="assistant_chip_fuel_price">💰 Τιμή καυσίμων</string>
 </resources>
