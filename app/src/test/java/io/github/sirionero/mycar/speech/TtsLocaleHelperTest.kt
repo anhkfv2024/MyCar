@@ -66,4 +66,31 @@ class TtsLocaleHelperTest {
             ranked,
         )
     }
+
+    @Test
+    fun detectsVivoAndIqooEnginesAndSwitchesToGoogleForVietnamese() {
+        assertTrue(TtsLocaleHelper.isChineseOemEngine("com.vivo.tts"))
+        assertTrue(TtsLocaleHelper.isChineseOemEngine("com.vivo.ai.copilot"))
+        assertTrue(TtsLocaleHelper.isChineseOemEngine("com.iqoo.customtts"))
+        assertTrue(TtsLocaleHelper.isChineseOemEngine("com.iflytek.speechcloud"))
+        assertFalse(TtsLocaleHelper.isChineseOemEngine("com.google.android.tts"))
+
+        val installed = listOf("com.vivo.tts", "com.google.android.tts")
+        assertEquals(
+            "com.google.android.tts",
+            TtsLocaleHelper.preferredNonOemEngine("com.vivo.tts", "vi", installed),
+        )
+        assertEquals(
+            null,
+            TtsLocaleHelper.preferredNonOemEngine("com.vivo.tts", "zh", installed),
+        )
+        assertEquals(
+            null,
+            TtsLocaleHelper.preferredNonOemEngine("com.google.android.tts", "vi", installed),
+        )
+        assertEquals(
+            null,
+            TtsLocaleHelper.preferredNonOemEngine("com.vivo.tts", "vi", listOf("com.vivo.tts")),
+        )
+    }
 }

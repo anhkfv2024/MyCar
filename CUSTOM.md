@@ -25,7 +25,6 @@ All Kotlin paths below are under `app/src/main/java/io/github/sirionero/mycar/`:
   - `AppLanguage.kt`, `app/src/main/res/values-vi/strings*.xml`
   - `speech/VoiceLanguage.kt` (`VI`), `speech/SpeechModels.kt` (`VIET_ASR` = `VI` 82 MB int8 Zipformer2, `WHISPER` = `ZH, VI`)
   - `car/AssistantVietnamese.kt` (`VietnamesePhrases`), `car/AssistantLanguage.kt`, `car/ReplyWords.kt`, `car/AssistantCommands.kt`
-  - *Known minor note:* `voice_model_whisper_detail` in `strings_settings.xml` still says "For Chinese" across all 10 locales even though Whisper small handles both ZH & VI.
 - **Web Music (YouTube Cookie Import, Zing MP3, NhacCuaTui) & Cinema VN IPTV:**
   - `webmusic/WebMusic.kt` (`zing-mp3`, `nhaccuatui`), `webmusic/WebMusicMediaService.kt`, `app/src/main/AndroidManifest.xml`
   - `webmusic/CookieImport.kt`, `webmusic/CookieImporter.kt`, `ui/MusicSettings.kt`, `ui/CinemaSettings.kt`, `ui/CinemaSources.kt` (iptv-org VN presets)

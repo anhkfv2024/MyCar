@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">En el coche, su motor de texto a voz, %1$s, no empezó a hablar: el asistente solo mostró sus respuestas. Revisa la voz en %2$s en los ajustes de texto a voz de Android, o elige allí otro motor.</string>
     <string name="phone_voice_no_engine_detail">El teléfono no tiene un motor de texto a voz: en el coche el asistente solo muestra sus respuestas. Instala uno con voz en %1$s y luego elígelo en los ajustes de texto a voz de Android.</string>
     <string name="phone_voice_open_settings">Ajustes de texto a voz</string>
+    <string name="phone_voice_ready_title">Voz lista (%1$s)</string>
+    <string name="phone_voice_ready_detail">Usando %1$s</string>
+    <string name="phone_voice_test_button">Probar voz</string>
 </resources>

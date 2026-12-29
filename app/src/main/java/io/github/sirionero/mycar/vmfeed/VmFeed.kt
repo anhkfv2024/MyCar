@@ -72,6 +72,17 @@ data class VmFeedState(
 ) {
     fun effectiveTtlMs(): Long = if (speedKmh <= 3) STATIONARY_TTL_MS else MOVING_TTL_MS
 
+    /**
+     * Evaluates overspeed with optional tolerance (+0/+3/+5 km/h) when both current speed and
+     * limit are known; otherwise falls back to the feed's [overspeed] flag.
+     */
+    fun isEffectiveOverspeed(toleranceKmh: Int): Boolean =
+        if (speedLimitKmh > 0 && speedKmh > 0) {
+            speedKmh > speedLimitKmh + toleranceKmh.coerceAtLeast(0)
+        } else {
+            overspeed
+        }
+
     fun isFresh(nowMs: Long = SystemClock.elapsedRealtime(), ttlMs: Long = effectiveTtlMs()): Boolean {
         if (updatedAtMs <= 0L) return false
         val ageMs = nowMs - updatedAtMs
@@ -120,6 +131,8 @@ object VmFeedPrefs {
     private const val KEY_BUBBLE_SIZE = "vm_feed_bubble_size"
     private const val KEY_BUBBLE_STYLE = "vm_feed_bubble_style"
     private const val KEY_SOUND_ENABLED = "vm_feed_sound_enabled"
+    private const val KEY_OVERSPEED_VOICE = "vm_feed_overspeed_voice_enabled"
+    private const val KEY_OVERSPEED_TOLERANCE = "vm_feed_overspeed_tolerance_kmh"
     private const val KEY_BUBBLE_X = "vm_feed_bubble_x_frac"
     private const val KEY_BUBBLE_Y = "vm_feed_bubble_y_frac"
 
@@ -141,6 +154,12 @@ object VmFeedPrefs {
     private val _soundEnabled = MutableStateFlow(true)
     val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
 
+    private val _overspeedVoiceEnabled = MutableStateFlow(true)
+    val overspeedVoiceEnabled: StateFlow<Boolean> = _overspeedVoiceEnabled.asStateFlow()
+
+    private val _overspeedToleranceKmh = MutableStateFlow(0)
+    val overspeedToleranceKmh: StateFlow<Int> = _overspeedToleranceKmh.asStateFlow()
+
     private val _bubblePos = MutableStateFlow(DEFAULT_X to DEFAULT_Y)
     val bubblePos: StateFlow<Pair<Float, Float>> = _bubblePos.asStateFlow()
 
@@ -155,6 +174,8 @@ object VmFeedPrefs {
         _bubbleSize.value = VmBubbleSize.fromId(AppSettings.getString(app, KEY_BUBBLE_SIZE, VmBubbleSize.MEDIUM.id))
         _bubbleStyle.value = VmBubbleStyle.fromId(AppSettings.getString(app, KEY_BUBBLE_STYLE, VmBubbleStyle.CARD.id))
         _soundEnabled.value = AppSettings.getString(app, KEY_SOUND_ENABLED, "true") != "false"
+        _overspeedVoiceEnabled.value = AppSettings.getString(app, KEY_OVERSPEED_VOICE, "true") != "false"
+        _overspeedToleranceKmh.value = AppSettings.getString(app, KEY_OVERSPEED_TOLERANCE, "0").toIntOrNull()?.coerceIn(0, 15) ?: 0
         val x = AppSettings.getString(app, KEY_BUBBLE_X, DEFAULT_X.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_X
         val y = AppSettings.getString(app, KEY_BUBBLE_Y, DEFAULT_Y.toString()).toFloatOrNull()?.coerceIn(0f, 1f) ?: DEFAULT_Y
         _bubblePos.value = x to y
@@ -185,6 +206,17 @@ object VmFeedPrefs {
         AppSettings.putString(context.applicationContext, KEY_SOUND_ENABLED, on.toString())
     }
 
+    fun setOverspeedVoiceEnabled(context: Context, on: Boolean) {
+        _overspeedVoiceEnabled.value = on
+        AppSettings.putString(context.applicationContext, KEY_OVERSPEED_VOICE, on.toString())
+    }
+
+    fun setOverspeedToleranceKmh(context: Context, kmh: Int) {
+        val clamped = kmh.coerceIn(0, 15)
+        _overspeedToleranceKmh.value = clamped
+        AppSettings.putString(context.applicationContext, KEY_OVERSPEED_TOLERANCE, clamped.toString())
+    }
+
     fun setBubblePos(context: Context, xFrac: Float, yFrac: Float) {
         val x = xFrac.coerceIn(0f, 1f)
         val y = yFrac.coerceIn(0f, 1f)
@@ -197,27 +229,44 @@ object VmFeedPrefs {
 
 internal object VmAlertSound {
     private const val OVERSPEED_COOLDOWN_MS = 10_000L
+    private const val OVERSPEED_VOICE_COOLDOWN_MS = 20_000L
     private const val ALERT_COOLDOWN_MS = 15_000L
     private const val NEAR_ALERT_METERS = 500
-    private const val TONE_VOLUME = 85
-    private const val OVERSPEED_MS = 220
+    private const val TONE_VOLUME = 90
+    private const val OVERSPEED_MS = 180
+    private const val OVERSPEED_GAP_MS = 260L
     private const val ALERT_MS = 150
 
     private val main = Handler(Looper.getMainLooper())
     private var lastOverspeedAt = 0L
+    private var lastOverspeedVoiceAt = 0L
     private var lastAlertAt = 0L
     private var lastAlertKey: String? = null
+    @Volatile private var appContext: Context? = null
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
 
     fun onFeed(state: VmFeedState, nowMs: Long = SystemClock.elapsedRealtime()) {
         if (!VmFeedPrefs.enabled.value || !VmFeedPrefs.soundEnabled.value) return
-        if (state.overspeed) {
-            if (nowMs - lastOverspeedAt >= OVERSPEED_COOLDOWN_MS) {
+        val overspeedNow = state.isEffectiveOverspeed(VmFeedPrefs.overspeedToleranceKmh.value)
+        if (overspeedNow) {
+            if (lastOverspeedAt == 0L || nowMs - lastOverspeedAt >= OVERSPEED_COOLDOWN_MS) {
                 lastOverspeedAt = nowMs
                 playTone(ToneGenerator.TONE_PROP_BEEP2, OVERSPEED_MS)
+                main.postDelayed({ playTone(ToneGenerator.TONE_PROP_BEEP2, OVERSPEED_MS) }, OVERSPEED_GAP_MS)
+                if (VmFeedPrefs.overspeedVoiceEnabled.value &&
+                    (lastOverspeedVoiceAt == 0L || nowMs - lastOverspeedVoiceAt >= OVERSPEED_VOICE_COOLDOWN_MS)
+                ) {
+                    lastOverspeedVoiceAt = nowMs
+                    speakOverspeed(state.speedLimitKmh)
+                }
                 return
             }
         } else {
             lastOverspeedAt = 0L
+            lastOverspeedVoiceAt = 0L
         }
 
         val near = state.alerts.firstOrNull { it.distanceMeters in 1..NEAR_ALERT_METERS }
@@ -233,6 +282,17 @@ internal object VmAlertSound {
         }
     }
 
+    private fun speakOverspeed(limitKmh: Int) {
+        val ctx = appContext ?: return
+        val lang = io.github.sirionero.mycar.AppLanguage.current(ctx)
+        val phrase = if (lang == io.github.sirionero.mycar.AppLanguage.VIETNAMESE) {
+            if (limitKmh > 0) "Vượt quá tốc độ giới hạn $limitKmh ki lô mét giờ." else "Vượt quá tốc độ giới hạn."
+        } else {
+            if (limitKmh > 0) "Over speed limit, $limitKmh kilometers per hour." else "Over the speed limit."
+        }
+        io.github.sirionero.mycar.car.CarAssistant.sayWarning(phrase)
+    }
+
     private fun playTone(toneType: Int, durationMs: Int) {
         val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, TONE_VOLUME) }.getOrNull() ?: return
         runCatching {
@@ -246,6 +306,7 @@ internal object VmAlertSound {
 
 class VmFeedManifestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        VmAlertSound.init(context)
         VmFeedReceiver.ingest(intent)
     }
 }
@@ -268,6 +329,7 @@ object VmFeedReceiver {
     fun register(context: Context) {
         val app = context.applicationContext
         VmFeedPrefs.init(app)
+        VmAlertSound.init(app)
         if (registered) return
         registered = true
         runCatching {

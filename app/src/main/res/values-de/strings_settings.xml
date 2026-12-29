@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">Erkennt Namen am besten, ist aber langsamer und dreimal so groß. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Italienisch, Portugiesisch, Spanisch, Französisch, Deutsch, Griechisch, Russisch und Englisch sowie 17 weitere europäische Sprachen. So groß und langsam wie Parakeet groß. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper klein</string>
-    <string name="voice_model_whisper_detail">Für Chinesisch. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Für Chinesisch und Vietnamesisch. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Sprachsteuerung: %1$s</string>
     <string name="voice_model_language_ready">myCar ist auf %1$s eingestellt, also versteht und spricht der Assistent im Auto %1$s, mit %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">Keine passenden Cookies gefunden. Prüfe das Format und versuche es erneut.</string>
     <string name="cinema_youtube_account">YouTube-Konto</string>
     <string name="cinema_youtube_account_detail">Mit YouTube Music geteilt: Cookies importieren, falls Google die Anmeldung blockiert</string>
+
+    <string name="backup_section_title">Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_row_title">Alle Einstellungen exportieren oder importieren</string>
+    <string name="backup_row_detail">Speichert alle myCar-Einstellungen und vehicles.json als JSON-Datei. Nicht öffentlich teilen, wenn API-Schlüssel enthalten sind.</string>
+    <string name="backup_export_button">Exportieren</string>
+    <string name="backup_import_button">Importieren</string>
+    <string name="backup_export_ok">Einstellungen exportiert.</string>
+    <string name="backup_export_failed">Einstellungen konnten nicht exportiert werden.</string>
+    <string name="backup_import_ok">%1$d Einstellungen wiederhergestellt. myCar neu starten, um alles zu übernehmen.</string>
+    <string name="backup_import_failed">Ungültige Sicherungsdatei oder Import fehlgeschlagen.</string>
 </resources>

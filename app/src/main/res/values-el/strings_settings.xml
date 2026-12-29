@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">Ακούει καλύτερα τα ονόματα, αλλά είναι πιο αργό και τριπλάσιο σε μέγεθος. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Ιταλικά, πορτογαλικά, ισπανικά, γαλλικά, γερμανικά, ελληνικά, ρωσικά και αγγλικά, και άλλες 17 ευρωπαϊκές γλώσσες. Μεγάλο και αργό όσο το Parakeet μεγάλο. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper μικρό</string>
-    <string name="voice_model_whisper_detail">Για τα κινεζικά. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Για τα κινεζικά και τα βιετναμέζικα. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Φωνή: %1$s</string>
     <string name="voice_model_language_ready">Το myCar είναι στα %1$s, οπότε ο βοηθός του αυτοκινήτου ακούει και απαντά στα %1$s, με το %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">Δεν βρέθηκαν κατάλληλα cookies. Ελέγξτε τη μορφή και δοκιμάστε ξανά.</string>
     <string name="cinema_youtube_account">Λογαριασμός YouTube</string>
     <string name="cinema_youtube_account_detail">Κοινός με το YouTube Music: εισαγάγετε cookies αν η Google αποκλείει τη σύνδεση στην εφαρμογή</string>
+
+    <string name="backup_section_title">Αντίγραφα ασφαλείας</string>
+    <string name="backup_row_title">Εξαγωγή ή εισαγωγή όλων των ρυθμίσεων</string>
+    <string name="backup_row_detail">Αποθηκεύει όλες τις ρυθμίσεις του myCar και το vehicles.json σε αρχείο JSON. Μην το μοιράζεστε δημόσια αν περιέχει κλειδιά API.</string>
+    <string name="backup_export_button">Εξαγωγή</string>
+    <string name="backup_import_button">Εισαγωγή</string>
+    <string name="backup_export_ok">Οι ρυθμίσεις εξήχθησαν.</string>
+    <string name="backup_export_failed">Αδυναμία εξαγωγής ρυθμίσεων.</string>
+    <string name="backup_import_ok">Επαναφέρθηκαν %1$d ρυθμίσεις. Επανεκκινήστε το myCar για να εφαρμοστούν όλες.</string>
+    <string name="backup_import_failed">Μη έγκυρο αρχείο ή αδυναμία εισαγωγής.</string>
 </resources>

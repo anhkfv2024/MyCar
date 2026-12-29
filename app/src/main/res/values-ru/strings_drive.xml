@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">В автомобиле его движок синтеза речи, %1$s, не начал говорить: ассистент только показывал ответы. Проверьте голос для языка «%2$s» в настройках синтеза речи Android или выберите там другой движок.</string>
     <string name="phone_voice_no_engine_detail">На телефоне нет движка синтеза речи: в автомобиле ассистент только показывает ответы. Установите движок с голосом для языка «%1$s» и выберите его в настройках синтеза речи Android.</string>
     <string name="phone_voice_open_settings">Настройки синтеза речи</string>
+    <string name="phone_voice_ready_title">Голос готов (%1$s)</string>
+    <string name="phone_voice_ready_detail">Используется: %1$s</string>
+    <string name="phone_voice_test_button">Проверить голос</string>
 </resources>

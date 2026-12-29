@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">Entende melhor os nomes, mas é mais lento e tem o triplo do tamanho. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Italiano, português, espanhol, francês, alemão, grego, russo e inglês, e mais 17 idiomas europeus. Tão grande e lento quanto o Parakeet grande. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper pequeno</string>
-    <string name="voice_model_whisper_detail">Para chinês. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Para chinês e vietnamita. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Voz: %1$s</string>
     <string name="voice_model_language_ready">O myCar está em %1$s, então o assistente do carro ouve e responde em %1$s, com o %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">Nenhum cookie correspondente encontrado. Verifique o formato e tente novamente.</string>
     <string name="cinema_youtube_account">Conta do YouTube</string>
     <string name="cinema_youtube_account_detail">Partilhada com o YouTube Music: importe cookies se a Google bloquear o início de sessão na app</string>
+
+    <string name="backup_section_title">Cópia de segurança e restauro</string>
+    <string name="backup_row_title">Exportar ou importar todas as definições</string>
+    <string name="backup_row_detail">Guarda todas as definições do myCar e vehicles.json num ficheiro JSON. Não partilhe publicamente se incluir chaves de API.</string>
+    <string name="backup_export_button">Exportar</string>
+    <string name="backup_import_button">Importar</string>
+    <string name="backup_export_ok">Definições exportadas.</string>
+    <string name="backup_export_failed">Não foi possível exportar as definições.</string>
+    <string name="backup_import_ok">%1$d definições restauradas. Reinicie o myCar para aplicar tudo.</string>
+    <string name="backup_import_failed">Ficheiro de cópia inválido ou impossível importar.</string>
 </resources>

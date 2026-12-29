@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">Στο αυτοκίνητο, η μηχανή μετατροπής κειμένου σε ομιλία του, %1$s, δεν άρχισε να μιλά: ο βοηθός μόνο εμφάνισε τις απαντήσεις. Ελέγξτε τη φωνή για τα %2$s στις ρυθμίσεις μετατροπής κειμένου σε ομιλία του Android ή επιλέξτε εκεί άλλη μηχανή.</string>
     <string name="phone_voice_no_engine_detail">Το τηλέφωνο δεν έχει μηχανή μετατροπής κειμένου σε ομιλία: στο αυτοκίνητο ο βοηθός μόνο εμφανίζει τις απαντήσεις. Εγκαταστήστε μία με φωνή για τα %1$s και επιλέξτε τη στις ρυθμίσεις μετατροπής κειμένου σε ομιλία του Android.</string>
     <string name="phone_voice_open_settings">Ρυθμίσεις μετατροπής κειμένου σε ομιλία</string>
+    <string name="phone_voice_ready_title">Η φωνή είναι έτοιμη (%1$s)</string>
+    <string name="phone_voice_ready_detail">Χρήση: %1$s</string>
+    <string name="phone_voice_test_button">Δοκιμή φωνής</string>
 </resources>

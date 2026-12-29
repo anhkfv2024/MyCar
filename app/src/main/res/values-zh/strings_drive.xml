@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">在车上，它的文字转语音引擎 %1$s 没有开始说话：助手只显示了回答。请在 Android 的文字转语音设置中检查%2$s语音，或在那里选择其他引擎。</string>
     <string name="phone_voice_no_engine_detail">手机没有文字转语音引擎：在车上助手只能显示回答。请安装一个有%1$s语音的引擎，然后在 Android 的文字转语音设置中选择它。</string>
     <string name="phone_voice_open_settings">文字转语音设置</string>
+    <string name="phone_voice_ready_title">语音已就绪（%1$s）</string>
+    <string name="phone_voice_ready_detail">当前引擎：%1$s</string>
+    <string name="phone_voice_test_button">测试语音</string>
 </resources>

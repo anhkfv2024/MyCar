@@ -31,15 +31,20 @@ import io.github.sirionero.mycar.speech.PhoneVoice
 import io.github.sirionero.mycar.speech.TtsLocaleHelper
 import io.github.sirionero.mycar.speech.VoiceLanguages
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.filled.CheckCircle
+import io.github.sirionero.mycar.AppLanguage
+import io.github.sirionero.mycar.car.CarAssistant
+
 /** The phone's text-to-speech as this screen finds it: the engine (its package and name), and whether it has a voice for the language. */
 private class VoiceCheck(val engine: String?, val label: String?, val available: Boolean)
 
 /**
- * A row when the phone's text-to-speech can't say the assistant's answers in its language: it has no
- * voice for it (asked here, each time the screen comes back: the driver may have just added one), or
- * in the car it didn't start speaking (PhoneVoice). In the car the answers are then only shown. With
- * the engine's name and Android's text-to-speech settings, where a voice or another engine is chosen.
- * Nothing when all is well.
+ * Shows the active local TTS engine status and warns when it can't speak the app's active language
+ * (e.g. Chinese-ROM vivo/iQOO default TTS lacking Vietnamese). Includes a button to open system
+ * TTS settings and a button to test speaking through CarAssistant (including Gemini TTS fallback).
  */
 @Composable
 internal fun PhoneVoiceSection() {
@@ -49,9 +54,9 @@ internal fun PhoneVoiceSection() {
     val systemSpeech by CarSettings.systemSpeech.collectAsState()
     // Asked again each time the screen comes back: from Android's settings, a voice may be there now.
     val round = rememberResumeCount()
-    // The voice the car's assistant answers with (CarAssistant.syncLanguage).
+    // Check the app's active language even when no offline STT model is downloaded yet.
     val locale = remember(round, systemSpeech) {
-        VoiceLanguages.speakingLocale(VoiceLanguages.effective(context, systemSpeech && SpeechRecognizer.isRecognitionAvailable(context)))
+        VoiceLanguages.speakingLocale(VoiceLanguages.current(context))
     }
     var check by remember { mutableStateOf<VoiceCheck?>(null) }
     DisposableEffect(round, locale) {
@@ -60,29 +65,49 @@ internal fun PhoneVoiceSection() {
         val main = Handler(Looper.getMainLooper())
         var engine: TextToSpeech? = null
         var over = false
-        val preferredEngine = TtsLocaleHelper.preferredEngine(locale.language)
-        val listener = TextToSpeech.OnInitListener { status ->
-            main.post {
-                val tts = engine
-                if (over || tts == null) return@post
-                check = if (status != TextToSpeech.SUCCESS) {
-                    VoiceCheck(null, null, available = false)
-                } else {
-                    val pkg = preferredEngine ?: runCatching { tts.defaultEngine }.getOrNull()
-                    val label = runCatching { tts.engines }.getOrNull()?.firstOrNull { it.name == pkg }?.label
-                    val result = runCatching { tts.isLanguageAvailable(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
-                    VoiceCheck(pkg, label, result >= TextToSpeech.LANG_AVAILABLE)
+
+        fun runCheck(targetPkg: String?, allowOemSwitch: Boolean) {
+            val listener = TextToSpeech.OnInitListener { status ->
+                main.post {
+                    val tts = engine
+                    if (over || tts == null) return@post
+                    if (status != TextToSpeech.SUCCESS) {
+                        check = VoiceCheck(targetPkg, null, available = false)
+                        over = true
+                        runCatching { tts.shutdown() }
+                        return@post
+                    }
+                    val pkg = targetPkg ?: runCatching { tts.defaultEngine }.getOrNull()
+                    val installed = runCatching { tts.engines }.getOrNull().orEmpty()
+                    if (allowOemSwitch) {
+                        val nonOem = TtsLocaleHelper.preferredNonOemEngine(
+                            currentPkg = pkg,
+                            langCode = locale.language,
+                            installed = installed.map { it.name },
+                            excluded = TtsLocaleHelper.excludedFor(locale.language),
+                        )
+                        if (nonOem != null) {
+                            runCatching { tts.shutdown() }
+                            runCheck(nonOem, allowOemSwitch = false)
+                            return@post
+                        }
+                    }
+                    val label = installed.firstOrNull { it.name == pkg }?.label
+                    val result = TtsLocaleHelper.applyLocaleAndVoice(tts, locale)
+                    check = VoiceCheck(pkg, label, result >= TextToSpeech.LANG_AVAILABLE)
+                    over = true
+                    runCatching { tts.shutdown() }
                 }
-                over = true
-                runCatching { tts.shutdown() }
+            }
+            engine = if (targetPkg.isNullOrBlank()) {
+                TextToSpeech(context.applicationContext, listener)
+            } else {
+                TextToSpeech(context.applicationContext, listener, targetPkg)
             }
         }
-        // The answer comes on the main thread, or at once from inside the constructor when there's no engine.
-        engine = if (preferredEngine.isNullOrBlank()) {
-            TextToSpeech(context.applicationContext, listener)
-        } else {
-            TextToSpeech(context.applicationContext, listener, preferredEngine)
-        }
+
+        val preferredEngine = TtsLocaleHelper.preferredEngine(locale.language)
+        runCheck(preferredEngine, allowOemSwitch = preferredEngine.isNullOrBlank())
         onDispose {
             if (!over) {
                 over = true
@@ -94,26 +119,50 @@ internal fun PhoneVoiceSection() {
     val s = silence
     // Silent in the car with this engine and language - unless it had no voice then and has one now: added since.
     val silentHere = s != null && s.engine == found.engine && s.language == locale.toLanguageTag() && !(s.noVoice && found.available)
-    if (found.available && !silentHere) return
+    val needsWarning = !found.available || silentHere
 
     val language = locale.getDisplayLanguage(context.resources.configuration.locales[0]).ifEmpty { locale.toLanguageTag() }
     val engineName = found.label ?: found.engine
+    val samplePhrase = if (AppLanguage.current(context) == AppLanguage.VIETNAMESE) {
+        "Xin chào, giọng nói tiếng Việt trên myCar đang hoạt động."
+    } else {
+        "Hello, your myCar voice is working."
+    }
+
     SettingsSection {
-        SettingsRow(
-            stringResource(R.string.phone_voice_missing_title, language),
-            subtitle = when {
-                engineName == null -> stringResource(R.string.phone_voice_no_engine_detail, language)
-                !found.available -> stringResource(R.string.phone_voice_missing_detail, engineName, language)
-                else -> stringResource(R.string.phone_voice_silent_detail, engineName, language)
-            },
-            icon = Icons.Filled.Warning,
-            tint = MaterialTheme.colorScheme.error,
-        )
-        Button(
-            onClick = { openSpeechSettings(context) },
+        if (needsWarning) {
+            SettingsRow(
+                stringResource(R.string.phone_voice_missing_title, language),
+                subtitle = when {
+                    engineName == null -> stringResource(R.string.phone_voice_no_engine_detail, language)
+                    !found.available -> stringResource(R.string.phone_voice_missing_detail, engineName, language)
+                    else -> stringResource(R.string.phone_voice_silent_detail, engineName, language)
+                },
+                icon = Icons.Filled.Warning,
+                tint = MaterialTheme.colorScheme.error,
+            )
+        } else {
+            SettingsRow(
+                stringResource(R.string.phone_voice_ready_title, language),
+                subtitle = stringResource(R.string.phone_voice_ready_detail, engineName ?: "?"),
+                icon = Icons.Filled.CheckCircle,
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 16.dp),
         ) {
-            Text(stringResource(R.string.phone_voice_open_settings))
+            Button(onClick = { openSpeechSettings(context) }) {
+                Text(stringResource(R.string.phone_voice_open_settings))
+            }
+            OutlinedButton(
+                onClick = {
+                    CarAssistant.init(context)
+                    CarAssistant.say(samplePhrase) {}
+                },
+            ) {
+                Text(stringResource(R.string.phone_voice_test_button))
+            }
         }
     }
 }

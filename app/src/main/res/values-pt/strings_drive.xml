@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">No carro, o mecanismo de conversão de texto em voz dele, %1$s, não começou a falar: o assistente só mostrou as respostas. Confira a voz em %2$s nas configurações de conversão de texto em voz do Android, ou escolha outro mecanismo lá.</string>
     <string name="phone_voice_no_engine_detail">O telefone não tem um mecanismo de conversão de texto em voz: no carro o assistente só mostra as respostas. Instale um com voz em %1$s e escolha-o nas configurações de conversão de texto em voz do Android.</string>
     <string name="phone_voice_open_settings">Configurações de conversão de texto em voz</string>
+    <string name="phone_voice_ready_title">Voz pronta (%1$s)</string>
+    <string name="phone_voice_ready_detail">A usar %1$s</string>
+    <string name="phone_voice_test_button">Testar voz</string>
 </resources>

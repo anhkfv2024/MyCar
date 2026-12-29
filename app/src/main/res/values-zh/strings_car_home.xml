@@ -247,6 +247,9 @@
     <string name="vm_feed_bubble_size_title">气泡大小</string>
     <string name="vm_feed_sound_title">警报提示音</string>
     <string name="vm_feed_sound_detail">超速或接近前方路况提醒时播放提示音</string>
+    <string name="vm_feed_voice_title">语音超速提醒</string>
+    <string name="vm_feed_voice_detail">除了提示音外，还用语音播报限速</string>
+    <string name="vm_feed_tolerance_title">超速提醒容差</string>
     <string name="vm_feed_bubble_style_title">气泡样式</string>
     <string name="vm_feed_style_compact">精简横向</string>
     <string name="vm_feed_style_vertical">竖向</string>

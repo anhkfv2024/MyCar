@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">Trên xe, công cụ giọng nói %1$s không phát tiếng: trợ lý chỉ hiện chữ. Hãy kiểm tra giọng đọc %2$s trong cài đặt TTS của Android hoặc chọn công cụ khác.</string>
     <string name="phone_voice_no_engine_detail">Điện thoại chưa có công cụ chuyển văn bản thành giọng nói: trên xe trợ lý chỉ hiện chữ. Hãy cài một công cụ hỗ trợ %1$s rồi chọn trong cài đặt TTS của Android.</string>
     <string name="phone_voice_open_settings">Cài đặt chuyển văn bản thành giọng nói</string>
+    <string name="phone_voice_ready_title">Giọng đọc sẵn sàng (%1$s)</string>
+    <string name="phone_voice_ready_detail">Đang dùng %1$s</string>
+    <string name="phone_voice_test_button">Thử giọng đọc</string>
 </resources>

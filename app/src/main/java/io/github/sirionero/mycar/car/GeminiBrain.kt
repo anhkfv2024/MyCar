@@ -750,6 +750,15 @@ object GeminiBrain {
         }
     }
 
+    internal fun wantsGeminiVoice(hasLocalVoice: Boolean): Boolean {
+        if (_apiKey.value.isBlank()) return false
+        return _voiceMode.value == GeminiVoiceMode.ALWAYS ||
+            (_voiceMode.value == GeminiVoiceMode.AUTO && !hasLocalVoice)
+    }
+
+    internal suspend fun synthesizeSpeechForText(text: String): GeminiResponseParser.AudioInlineData? =
+        synthesizeSpeech(text)
+
     private suspend fun synthesizeSpeech(text: String): GeminiResponseParser.AudioInlineData? {
         val key = _apiKey.value
         if (key.isBlank() || text.isBlank()) return null

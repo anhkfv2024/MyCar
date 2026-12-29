@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">Capisce meglio i nomi, ma è più lento e grande il triplo. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Italiano, portoghese, spagnolo, francese, tedesco, greco, russo e inglese, e altre 17 lingue europee. Grande e lento come Parakeet grande. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper piccolo</string>
-    <string name="voice_model_whisper_detail">Per il cinese. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Per il cinese e il vietnamita. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Voce: %1$s</string>
     <string name="voice_model_language_ready">myCar è in %1$s, quindi l\'assistente dell\'auto ascolta e risponde in %1$s, con %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">Nessun cookie valido trovato. Controlla il formato e riprova.</string>
     <string name="cinema_youtube_account">Account YouTube</string>
     <string name="cinema_youtube_account_detail">Condiviso con YouTube Music: importa i cookie se Google blocca l\'accesso nell\'app</string>
+
+    <string name="backup_section_title">Backup e ripristino</string>
+    <string name="backup_row_title">Esporta o importa tutte le impostazioni</string>
+    <string name="backup_row_detail">Salva tutte le impostazioni di myCar e vehicles.json in un file JSON. Non condividerlo pubblicamente se contiene chiavi API.</string>
+    <string name="backup_export_button">Esporta</string>
+    <string name="backup_import_button">Importa</string>
+    <string name="backup_export_ok">Impostazioni esportate.</string>
+    <string name="backup_export_failed">Impossibile esportare le impostazioni.</string>
+    <string name="backup_import_ok">Ripristinate %1$d impostazioni. Riavvia myCar per applicarle tutte.</string>
+    <string name="backup_import_failed">File di backup non valido o impossibile importare.</string>
 </resources>

@@ -248,6 +248,9 @@
     <string name="vm_feed_bubble_size_title">Dimensione bolla</string>
     <string name="vm_feed_sound_title">Suoni di avviso</string>
     <string name="vm_feed_sound_detail">Emetti un segnale acustico in caso di eccesso di velocità o avvisi vicini</string>
+    <string name="vm_feed_voice_title">Avviso vocale di velocità</string>
+    <string name="vm_feed_voice_detail">Annuncia il limite di velocità a voce oltre al segnale acustico</string>
+    <string name="vm_feed_tolerance_title">Tolleranza velocità</string>
     <string name="vm_feed_bubble_style_title">Stile bolla</string>
     <string name="vm_feed_style_compact">Compatto</string>
     <string name="vm_feed_style_vertical">Verticale</string>

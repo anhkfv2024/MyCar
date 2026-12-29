@@ -53,4 +53,17 @@ class VmFeedTest {
         assertEquals(VmBubbleStyle.CARD, VmBubbleStyle.fromId("card"))
         assertEquals(VmBubbleStyle.CARD, VmBubbleStyle.fromId("unknown"))
     }
+
+    @Test
+    fun `isEffectiveOverspeed respects tolerance and falls back to flag`() {
+        assertFalse(VmFeedState(speedKmh = 60, speedLimitKmh = 60, overspeed = false).isEffectiveOverspeed(0))
+        assertTrue(VmFeedState(speedKmh = 61, speedLimitKmh = 60, overspeed = false).isEffectiveOverspeed(0))
+        assertFalse(VmFeedState(speedKmh = 63, speedLimitKmh = 60, overspeed = true).isEffectiveOverspeed(3))
+        assertTrue(VmFeedState(speedKmh = 64, speedLimitKmh = 60, overspeed = false).isEffectiveOverspeed(3))
+        assertFalse(VmFeedState(speedKmh = 65, speedLimitKmh = 60, overspeed = true).isEffectiveOverspeed(5))
+        assertTrue(VmFeedState(speedKmh = 66, speedLimitKmh = 60, overspeed = true).isEffectiveOverspeed(5))
+        // Fallback to raw flag when limit or speed is unavailable
+        assertTrue(VmFeedState(speedKmh = 0, speedLimitKmh = 0, overspeed = true).isEffectiveOverspeed(5))
+        assertFalse(VmFeedState(speedKmh = 0, speedLimitKmh = 0, overspeed = false).isEffectiveOverspeed(5))
+    }
 }

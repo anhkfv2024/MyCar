@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">In auto il suo motore di sintesi vocale, %1$s, non ha cominciato a parlare: l\'assistente ha solo mostrato le risposte. Controlla la voce in %2$s nelle impostazioni di sintesi vocale di Android, o scegli lì un altro motore.</string>
     <string name="phone_voice_no_engine_detail">Il telefono non ha un motore di sintesi vocale: in auto l\'assistente mostra le risposte senza dirle. Installane uno con una voce in %1$s, poi sceglilo nelle impostazioni di sintesi vocale di Android.</string>
     <string name="phone_voice_open_settings">Impostazioni di sintesi vocale</string>
+    <string name="phone_voice_ready_title">Voce pronta (%1$s)</string>
+    <string name="phone_voice_ready_detail">In uso: %1$s</string>
+    <string name="phone_voice_test_button">Prova voce</string>
 </resources>

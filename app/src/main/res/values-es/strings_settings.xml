@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">El que mejor oye los nombres, pero más lento y tres veces más grande. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Italiano, portugués, español, francés, alemán, griego, ruso e inglés, y 17 idiomas europeos más. Tan grande y lento como Parakeet grande. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper pequeño</string>
-    <string name="voice_model_whisper_detail">Para el chino. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Para el chino y el vietnamita. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Voz: %1$s</string>
     <string name="voice_model_language_ready">myCar está en %1$s, así que el asistente del coche escucha y responde en %1$s, con %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">No se encontraron cookies válidas. Comprueba el formato e inténtalo de nuevo.</string>
     <string name="cinema_youtube_account">Cuenta de YouTube</string>
     <string name="cinema_youtube_account_detail">Compartida con YouTube Music: importa cookies si Google bloquea el acceso en la app</string>
+
+    <string name="backup_section_title">Copia de seguridad y restauración</string>
+    <string name="backup_row_title">Exportar o importar todos los ajustes</string>
+    <string name="backup_row_detail">Guarda todos los ajustes de myCar y vehicles.json en un archivo JSON. No lo compartas públicamente si incluye claves API.</string>
+    <string name="backup_export_button">Exportar</string>
+    <string name="backup_import_button">Importar</string>
+    <string name="backup_export_ok">Ajustes exportados.</string>
+    <string name="backup_export_failed">No se pudieron exportar los ajustes.</string>
+    <string name="backup_import_ok">Se restauraron %1$d ajustes. Reinicia myCar para aplicarlos todos.</string>
+    <string name="backup_import_failed">Archivo de copia no válido o no se pudo importar.</string>
 </resources>

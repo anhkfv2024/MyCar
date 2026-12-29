@@ -189,6 +189,7 @@ fun SettingsScreen(
                         ThemeSection()
                         AppIconSection()
                         SettingsSection(stringResource(R.string.settings_updates_title)) { UpdateRow() }
+                        SettingsBackupSection()
                     }
                     SettingsPage.CAR -> {
                         CarProfileBanner(onDone = { back() })

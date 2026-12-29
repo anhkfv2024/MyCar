@@ -222,7 +222,7 @@
     <string name="voice_model_canary_detail">Khuyên dùng. Nhanh, nghe tên và địa danh tốt. Anh, Tây Ban Nha, Đức, Pháp. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_large_detail">Nghe tên tốt nhất nhưng chậm và nặng gấp ba. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper small</string>
-    <string name="voice_model_whisper_detail">Cho tiếng Trung. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Cho tiếng Trung và tiếng Việt. OpenAI Whisper, MIT</string>
     <string name="voice_model_parakeet_multi_detail">Ý, Bồ Đào Nha, Tây Ban Nha, Pháp, Đức, Hy Lạp, Nga, Anh và 17 ngôn ngữ châu Âu khác. NVIDIA NeMo, CC BY 4.0</string>
 
     <string name="voice_model_language_title">Giọng nói: %1$s</string>
@@ -349,4 +349,14 @@
     <string name="music_import_cookies_empty">Không tìm thấy cookie phù hợp. Hãy kiểm tra định dạng và thử lại.</string>
     <string name="cinema_youtube_account">Tài khoản YouTube</string>
     <string name="cinema_youtube_account_detail">Dùng chung với YouTube Music: nhập cookie nếu Google chặn đăng nhập trong ứng dụng</string>
+
+    <string name="backup_section_title">Sao lưu &amp; khôi phục</string>
+    <string name="backup_row_title">Xuất hoặc nhập toàn bộ cài đặt</string>
+    <string name="backup_row_detail">Lưu toàn bộ cài đặt myCar và vehicles.json ra file JSON. Không chia sẻ công khai nếu file có chứa API key.</string>
+    <string name="backup_export_button">Xuất file</string>
+    <string name="backup_import_button">Nhập file</string>
+    <string name="backup_export_ok">Đã xuất toàn bộ cài đặt.</string>
+    <string name="backup_export_failed">Không thể xuất cài đặt.</string>
+    <string name="backup_import_ok">Đã khôi phục %1$d cài đặt. Hãy mở lại myCar để áp dụng toàn bộ.</string>
+    <string name="backup_import_failed">File sao lưu không hợp lệ hoặc không thể nhập.</string>
 </resources>

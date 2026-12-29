@@ -248,6 +248,9 @@
     <string name="vm_feed_bubble_size_title">Tamanho da bolha</string>
     <string name="vm_feed_sound_title">Sons de alerta</string>
     <string name="vm_feed_sound_detail">Emitir avisos ao exceder o limite ou aproximar-se de alertas</string>
+    <string name="vm_feed_voice_title">Aviso de voz de velocidade</string>
+    <string name="vm_feed_voice_detail">Anuncia o limite de velocidade em voz alta além do sinal sonoro</string>
+    <string name="vm_feed_tolerance_title">Tolerância de velocidade</string>
     <string name="vm_feed_bubble_style_title">Estilo da bolha</string>
     <string name="vm_feed_style_compact">Compacto</string>
     <string name="vm_feed_style_vertical">Vertical</string>

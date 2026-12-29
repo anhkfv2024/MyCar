@@ -248,6 +248,9 @@
     <string name="vm_feed_bubble_size_title">Tamaño de la burbuja</string>
     <string name="vm_feed_sound_title">Sonidos de alerta</string>
     <string name="vm_feed_sound_detail">Reproducir avisos al superar el límite o acercarse a alertas</string>
+    <string name="vm_feed_voice_title">Aviso de voz por exceso de velocidad</string>
+    <string name="vm_feed_voice_detail">Anuncia el límite de velocidad en voz alta además del pitido</string>
+    <string name="vm_feed_tolerance_title">Tolerancia de velocidad</string>
     <string name="vm_feed_bubble_style_title">Estilo de burbuja</string>
     <string name="vm_feed_style_compact">Compacto</string>
     <string name="vm_feed_style_vertical">Vertical</string>

@@ -282,6 +282,19 @@ object DirectionsVoice {
             main.post { start(preferredPkg) }
             return
         }
+        val installedNames = runCatching { engine.engines }.getOrNull().orEmpty().map { it.name }
+        val nonOemPkg = TtsLocaleHelper.preferredNonOemEngine(
+            currentPkg = activePkg,
+            langCode = targetLocale.language,
+            installed = installedNames,
+            excluded = TtsLocaleHelper.excludedFor(targetLocale.language),
+        )
+        if (nonOemPkg != null) {
+            MyCarLog.i("guidance: bypassing CN OEM engine $activePkg -> $nonOemPkg for $targetLocale")
+            refusedNow = true
+            main.post { start(nonOemPkg) }
+            return
+        }
         if (targetLocale != voiceIn) {
             val result = TtsLocaleHelper.applyLocaleAndVoice(engine, targetLocale)
             if (result < TextToSpeech.LANG_AVAILABLE) {

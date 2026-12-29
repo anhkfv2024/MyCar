@@ -28,9 +28,12 @@ import io.github.sirionero.mycar.speech.VoiceFocus
 import io.github.sirionero.mycar.speech.VoiceLanguage
 import io.github.sirionero.mycar.speech.VoiceLanguages
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -88,6 +91,8 @@ object CarAssistant {
     private val voiceWaiters = mutableListOf<CompletableDeferred<Boolean>>()
     private var activeAudioTrack: android.media.AudioTrack? = null
     @Volatile private var pcmCancelled = false
+    private val speechScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    @Volatile private var saySeq = 0
     /** The language the voice was last set to, so it's set again only when that changes. */
     private var voiceIn: VoiceLanguage? = null
     /** The engine the voice was set on (its package), the locale's tag, and whether it said it had no voice for it. */
@@ -142,6 +147,18 @@ object CarAssistant {
             startEngine(preferred)
             return
         }
+        val installed = runCatching { engine.engines }.getOrNull().orEmpty()
+        val nonOemPkg = TtsLocaleHelper.preferredNonOemEngine(
+            currentPkg = pkg,
+            langCode = locale.language,
+            installed = installed.map { it.name },
+            excluded = TtsLocaleHelper.excludedFor(locale.language),
+        )
+        if (nonOemPkg != null) {
+            MyCarLog.i("assistant: bypassing CN OEM engine ${pkg ?: "default"} -> $nonOemPkg for $locale")
+            startEngine(nonOemPkg)
+            return
+        }
         if (voiceIn == language && voiceLocale == locale.toLanguageTag() && voiceEngine == pkg) {
             completeVoiceWaiters(!voiceMissing)
             return
@@ -149,7 +166,6 @@ object CarAssistant {
         val result = TtsLocaleHelper.applyLocaleAndVoice(engine, locale)
         // Which engine speaks, with which voice, and what it said of the language: once per engine and
         // language. Without a voice for it we switch engines or stay silent instead of reading in Chinese.
-        val installed = runCatching { engine.engines }.getOrNull().orEmpty()
         val label = installed.firstOrNull { it.name == pkg }?.label
         val voice = runCatching { engine.voice }.getOrNull()
         voiceIn = language
@@ -640,6 +656,7 @@ object CarAssistant {
      * Speaks [text] for someone other than the assistant (a message read aloud), then runs
      * [onDone] on the main thread - straight away if speech isn't available. [text] is said as it
      * is: what the assistant itself says in it is already in the driver's language (VoiceReply).
+     * Automatically falls back to Gemini TTS when configured and local TTS lacks a matching voice.
      */
     fun say(text: String, onDone: () -> Unit) {
         val context = appContext
@@ -647,10 +664,49 @@ object CarAssistant {
             mainHandler.post(onDone)
             return
         }
+        val mySeq = ++saySeq
         val fallback = speakingFallback(context)
         val targetLang = TtsLocaleHelper.detectReplyLanguage(text, fallback)
         syncLanguageFor(targetLang)
         restartIfDue()
+        val engine = tts
+        val hasLocalVoice = engine != null && ttsReady && !voiceMissing && voiceIn == targetLang
+        if (GeminiBrain.wantsGeminiVoice(hasLocalVoice)) {
+            speechScope.launch {
+                val readyLocal = if (!hasLocalVoice) prepareVoiceForText(text) else true
+                if (mySeq != saySeq) return@launch
+                if (GeminiBrain.wantsGeminiVoice(readyLocal)) {
+                    val audio = GeminiBrain.synthesizeSpeechForText(text)
+                    if (mySeq != saySeq) return@launch
+                    if (audio != null) {
+                        VoiceFocus.acquire(context)
+                        playPcm(audio) { _, refused ->
+                            VoiceFocus.release()
+                            if (refused) mainHandler.postDelayed(onDone, SILENT_REPLY_MS) else mainHandler.post(onDone)
+                        }
+                        return@launch
+                    }
+                }
+                sayLocal(context, text, targetLang, onDone)
+            }
+            return
+        }
+        sayLocal(context, text, targetLang, onDone)
+    }
+
+    /**
+     * Speaks a brief safety warning (e.g. overspeed) only when the assistant and message reader are
+     * idle, respecting both local Vietnamese TTS and Gemini TTS fallback.
+     */
+    fun sayWarning(text: String) {
+        if (text.isBlank()) return
+        mainHandler.post {
+            if (_state.value.phase != Phase.IDLE || VoiceReply.active || endings.isNotEmpty()) return@post
+            say(text) {}
+        }
+    }
+
+    private fun sayLocal(context: Context, text: String, targetLang: VoiceLanguage, onDone: () -> Unit) {
         val engine = tts
         if (engine == null || !ttsReady || voiceMissing) {
             if (voiceMissing) {

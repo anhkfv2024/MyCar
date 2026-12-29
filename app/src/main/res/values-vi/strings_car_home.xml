@@ -247,6 +247,9 @@
     <string name="vm_feed_bubble_size_title">Kích thước bong bóng</string>
     <string name="vm_feed_sound_title">Âm thanh cảnh báo</string>
     <string name="vm_feed_sound_detail">Phát âm báo khi quá tốc độ hoặc sắp tới biển báo, camera</string>
+    <string name="vm_feed_voice_title">Đọc cảnh báo quá tốc độ</string>
+    <string name="vm_feed_voice_detail">Phát giọng nói nhắc giới hạn tốc độ kèm tiếng bíp kép</string>
+    <string name="vm_feed_tolerance_title">Dung sai tốc độ cảnh báo</string>
     <string name="vm_feed_bubble_style_title">Kiểu hiển thị bong bóng</string>
     <string name="vm_feed_style_compact">Gọn ngang</string>
     <string name="vm_feed_style_vertical">Dọc</string>

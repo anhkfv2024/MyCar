@@ -7,4 +7,7 @@
     <string name="phone_voice_silent_detail">Dans la voiture, son moteur de synthèse vocale, %1$s, n\'a pas commencé à parler : l\'assistant a seulement affiché ses réponses. Vérifiez la voix en %2$s dans les paramètres de synthèse vocale d\'Android, ou choisissez-y un autre moteur.</string>
     <string name="phone_voice_no_engine_detail">Le téléphone n\'a pas de moteur de synthèse vocale : dans la voiture, l\'assistant affiche ses réponses sans les dire. Installez-en un avec une voix en %1$s, puis choisissez-le dans les paramètres de synthèse vocale d\'Android.</string>
     <string name="phone_voice_open_settings">Paramètres de synthèse vocale</string>
+    <string name="phone_voice_ready_title">Voix prête (%1$s)</string>
+    <string name="phone_voice_ready_detail">Moteur utilisé : %1$s</string>
+    <string name="phone_voice_test_button">Tester la voix</string>
 </resources>

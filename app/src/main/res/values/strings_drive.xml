@@ -19,4 +19,7 @@
     <string name="phone_voice_no_engine_detail">The phone has no text-to-speech engine: in the car the assistant only shows its answers. Install one with a voice for %1$s, then choose it in Android\'s text-to-speech settings.</string>
     <!-- The row's button: opens Android's text-to-speech settings -->
     <string name="phone_voice_open_settings">Text-to-speech settings</string>
+    <string name="phone_voice_ready_title">Voice ready (%1$s)</string>
+    <string name="phone_voice_ready_detail">Using %1$s</string>
+    <string name="phone_voice_test_button">Test voice</string>
 </resources>

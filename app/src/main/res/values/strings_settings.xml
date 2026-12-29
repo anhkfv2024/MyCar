@@ -303,7 +303,7 @@
     <!-- "Parakeet large": the model's name (voice_model_parakeet_large) -->
     <!-- Speech model names are names: keep them -->
     <string name="voice_model_whisper">Whisper small</string>
-    <string name="voice_model_whisper_detail">For Chinese. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">For Chinese and Vietnamese. OpenAI Whisper, MIT</string>
     <string name="voice_model_parakeet_multi_detail">Italian, Portuguese, Spanish, French, German, Greek, Russian and English, and 17 more European languages. As big and slow as Parakeet large. NVIDIA NeMo, CC BY 4.0</string>
 
     <!-- Settings > Voice, when myCar is in another language than English (ui/VoiceLanguageNote.kt). %1$s: myCar's language, named in this language (Italian) -->
@@ -464,4 +464,14 @@
     <string name="music_import_cookies_empty">No matching cookies found. Check the format and try again.</string>
     <string name="cinema_youtube_account">YouTube account</string>
     <string name="cinema_youtube_account_detail">Shared with YouTube Music: import cookies if Google blocks in-app sign-in</string>
+
+    <string name="backup_section_title">Backup &amp; restore</string>
+    <string name="backup_row_title">Export or import all settings</string>
+    <string name="backup_row_detail">Saves all myCar settings and vehicles.json to a JSON file. Do not share it publicly if it includes API keys.</string>
+    <string name="backup_export_button">Export</string>
+    <string name="backup_import_button">Import</string>
+    <string name="backup_export_ok">Settings exported.</string>
+    <string name="backup_export_failed">Could not export settings.</string>
+    <string name="backup_import_ok">Restored %1$d settings. Restart myCar to apply everything.</string>
+    <string name="backup_import_failed">Invalid backup file or could not import.</string>
 </resources>

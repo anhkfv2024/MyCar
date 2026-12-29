@@ -511,6 +511,26 @@ internal fun VmFeedSection() {
                 soundEnabled,
                 subtitle = stringResource(R.string.vm_feed_sound_detail),
             ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setSoundEnabled(context, it) }
+            if (soundEnabled) {
+                val voiceEnabled by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedVoiceEnabled.collectAsState()
+                val toleranceKmh by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
+                SettingsDivider()
+                SwitchRow(
+                    stringResource(R.string.vm_feed_voice_title),
+                    voiceEnabled,
+                    subtitle = stringResource(R.string.vm_feed_voice_detail),
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedVoiceEnabled(context, it) }
+                SettingsDivider()
+                PickRow(
+                    stringResource(R.string.vm_feed_tolerance_title),
+                    listOf(
+                        Pick(0, "+0 km/h"),
+                        Pick(3, "+3 km/h"),
+                        Pick(5, "+5 km/h"),
+                    ),
+                    toleranceKmh,
+                ) { io.github.sirionero.mycar.vmfeed.VmFeedPrefs.setOverspeedToleranceKmh(context, it) }
+            }
             SettingsDivider()
             val statusText = if (feed.packetsReceived > 0 && feed.isFresh()) {
                 stringResource(

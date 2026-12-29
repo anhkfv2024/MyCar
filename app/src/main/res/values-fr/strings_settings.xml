@@ -225,7 +225,7 @@
     <string name="voice_model_parakeet_large_detail">Entend le mieux les noms, mais plus lent et trois fois plus gros. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Italien, portugais, espagnol, français, allemand, grec, russe et anglais, plus 17 autres langues européennes. Aussi gros et lent que Parakeet grand. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper petit</string>
-    <string name="voice_model_whisper_detail">Pour le chinois. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Pour le chinois et le vietnamien. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Voix : %1$s</string>
     <string name="voice_model_language_ready">myCar est en %1$s, donc l’assistant de la voiture écoute et répond en %1$s, avec %2$s.</string>
@@ -350,4 +350,14 @@
     <string name="music_import_cookies_empty">Aucun cookie correspondant trouvé. Vérifiez le format et réessayez.</string>
     <string name="cinema_youtube_account">Compte YouTube</string>
     <string name="cinema_youtube_account_detail">Partagé avec YouTube Music : importez les cookies si Google bloque la connexion dans l\'application</string>
+
+    <string name="backup_section_title">Sauvegarde et restauration</string>
+    <string name="backup_row_title">Exporter ou importer tous les paramètres</string>
+    <string name="backup_row_detail">Enregistre tous les paramètres myCar et vehicles.json dans un fichier JSON. Ne le partagez pas publiquement s\'il contient des clés API.</string>
+    <string name="backup_export_button">Exporter</string>
+    <string name="backup_import_button">Importer</string>
+    <string name="backup_export_ok">Paramètres exportés.</string>
+    <string name="backup_export_failed">Impossible d\'exporter les paramètres.</string>
+    <string name="backup_import_ok">%1$d paramètres restaurés. Redémarrez myCar pour tout appliquer.</string>
+    <string name="backup_import_failed">Fichier de sauvegarde invalide ou importation impossible.</string>
 </resources>

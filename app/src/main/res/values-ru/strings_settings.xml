@@ -229,7 +229,7 @@
     <string name="voice_model_parakeet_large_detail">Лучше всех распознаёт имена, но медленнее и в три раза больше. NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_parakeet_multi_detail">Итальянский, португальский, испанский, французский, немецкий, греческий, русский и английский, а также ещё 17 европейских языков. Такая же большая и медленная, как Parakeet (большая). NVIDIA NeMo, CC BY 4.0</string>
     <string name="voice_model_whisper">Whisper (малая)</string>
-    <string name="voice_model_whisper_detail">Для китайского. OpenAI Whisper, MIT</string>
+    <string name="voice_model_whisper_detail">Для китайского и вьетнамского. OpenAI Whisper, MIT</string>
 
     <string name="voice_model_language_title">Голос: %1$s</string>
     <string name="voice_model_language_ready">myCar настроен на %1$s язык, поэтому и помощник в автомобиле переходит на %1$s язык: он слушает и отвечает с помощью %2$s.</string>
@@ -356,4 +356,14 @@
     <string name="music_import_cookies_empty">Подходящие cookie не найдены. Проверьте формат и попробуйте снова.</string>
     <string name="cinema_youtube_account">Аккаунт YouTube</string>
     <string name="cinema_youtube_account_detail">Общий с YouTube Music: импортируйте cookie, если Google блокирует вход в приложении</string>
+
+    <string name="backup_section_title">Резервная копия</string>
+    <string name="backup_row_title">Экспорт или импорт всех настроек</string>
+    <string name="backup_row_detail">Сохраняет все настройки myCar и vehicles.json в JSON-файл. Не публикуйте файл, если в нём есть API-ключи.</string>
+    <string name="backup_export_button">Экспорт</string>
+    <string name="backup_import_button">Импорт</string>
+    <string name="backup_export_ok">Настройки экспортированы.</string>
+    <string name="backup_export_failed">Не удалось экспортировать настройки.</string>
+    <string name="backup_import_ok">Восстановлено %1$d настроек. Перезапустите myCar для применения.</string>
+    <string name="backup_import_failed">Неверный файл копии или ошибка импорта.</string>
 </resources>
