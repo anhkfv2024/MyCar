@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -307,13 +308,65 @@ private val NOW_AND_HOURS = 232.dp
 private val DAY_ROW = 32.dp
 private val EVENT_ROW = 56.dp
 
+/** Full-screen standalone Speedometer car app (`BuiltInApps.Speedometer`). */
+@Composable
+fun SpeedometerScreen() {
+    val navigator = LocalCarNavigator.current
+    SpeedometerCockpit(
+        edgeToEdge = true,
+        isFullScreenApp = true,
+        onToggleFullScreen = { navigator.close() },
+        onHold = null,
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
 /**
- * Cockpit-style speedometer widget: sweeping arc gauge with ticks, big centered speed readout,
- * Vietmap speed limit sign (or clean standby badge), compass heading pill, and trip stat cards.
- * Adapts smoothly to full, half, and quarter Home tiles. Tap to reset trip; hold to edit slot.
+ * Cockpit-style speedometer widget for Home pages: sweeping outer-tick arc gauge with multi-stop
+ * cyan-to-amber glow, Vietnamese speed limit sign, glowing cyan compass ring, and 3 bordered trip
+ * stat cards. Supports both split tiles and 100% edge-to-edge full-page / full-screen modes.
  */
 @Composable
-internal fun SpeedometerWidget(onHold: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SpeedometerWidget(
+    onHold: () -> Unit,
+    modifier: Modifier = Modifier,
+    edgeToEdge: Boolean = false,
+) {
+    val navigator = LocalCarNavigator.current
+    if (edgeToEdge) {
+        SpeedometerCockpit(
+            edgeToEdge = true,
+            isFullScreenApp = false,
+            onToggleFullScreen = { BuiltInApps.Speedometer.open(navigator) },
+            onHold = onHold,
+            modifier = modifier,
+        )
+    } else {
+        WidgetCard(
+            onClick = { BuiltInApps.Speedometer.open(navigator) },
+            onHold = onHold,
+            modifier = modifier,
+        ) {
+            SpeedometerCockpit(
+                edgeToEdge = false,
+                isFullScreenApp = false,
+                onToggleFullScreen = { BuiltInApps.Speedometer.open(navigator) },
+                onHold = onHold,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SpeedometerCockpit(
+    edgeToEdge: Boolean,
+    isFullScreenApp: Boolean,
+    onToggleFullScreen: () -> Unit,
+    onHold: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current.applicationContext
     val liveVm = rememberLiveVmFeed()
     val toleranceKmh by io.github.sirionero.mycar.vmfeed.VmFeedPrefs.overspeedToleranceKmh.collectAsState()
@@ -362,160 +415,203 @@ internal fun SpeedometerWidget(onHold: () -> Unit, modifier: Modifier = Modifier
     val limitKmh = liveVm?.speedLimitKmh ?: 0
     val overspeed = liveVm?.isEffectiveOverspeed(toleranceKmh) == true
     val sourceLabel = if (liveVm != null) "VM LIVE" else "GPS"
-    val accent = when {
-        overspeed -> androidx.compose.ui.graphics.Color(0xFFFF4D4F)
-        limitKmh > 0 && shownSpeed >= limitKmh - 5 -> androidx.compose.ui.graphics.Color(0xFFFFB020)
-        else -> androidx.compose.ui.graphics.Color(0xFF38BDF8)
-    }
+    val unitColor = if (overspeed) androidx.compose.ui.graphics.Color(0xFFFF5252) else androidx.compose.ui.graphics.Color(0xFF22D3EE)
     val headingDeg = trip.bearingDeg
-    val headingCardinal = headingDeg?.let(TripCompass::cardinal) ?: "--"
-    val headingAngleText = headingDeg?.let { "${it.toInt()}°" } ?: "—"
+    val headingCardinal = headingDeg?.let(TripCompass::cardinal) ?: "N"
+    val headingAngleText = headingDeg?.let { "${it.toInt()}°" } ?: "0°"
     val elapsedMs = if (trip.startedAtMs > 0L) (System.currentTimeMillis() - trip.startedAtMs).coerceAtLeast(0L) else 0L
 
-    WidgetCard(
-        onClick = { TripTracker.reset() },
-        onHold = onHold,
-        modifier = modifier,
-    ) {
-        // High-contrast dark cockpit backing so gauges and text always pop over bright wallpapers.
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        colors = listOf(
-                            androidx.compose.ui.graphics.Color(0xE0131A26),
-                            androidx.compose.ui.graphics.Color(0xEB0B0F17),
-                        ),
-                    ),
-                )
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-        ) {
-            val isWide = maxWidth >= 420.dp
-            val gaugeSize = if (isWide) {
-                minOf(maxHeight - 28.dp, maxWidth * 0.46f).coerceIn(150.dp, 260.dp)
-            } else {
-                minOf(maxWidth - 28.dp, maxHeight * 0.56f).coerceIn(110.dp, 190.dp)
-            }
+    val holdModifier = if (edgeToEdge && onHold != null) {
+        Modifier.combinedClickable(
+            onClick = onToggleFullScreen,
+            onLongClick = onHold,
+        )
+    } else {
+        Modifier
+    }
 
-            if (isWide) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+    BoxWithConstraints(
+        modifier = modifier
+            .then(holdModifier)
+            .background(
+                androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(
+                        androidx.compose.ui.graphics.Color(0xFF101C2E),
+                        androidx.compose.ui.graphics.Color(0xFF0A101A),
+                        androidx.compose.ui.graphics.Color(0xFF060A11),
+                    ),
+                ),
+            )
+            .padding(
+                horizontal = if (edgeToEdge) 24.dp else 18.dp,
+                vertical = if (edgeToEdge) 18.dp else 14.dp,
+            ),
+    ) {
+        val isWide = maxWidth >= 420.dp
+        val gaugeSize = if (isWide) {
+            minOf(maxHeight * 0.88f, maxWidth * 0.45f).coerceIn(170.dp, 320.dp)
+        } else {
+            minOf(maxWidth - 24.dp, maxHeight * 0.54f).coerceIn(120.dp, 210.dp)
+        }
+
+        if (isWide) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
+            ) {
+                Box(
+                    modifier = Modifier.weight(0.96f),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        SpeedArcGauge(
-                            speedKmh = shownSpeed,
-                            maxKmh = maxOf(160, ((shownSpeed + 39) / 40) * 40),
-                            accent = accent,
-                            sourceLabel = sourceLabel,
-                            size = gaugeSize,
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        // Top row: Speed limit sign + Compass card
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            LimitBadgePanel(limitKmh = limitKmh, overspeed = overspeed, modifier = Modifier.weight(1f))
-                            CompassPanel(
-                                cardinal = headingCardinal,
-                                angleText = headingAngleText,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        // Bottom row: Trip computer stat cards
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                TripStatCard(
-                                    label = stringResource(R.string.car_widget_trip_distance),
-                                    value = TripCompass.formatDistanceKm(trip.distanceMeters),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                TripStatCard(
-                                    label = stringResource(R.string.car_widget_trip_time),
-                                    value = TripCompass.formatDuration(elapsedMs),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                TripStatCard(
-                                    label = stringResource(R.string.car_widget_trip_max),
-                                    value = "${trip.maxSpeedKmh}",
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            Text(
-                                stringResource(R.string.car_widget_trip_reset_hint),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.50f),
-                                textAlign = TextAlign.End,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "$headingCardinal $headingAngleText",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = androidx.compose.ui.graphics.Color(0xFF38BDF8),
-                            fontWeight = FontWeight.Bold,
-                        )
-                        if (limitKmh > 0) {
-                            VmSpeedLimitSign(limitKmh = limitKmh, sizeDp = 38)
-                        } else {
-                            Text(
-                                sourceLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.65f),
-                            )
-                        }
-                    }
                     SpeedArcGauge(
                         speedKmh = shownSpeed,
                         maxKmh = maxOf(160, ((shownSpeed + 39) / 40) * 40),
-                        accent = accent,
+                        overspeed = overspeed,
+                        unitColor = unitColor,
                         sourceLabel = sourceLabel,
                         size = gaugeSize,
                     )
+                }
+                Column(
+                    modifier = Modifier.weight(1.04f),
+                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TripStatCard(
-                            label = stringResource(R.string.car_widget_trip_distance),
-                            value = TripCompass.formatDistanceKm(trip.distanceMeters),
+                        LimitBadgePanel(
+                            limitKmh = limitKmh,
+                            overspeed = overspeed,
+                            large = gaugeSize >= 220.dp,
                             modifier = Modifier.weight(1f),
                         )
-                        TripStatCard(
-                            label = stringResource(R.string.car_widget_trip_time),
-                            value = TripCompass.formatDuration(elapsedMs),
+                        CompassPanel(
+                            cardinal = headingCardinal,
+                            angleText = headingAngleText,
+                            large = gaugeSize >= 220.dp,
                             modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .combinedClickable(
+                                onClick = { TripTracker.reset() },
+                                onLongClick = onHold,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            TripStatCard(
+                                label = stringResource(R.string.car_widget_trip_distance),
+                                value = TripCompass.formatDistanceKm(trip.distanceMeters),
+                                large = gaugeSize >= 220.dp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TripStatCard(
+                                label = stringResource(R.string.car_widget_trip_time),
+                                value = TripCompass.formatDuration(elapsedMs),
+                                large = gaugeSize >= 220.dp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TripStatCard(
+                                label = stringResource(R.string.car_widget_trip_max),
+                                value = "${trip.maxSpeedKmh}",
+                                large = gaugeSize >= 220.dp,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.car_widget_trip_reset_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = androidx.compose.ui.graphics.Color(0xFF94A3B8),
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
                         )
                     }
                 }
             }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(end = 36.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "$headingCardinal · $headingAngleText",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = androidx.compose.ui.graphics.Color(0xFF22D3EE),
+                        fontWeight = FontWeight.Bold,
+                    )
+                    RoadLimitCircle(limitKmh = limitKmh, sizeDp = 38)
+                }
+                SpeedArcGauge(
+                    speedKmh = shownSpeed,
+                    maxKmh = maxOf(160, ((shownSpeed + 39) / 40) * 40),
+                    overspeed = overspeed,
+                    unitColor = unitColor,
+                    sourceLabel = sourceLabel,
+                    size = gaugeSize,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            onClick = { TripTracker.reset() },
+                            onLongClick = onHold,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TripStatCard(
+                        label = stringResource(R.string.car_widget_trip_distance),
+                        value = TripCompass.formatDistanceKm(trip.distanceMeters),
+                        large = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TripStatCard(
+                        label = stringResource(R.string.car_widget_trip_time),
+                        value = TripCompass.formatDuration(elapsedMs),
+                        large = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
+        // Top-right full-screen toggle (⤢ on Home widget/page, ✕ on standalone full-screen app).
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .width(38.dp)
+                .height(38.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(androidx.compose.ui.graphics.Color(0xFF172233))
+                .then(
+                    Modifier.combinedClickable(
+                        onClick = onToggleFullScreen,
+                        onLongClick = onHold,
+                    ),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (isFullScreenApp) "✕" else "⤢",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = androidx.compose.ui.graphics.Color(0xFFCBD5E1),
+            )
         }
     }
 }
@@ -524,7 +620,8 @@ internal fun SpeedometerWidget(onHold: () -> Unit, modifier: Modifier = Modifier
 private fun SpeedArcGauge(
     speedKmh: Int,
     maxKmh: Int,
-    accent: androidx.compose.ui.graphics.Color,
+    overspeed: Boolean,
+    unitColor: androidx.compose.ui.graphics.Color,
     sourceLabel: String,
     size: androidx.compose.ui.unit.Dp,
 ) {
@@ -538,16 +635,61 @@ private fun SpeedArcGauge(
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = this.size.minDimension * 0.085f
-            val inset = stroke * 0.7f
-            val arcSize = androidx.compose.ui.geometry.Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-            val startAngle = 140f
-            val sweepTotal = 260f
+            val minDim = this.size.minDimension
+            val center = androidx.compose.ui.geometry.Offset(this.size.width / 2f, this.size.height / 2f)
+            val startAngle = 138f
+            val sweepTotal = 264f
 
-            // Background track arc
+            // 1. Outer fine bezel arc framing the tick ring
+            val outerInset = minDim * 0.025f
+            val outerSize = androidx.compose.ui.geometry.Size(this.size.width - outerInset * 2, this.size.height - outerInset * 2)
             drawArc(
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f),
+                color = androidx.compose.ui.graphics.Color(0xFF2B3B52),
+                startAngle = startAngle - 3f,
+                sweepAngle = sweepTotal + 6f,
+                useCenter = false,
+                topLeft = androidx.compose.ui.geometry.Offset(outerInset, outerInset),
+                size = outerSize,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 2f,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                ),
+            )
+
+            // 2. 32 radial tick marks around the outside of the main progress track
+            val tickOuterR = minDim / 2f - minDim * 0.055f
+            val totalTicks = 32
+            for (i in 0..totalTicks) {
+                val isMajor = i % 4 == 0
+                val tickLen = if (isMajor) minDim * 0.046f else minDim * 0.026f
+                val angleDeg = startAngle + (sweepTotal / totalTicks) * i
+                val rad = Math.toRadians(angleDeg.toDouble())
+                val r1 = tickOuterR - tickLen
+                val p1 = androidx.compose.ui.geometry.Offset(
+                    center.x + (kotlin.math.cos(rad) * r1).toFloat(),
+                    center.y + (kotlin.math.sin(rad) * r1).toFloat(),
+                )
+                val p2 = androidx.compose.ui.geometry.Offset(
+                    center.x + (kotlin.math.cos(rad) * tickOuterR).toFloat(),
+                    center.y + (kotlin.math.sin(rad) * tickOuterR).toFloat(),
+                )
+                drawLine(
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (isMajor) 0.72f else 0.24f),
+                    start = p1,
+                    end = p2,
+                    strokeWidth = if (isMajor) 2.6f else 1.5f,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                )
+            }
+
+            // 3. Recessed main gauge track inside the outer tick ring
+            val stroke = minDim * 0.088f
+            val trackInset = minDim * 0.145f
+            val arcSize = androidx.compose.ui.geometry.Size(this.size.width - trackInset * 2, this.size.height - trackInset * 2)
+            val topLeft = androidx.compose.ui.geometry.Offset(trackInset, trackInset)
+
+            drawArc(
+                color = androidx.compose.ui.graphics.Color(0xFF1A2332),
                 startAngle = startAngle,
                 sweepAngle = sweepTotal,
                 useCenter = false,
@@ -558,121 +700,125 @@ private fun SpeedArcGauge(
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
                 ),
             )
-            // Soft outer glow arc
-            if (fraction > 0.01f) {
-                drawArc(
-                    color = accent.copy(alpha = 0.28f),
-                    startAngle = startAngle,
-                    sweepAngle = sweepTotal * fraction,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = stroke * 1.45f,
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
+
+            // 4. Multi-stop glowing progress arc (Cyan -> Teal -> Amber, or Red on overspeed)
+            val arcBrush = if (overspeed) {
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(
+                        androidx.compose.ui.graphics.Color(0xFFFF8A65),
+                        androidx.compose.ui.graphics.Color(0xFFFF3D00),
                     ),
+                    start = androidx.compose.ui.geometry.Offset(0f, this.size.height),
+                    end = androidx.compose.ui.geometry.Offset(this.size.width, 0f),
                 )
-                drawArc(
-                    color = accent,
-                    startAngle = startAngle,
-                    sweepAngle = sweepTotal * fraction,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = stroke,
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            } else {
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(
+                        androidx.compose.ui.graphics.Color(0xFF00E5FF),
+                        androidx.compose.ui.graphics.Color(0xFF34D399),
+                        androidx.compose.ui.graphics.Color(0xFFFBBF24),
                     ),
+                    start = androidx.compose.ui.geometry.Offset(0f, this.size.height * 0.85f),
+                    end = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.15f),
                 )
             }
-            // Subtle inner tick marks
-            val radius = this.size.minDimension / 2f - inset - stroke * 0.95f
-            val center = androidx.compose.ui.geometry.Offset(this.size.width / 2f, this.size.height / 2f)
-            val ticks = 8
-            for (i in 0..ticks) {
-                val angleDeg = startAngle + (sweepTotal / ticks) * i
-                val rad = Math.toRadians(angleDeg.toDouble())
-                val inner = radius - if (i % 2 == 0) stroke * 0.45f else stroke * 0.25f
-                val p1 = androidx.compose.ui.geometry.Offset(
-                    center.x + (kotlin.math.cos(rad) * inner).toFloat(),
-                    center.y + (kotlin.math.sin(rad) * inner).toFloat(),
-                )
-                val p2 = androidx.compose.ui.geometry.Offset(
-                    center.x + (kotlin.math.cos(rad) * radius).toFloat(),
-                    center.y + (kotlin.math.sin(rad) * radius).toFloat(),
-                )
-                drawLine(
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (i % 2 == 0) 0.55f else 0.25f),
-                    start = p1,
-                    end = p2,
-                    strokeWidth = if (i % 2 == 0) 3f else 2f,
+            // Keep a glowing start cap at 0 km/h so the dial looks alive even when parked
+            val activeSweep = (sweepTotal * fraction).coerceAtLeast(4.5f)
+            drawArc(
+                brush = arcBrush,
+                startAngle = startAngle,
+                sweepAngle = activeSweep,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                alpha = 0.28f,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = stroke * 1.55f,
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                )
-            }
+                ),
+            )
+            drawArc(
+                brush = arcBrush,
+                startAngle = startAngle,
+                sweepAngle = activeSweep,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = stroke,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                ),
+            )
         }
+
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
+                sourceLabel,
+                fontSize = if (size >= 200.dp) 13.sp else 11.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.2.sp,
+                color = androidx.compose.ui.graphics.Color(0xFF94A3B8),
+            )
+            Text(
                 speedKmh.toString(),
-                fontSize = if (size >= 180.dp) 62.sp else 42.sp,
+                fontSize = if (size >= 210.dp) 68.sp else 46.sp,
                 fontWeight = FontWeight.Bold,
                 color = androidx.compose.ui.graphics.Color.White,
                 maxLines = 1,
             )
             Text(
                 "km/h",
-                style = MaterialTheme.typography.titleMedium,
-                color = accent,
+                fontSize = if (size >= 210.dp) 20.sp else 15.sp,
+                color = unitColor,
                 fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                sourceLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.60f),
-                modifier = Modifier.padding(top = 2.dp),
             )
         }
     }
 }
 
 @Composable
-private fun LimitBadgePanel(limitKmh: Int, overspeed: Boolean, modifier: Modifier = Modifier) {
+private fun RoadLimitCircle(limitKmh: Int, sizeDp: Int) {
+    val ringDp = (sizeDp * 0.125f).dp
+    Box(
+        modifier = Modifier
+            .width(sizeDp.dp)
+            .height(sizeDp.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(androidx.compose.ui.graphics.Color(0xFFEA3323))
+            .padding(ringDp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(androidx.compose.ui.graphics.Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (limitKmh > 0) limitKmh.toString() else "--",
+            fontSize = (sizeDp * 0.37f).sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (limitKmh > 0) androidx.compose.ui.graphics.Color(0xFF0F172A) else androidx.compose.ui.graphics.Color(0xFF64748B),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun LimitBadgePanel(limitKmh: Int, overspeed: Boolean, large: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(18.dp)
+    val borderColor = if (overspeed) androidx.compose.ui.graphics.Color(0xFFFF4D4F) else androidx.compose.ui.graphics.Color(0xFF28374A)
+    val fill = if (overspeed) androidx.compose.ui.graphics.Color(0xFF2C161D) else androidx.compose.ui.graphics.Color(0xFF151E2C)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                if (overspeed) {
-                    androidx.compose.ui.graphics.Color(0x55FF4D4F)
-                } else {
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
-                },
-            )
-            .padding(vertical = 12.dp, horizontal = 10.dp),
+            .clip(shape)
+            .background(fill)
+            .border(1.dp, borderColor, shape)
+            .padding(vertical = if (large) 16.dp else 12.dp, horizontal = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (limitKmh > 0) {
-            VmSpeedLimitSign(limitKmh = limitKmh, sizeDp = 50)
-        } else {
-            Box(
-                modifier = Modifier
-                    .width(50.dp)
-                    .height(50.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "—",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
-                )
-            }
-        }
+        RoadLimitCircle(limitKmh = limitKmh, sizeDp = if (large) 66 else 52)
         Text(
             stringResource(R.string.car_widget_speed_limit),
-            style = MaterialTheme.typography.labelSmall,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+            fontSize = if (large) 14.sp else 12.sp,
+            color = androidx.compose.ui.graphics.Color(0xFFCBD5E1),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -680,35 +826,43 @@ private fun LimitBadgePanel(limitKmh: Int, overspeed: Boolean, modifier: Modifie
 }
 
 @Composable
-private fun CompassPanel(cardinal: String, angleText: String, modifier: Modifier = Modifier) {
+private fun CompassPanel(cardinal: String, angleText: String, large: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(18.dp)
+    val badgeSize = if (large) 66.dp else 52.dp
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f))
-            .padding(vertical = 12.dp, horizontal = 10.dp),
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Color(0xFF151E2C))
+            .border(1.dp, androidx.compose.ui.graphics.Color(0xFF28374A), shape)
+            .padding(vertical = if (large) 16.dp else 12.dp, horizontal = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
-                .width(50.dp)
-                .height(50.dp)
+                .width(badgeSize)
+                .height(badgeSize)
                 .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(androidx.compose.ui.graphics.Color(0x3338BDF8)),
+                .background(androidx.compose.ui.graphics.Color(0xFF0A2233))
+                .border(
+                    width = 2.5.dp,
+                    color = androidx.compose.ui.graphics.Color(0xFF06B6D4),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 cardinal,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = androidx.compose.ui.graphics.Color(0xFF38BDF8),
+                fontSize = if (large) 23.sp else 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = androidx.compose.ui.graphics.Color(0xFF22D3EE),
                 maxLines = 1,
             )
         }
         Text(
             "${stringResource(R.string.car_widget_compass)} · $angleText",
-            style = MaterialTheme.typography.labelSmall,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+            fontSize = if (large) 14.sp else 12.sp,
+            color = androidx.compose.ui.graphics.Color(0xFFCBD5E1),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -716,18 +870,20 @@ private fun CompassPanel(cardinal: String, angleText: String, modifier: Modifier
 }
 
 @Composable
-private fun TripStatCard(label: String, value: String, modifier: Modifier = Modifier) {
+private fun TripStatCard(label: String, value: String, large: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Color(0xFF151E2C))
+            .border(1.dp, androidx.compose.ui.graphics.Color(0xFF28374A), shape)
+            .padding(horizontal = 10.dp, vertical = if (large) 13.dp else 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
             value,
-            style = MaterialTheme.typography.titleMedium,
+            fontSize = if (large) 19.sp else 16.sp,
             fontWeight = FontWeight.Bold,
             color = androidx.compose.ui.graphics.Color.White,
             maxLines = 1,
@@ -735,8 +891,8 @@ private fun TripStatCard(label: String, value: String, modifier: Modifier = Modi
         )
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.65f),
+            fontSize = if (large) 12.sp else 11.sp,
+            color = androidx.compose.ui.graphics.Color(0xFF94A3B8),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

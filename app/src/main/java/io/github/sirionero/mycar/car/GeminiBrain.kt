@@ -1042,6 +1042,9 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
                 folded in setOf("weather", "thoi tiet") -> {
                     navigator.weather(); true
                 }
+                folded in setOf("speedometer", "dong ho toc do", "toc do") -> {
+                    BuiltInApps.Speedometer.open(navigator); true
+                }
                 folded in setOf("music", "media", "nhac") -> {
                     if (CarServices.mediaApp.value != null || CarServices.reopenLastMedia(autoplay = false)) {
                         navigator.media(); true

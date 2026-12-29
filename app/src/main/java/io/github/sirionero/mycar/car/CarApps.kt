@@ -81,6 +81,9 @@ object CarApps {
         CarApp("games", "Games", Icons.Filled.Star, R.string.car_apps_games) {
             GamesScreen()
         },
+        CarApp("speedometer", "Speedometer", Icons.Filled.Star, R.string.car_widget_speedometer) {
+            SpeedometerScreen()
+        },
     )
 
     fun find(id: String): CarApp? = all.firstOrNull { it.id == id }

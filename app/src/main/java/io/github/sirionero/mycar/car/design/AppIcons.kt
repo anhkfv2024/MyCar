@@ -65,6 +65,7 @@ fun builtInIconLook(id: String): BuiltInIconLook = when (id) {
     "cinema" -> BuiltInIconLook(MyCarPalette.Negative, R.drawable.sym_movie)
     "games" -> BuiltInIconLook(MyCarPalette.Teal, R.drawable.sym_sports_esports)
     "phone" -> BuiltInIconLook(MyCarPalette.Indigo, R.drawable.sym_screen_share)
+    "speedometer" -> BuiltInIconLook(Color(0xFF0284C7), R.drawable.sym_speed)
     "vehicle" -> BuiltInIconLook(MyCarPalette.Warning, R.drawable.sym_speed)
     "settings" -> BuiltInIconLook(MyCarPalette.Graphite, R.drawable.sym_settings)
     // Plancia's own icon, as people know it from the Plancia app.

@@ -1,17 +1,17 @@
-# myCar v1.2.18
+# myCar v1.2.19
 
-Thiết kế lại hoàn toàn **Widget Đồng hồ tốc độ** theo phong cách buồng lái xe hơi và luôn hiển thị thẻ **Vị trí đỗ xe** trên màn chính điện thoại kèm nút **Lưu vị trí** thủ công.
+Tinh chỉnh giao diện **Đồng hồ tốc độ** khớp chuẩn buồng lái xe hơi, hỗ trợ **tràn kín 100% khung hình** và mở **full-screen như một ứng dụng độc lập**, đồng thời tự ẩn bong bóng `VM` bị trùng.
 
 ## Thay đổi chính
-- **Thiết kế lại `SpeedometerWidget` (`HomeWidgets.kt`):**
-  - Nền tối gradient độ tương phản cao để chữ & vòng cung nổi bật trên mọi hình nền.
-  - Vòng cung đồng hồ tốc độ 260° vẽ bằng `Canvas` có vạch chia, hiệu ứng glow, tự đổi màu theo tốc độ (*xanh dương → vàng gần chạm giới hạn → đỏ quá tốc độ*), kèm nhãn `VM LIVE` / `GPS`.
-  - Tự co giãn theo kích thước ô: ô rộng chia 2 cột gồm đồng hồ tốc độ bên trái và cụm **Giới hạn (Vietmap)**, **Hướng (la bàn)**, **3 thẻ Trip** (*Quãng đường · Thời gian · Tối đa km/h*) bên phải; ô nhỏ tự xếp gọn 3 tầng.
-- **Nâng cấp thẻ Vị trí đỗ xe (`ParkedCarCard.kt`):**
-  - Luôn hiển thị trên màn chính điện thoại (kể cả khi chưa ngắt Bluetooth xe) với nút **Lưu vị trí** thủ công.
-  - Báo rõ khi chưa lấy được GPS gần nhất; khi đã lưu hiện **Chỉ đường / Chia sẻ / Xóa**.
-- **Bản địa hóa 10 ngôn ngữ:**
-  - Bổ sung đầy đủ 8 chuỗi mới (`car_widget_speed_limit`, `car_widget_compass`, `car_widget_trip_*`, `parked_car_empty_detail`, `parked_car_save_button`, `parked_car_no_gps`) trên cả 10 locale.
+- **Giao diện buồng lái 1:1 (`HomeWidgets.kt`):**
+  - Vẽ vòng bezel ngoài + **32 vạch chia radial**, dải màu glow **Cyan → Teal → Amber** (đỏ khi quá tốc độ) có điểm sáng mồi ở `0 km/h`.
+  - Căn giữa cột phải khớp chiều cao đồng hồ (bỏ khoảng trống đen ở giữa); thêm viền `1.dp` sắc nét cho 5 thẻ.
+  - Luôn vẽ biển báo tròn **viền đỏ nền trắng** (`--` hoặc số giới hạn Vietmap) và vòng tròn **viền cyan** cho la bàn (`N · 0°` khi đứng yên).
+- **Tràn kín 100% khung hình & app full-screen độc lập (`HomePager.kt`, `CarApps.kt`, `NavApps.kt`, `AppIcons.kt`, `GeminiBrain.kt`):**
+  - Bỏ lề `PageGap` 4 cạnh + lề đáy khi đặt `Speedometer` ở bố cục `FULL` trên Home.
+  - Thêm nút **`⤢` / `✕`** ở góc trên phải để bung full màn hình (ẩn thanh chấm chuyển trang) và đăng ký app **Đồng hồ tốc độ** trong launcher, dock và lệnh giọng nói (*"Mở đồng hồ tốc độ"*).
+- **Tự ẩn bong bóng `VM` bị trùng (`CarNavigator.kt`, `CarUi.kt`):**
+  - Tự động ẩn `VmAlertBubbleOverlay` khi đang xem trang Home có `Speedometer` hoặc màn hình full-screen Đồng hồ tốc độ.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.17` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.18` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.

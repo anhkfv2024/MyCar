@@ -88,6 +88,10 @@ class CarNavigator(startId: String) {
     var onMapPage by mutableStateOf(true)
         internal set
 
+    /** Whether the current Home page already includes a Speedometer widget. */
+    var onSpeedometerPage by mutableStateOf(false)
+        internal set
+
     /** Bumped by [home], for Home to turn back to the map's page. */
     var mapPageRequests by mutableIntStateOf(0)
         private set

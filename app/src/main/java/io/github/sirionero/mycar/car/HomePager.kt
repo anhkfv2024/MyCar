@@ -158,8 +158,11 @@ internal fun HomePager(onHome: Boolean, mapSplit: Boolean, mapPage: @Composable 
     }
     // For the dock: its map is lit, and the next turn left out of it, only on the map's page.
     LaunchedEffect(pager) {
-        snapshotFlow { latest.getOrNull(pager.currentPage)?.layout == PageLayout.MAP }
-            .collect { navigator.onMapPage = it }
+        snapshotFlow { latest.getOrNull(pager.currentPage) }
+            .collect { current ->
+                navigator.onMapPage = current?.layout == PageLayout.MAP
+                navigator.onSpeedometerPage = current?.slots?.contains(PageContent.SPEEDOMETER) == true
+            }
     }
     // In the log, the page each turn settles on: a drive's log then says where Home was when something went.
     LaunchedEffect(pager) {
@@ -345,6 +348,9 @@ private fun DriverPage(
         }
         map
     }
+    val edgeToEdge = !editing &&
+        page.layout == PageLayout.FULL &&
+        page.slots.firstOrNull() == PageContent.SPEEDOMETER
     val part: @Composable (Int, Modifier) -> Unit = { slot, modifier ->
         PagePart(
             page.slots[slot],
@@ -352,6 +358,7 @@ private fun DriverPage(
             inView,
             inView && slot == runner,
             editing,
+            edgeToEdge,
             shizukuSlots[slot],
             onEdit,
             { onChoose(slot) },
@@ -359,7 +366,7 @@ private fun DriverPage(
             modifier,
         )
     }
-    val bottomClearance = if (reserveBottom) DotSize + MyCarSpace.XS else 0.dp
+    val bottomClearance = if (reserveBottom && !edgeToEdge) DotSize + MyCarSpace.XS else 0.dp
     Column(Modifier.fillMaxSize()) {
         // The parts are panels raised off the wallpaper (see Panels.kt), the same gap round them as between them.
         // Leave space at the bottom for PageDots so YouTube's bottom tabs and app controls are never covered.
@@ -367,7 +374,13 @@ private fun DriverPage(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(start = PageGap, top = PageGap, end = PageGap, bottom = PageGap + bottomClearance),
+                .then(
+                    if (edgeToEdge) {
+                        Modifier
+                    } else {
+                        Modifier.padding(start = PageGap, top = PageGap, end = PageGap, bottom = PageGap + bottomClearance)
+                    },
+                ),
         ) {
             when (page.layout) {
                 PageLayout.HALVES -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
@@ -432,6 +445,7 @@ private fun PagePart(
     inView: Boolean,
     runs: Boolean,
     editing: Boolean,
+    edgeToEdge: Boolean,
     shizukuSlot: ShizukuVirtualDisplay.Slot?,
     onEdit: () -> Unit,
     onChoose: () -> Unit,
@@ -448,7 +462,7 @@ private fun PagePart(
             null -> EmptyPart(onChoose, onEdit, fill, hint = !editing)
             PageContent.WEATHER -> WeatherWidget(onEdit, fill)
             PageContent.AGENDA -> AgendaWidget(onEdit, fill)
-            PageContent.SPEEDOMETER -> SpeedometerWidget(onEdit, fill)
+            PageContent.SPEEDOMETER -> SpeedometerWidget(onEdit, fill, edgeToEdge = edgeToEdge)
             PageContent.BROWSER -> BrowserPart(inView, onEdit, keyboard, fill)
             PageContent.YOUTUBE -> BrowserPart(
                 inView,
@@ -1112,7 +1126,7 @@ private fun ContentChooser(page: HomePage, slot: Int, onChoose: (String?) -> Uni
                 }
                 item {
                     Choice(stringResource(R.string.car_widget_speedometer), current == PageContent.SPEEDOMETER, onClick = { onChoose(PageContent.SPEEDOMETER) }) {
-                        GlassTile(MyCarPalette.Positive, R.drawable.sym_navigation, ChoiceIcon)
+                        AppIcon(null, BuiltInApps.Speedometer.id, ChoiceIcon)
                     }
                 }
                 item {

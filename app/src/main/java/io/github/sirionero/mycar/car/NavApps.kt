@@ -98,13 +98,14 @@ internal object BuiltInApps {
     val Games = BuiltInApp("games", "Games", Icons.Filled.Star, CarScreen.App("games"), R.string.car_apps_games) { it.open("games") }
     val ScreenSharing = BuiltInApp("phone", "Screen sharing", Icons.Filled.Share, CarScreen.App("phone"), R.string.car_apps_screen_sharing) { it.open("phone") }
     val Phone = BuiltInApp("dialer", "Phone", Icons.Filled.Call, CarScreen.App("dialer"), R.string.car_apps_phone) { it.open("dialer") }
+    val Speedometer = BuiltInApp("speedometer", "Speedometer", Icons.Filled.Info, CarScreen.App("speedometer"), R.string.car_widget_speedometer) { it.open("speedometer") }
     val VehicleData = BuiltInApp("vehicle", "Vehicle data", Icons.Filled.Info, CarScreen.VehicleData, R.string.car_apps_vehicle_data) { it.vehicleData() }
     val Settings = BuiltInApp("settings", "Settings", Icons.Filled.Settings, CarScreen.Settings, R.string.common_settings) { it.settings() }
 
     /** Hands the screen back to the car's own interface, like Android Auto's Exit. */
     val Exit = BuiltInApp("exit", "Exit", CarGlyph, screen = null, title = R.string.car_apps_exit) { CarFocus.exitToCar() }
 
-    val all = listOf(Web, Cinema, Games, ScreenSharing, Phone, VehicleData, Settings, Exit)
+    val all = listOf(Web, Cinema, Speedometer, Games, ScreenSharing, Phone, VehicleData, Settings, Exit)
     val entries: List<Entry> = all.map { Entry(it.label, icon = null, builtIn = it) }
 
     /**

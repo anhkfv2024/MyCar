@@ -439,6 +439,8 @@ fun CarUi() {
                         VmAlertBubbleOverlay(
                             visible = screen != CarScreen.Dashboard &&
                                 screen != CarScreen.Settings &&
+                                screen != CarScreen.App("speedometer") &&
+                                !(screen == CarScreen.Home && navigator.onSpeedometerPage) &&
                                 (screen !is CarScreen.Notifications || screen.replyTo != null),
                         )
                         CinemaPipOverlay(
