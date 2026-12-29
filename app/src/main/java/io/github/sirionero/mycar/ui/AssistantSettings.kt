@@ -1,12 +1,16 @@
 package io.github.sirionero.mycar.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.mycar.R
 import io.github.sirionero.mycar.car.AssistantChoice
@@ -67,13 +72,17 @@ private fun GeminiAssistantSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val on by GeminiBrain.enabled.collectAsState()
+    val assistantChoice by AssistantChoice.current.collectAsState()
     val savedKey by GeminiBrain.apiKey.collectAsState()
     val model by GeminiBrain.model.collectAsState()
     val availableModels by GeminiBrain.availableModels.collectAsState()
     val activeModel by GeminiBrain.activeModel.collectAsState()
     val loadingModels by GeminiBrain.loadingModels.collectAsState()
+    val testing by GeminiBrain.testing.collectAsState()
     val voiceMode by GeminiBrain.voiceMode.collectAsState()
     var key by remember(savedKey) { mutableStateOf(savedKey) }
+    var showKey by remember { mutableStateOf(false) }
+    var testResult by remember { mutableStateOf<GeminiBrain.TestResult?>(null) }
     var customModel by remember(model, availableModels) {
         mutableStateOf(if (model != GeminiBrain.MODEL_AUTO && model !in availableModels.take(8)) model else "")
     }
@@ -83,22 +92,69 @@ private fun GeminiAssistantSection() {
     }
 
     SettingsSection(stringResource(R.string.gemini_settings_title), footer = stringResource(R.string.gemini_settings_footer)) {
+        if (on && assistantChoice != PhoneAssistants.MYCAR) {
+            SettingsRow(
+                stringResource(R.string.gemini_assistant_not_selected),
+                Modifier.selectable(selected = false, role = Role.Button) { AssistantChoice.set(PhoneAssistants.MYCAR) },
+            )
+            SettingsDivider()
+        }
         SwitchRow(stringResource(R.string.gemini_settings_enable), on) { GeminiBrain.setEnabled(context, it) }
         SettingsDivider()
         OutlinedTextField(
             value = key,
-            onValueChange = { key = it },
+            onValueChange = {
+                key = it
+                GeminiBrain.setApiKey(context, it)
+            },
             label = { Text(stringResource(R.string.gemini_settings_api_key)) },
             placeholder = { Text(stringResource(R.string.gemini_settings_api_key_placeholder)) },
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { showKey = !showKey }) {
+                    Text(if (showKey) "••••" else "ABC")
+                }
+            },
             keyboardActions = KeyboardActions(onDone = { GeminiBrain.setApiKey(context, key) }),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .onFocusChanged { if (!it.isFocused && key != savedKey) GeminiBrain.setApiKey(context, key) },
+                .onFocusChanged { if (!it.isFocused && key.trim() != savedKey) GeminiBrain.setApiKey(context, key) },
         )
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            FilledTonalButton(
+                onClick = {
+                    scope.launch {
+                        testResult = GeminiBrain.testConnection(context, key)
+                    }
+                },
+                enabled = !testing,
+            ) {
+                Text(stringResource(if (testing) R.string.gemini_test_running else R.string.gemini_test_button))
+            }
+            testResult?.let { res ->
+                val bg = if (res.ok) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
+                val fg = if (res.ok) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
+                Surface(
+                    color = bg,
+                    contentColor = fg,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) {
+                    Text(
+                        text = if (res.ok) {
+                            stringResource(R.string.gemini_test_ok, res.model, if (res.searchGrounded) "ON" else "OFF", res.latencyMs, res.reply)
+                        } else {
+                            stringResource(R.string.gemini_test_fail, res.error)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+        }
     }
 
     SettingsSection(stringResource(R.string.gemini_voice_title)) {
@@ -130,7 +186,7 @@ private fun GeminiAssistantSection() {
         TextButton(
             onClick = {
                 scope.launch {
-                    if (key != savedKey) GeminiBrain.setApiKey(context, key)
+                    if (key.trim() != savedKey) GeminiBrain.setApiKey(context, key)
                     GeminiBrain.refreshModels(context)
                 }
             },
@@ -150,9 +206,12 @@ private fun GeminiAssistantSection() {
         SettingsDivider()
         OutlinedTextField(
             value = customModel,
-            onValueChange = { customModel = it },
+            onValueChange = {
+                customModel = it
+                if (it.isNotBlank()) GeminiBrain.setModel(context, it)
+            },
             label = { Text(stringResource(R.string.gemini_model_custom)) },
-            placeholder = { Text("gemini-flash-latest") },
+            placeholder = { Text("gemini-2.5-flash") },
             singleLine = true,
             keyboardActions = KeyboardActions(onDone = { if (customModel.isNotBlank()) GeminiBrain.setModel(context, customModel) }),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

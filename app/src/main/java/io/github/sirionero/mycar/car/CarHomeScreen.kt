@@ -164,6 +164,10 @@ fun CarHome() {
     val planciaWeb = LocalPlanciaWeb.current
     val planciaBeside = splitScreen && sideApp?.builtIn == BuiltInApps.Plancia
     HomePager(onHome, mapSplit = splitScreen) { inView ->
+    LaunchedEffect(onHome, inView) {
+        if (onHome && inView && seenHome[0]) CarServices.nav.replaceDeadSurface()
+        if (onHome && inView) seenHome[0] = true
+    }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     // Plancia's page beside the map stays a frame after it goes (out of view, Close, another choice),
     // so a tap's focus can leave it first (see LeaveWithoutFocus.kt); the column with it.

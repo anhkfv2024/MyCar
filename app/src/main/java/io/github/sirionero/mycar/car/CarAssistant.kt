@@ -591,7 +591,7 @@ object CarAssistant {
             }
             val limit = when (s.phase) {
                 Phase.LISTENING -> if (s.ready) LISTEN_LIMIT_MS else OPEN_LIMIT_MS
-                Phase.THINKING -> THINK_LIMIT_MS
+                Phase.THINKING -> if (s.brain) BRAIN_THINK_LIMIT_MS else THINK_LIMIT_MS
                 else -> speakLimitMs
             }
             val stillTalking = s.phase == Phase.SPEAKING && now - lastWordAt < STILL_TALKING_MS
@@ -1136,8 +1136,10 @@ private const val WATCH_MS = 1_000L
 private const val OPEN_LIMIT_MS = 10_000L
 /** Listening: the recognizer ends a phrase at 15 s; a little more for the car's microphone to stop. */
 private const val LISTEN_LIMIT_MS = 25_000L
-/** Working out the words, or waiting for Home Assistant / Gemini (with model failover and optional TTS). */
+/** Working out the words locally. */
 private const val THINK_LIMIT_MS = 25_000L
+/** Waiting for Home Assistant / Gemini (with model failover, Google Search, and optional TTS). */
+private const val BRAIN_THINK_LIMIT_MS = 35_000L
 /** Saying an answer: this, and a little more per letter. */
 private const val SPEAK_BASE_MS = 8_000L
 private const val SPEAK_PER_CHAR_MS = 120L

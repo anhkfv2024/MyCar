@@ -264,6 +264,10 @@ object CarServices {
             // route being driven.
             return
         } else {
+            // Avoid holding a competing CarAppService binding to the same app across nav and browse.
+            if (browse.connectedComponent == app.component) {
+                browse.disconnect()
+            }
             // Another map app taking over ends the old one's route, or it keeps guiding unseen.
             if (nav.connectedComponent != app.component) endRoute()
             nav.connect(app, frame.width, frame.height, frame.densityDpi, destination)
@@ -298,6 +302,10 @@ object CarServices {
     /** Opens a templated app that isn't navigation, on its own screen - never on Home. */
     fun connectBrowse(app: TemplateApp, frame: CarEnvironment.Frame) {
         closedBrowse = closedBrowse - app.component
+        if (nav.connectedComponent == app.component && nav.status.value.phase in LIVE) {
+            io.github.sirionero.mycar.MyCarLog.i("host: ${app.component.flattenToShortString()} is already live on nav - skipping browse bind")
+            return
+        }
         // Already open ("open Plancia" to the assistant, with it beside the map): connecting again
         // threw away the screens the driver had opened in it.
         if (browse.connectedComponent == app.component && browse.status.value.phase in LIVE) return

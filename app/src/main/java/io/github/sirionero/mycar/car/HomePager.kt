@@ -561,6 +561,19 @@ private fun AppPart(entry: Entry, app: TemplateApp, runs: Boolean, onHold: () ->
         AppPlaceholder(entry.shownLabel, entry.icon, modifier, onHold)
         return
     }
+    val navigator = LocalCarNavigator.current
+    val navStatus by CarServices.nav.status.collectAsState()
+    val onMainMap = navStatus.phase in LIVE_PHASES && CarServices.nav.connectedComponent == app.component
+    if (onMainMap) {
+        ShortcutPart(
+            label = entry.shownLabel,
+            icon = entry.icon,
+            modifier = modifier,
+            onHold = onHold,
+            onClick = navigator::home,
+        )
+        return
+    }
     val frame by CarEnvironment.frame.collectAsState()
     val status by CarServices.browse.status.collectAsState()
     var started by remember { mutableStateOf(false) }

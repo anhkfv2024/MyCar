@@ -174,4 +174,53 @@ class GeminiResponseParserTest {
         org.junit.Assert.assertTrue(GeminiResponseParser.shouldOfferSummary("a".repeat(160), 1))
         org.junit.Assert.assertFalse(GeminiResponseParser.shouldOfferSummary("a".repeat(159), 1))
     }
+
+    @Test
+    fun extractApiErrorMessageReadsStatusAndMessage() {
+        val body = """
+            {
+              "error": {
+                "code": 400,
+                "message": "API key not valid. Please pass a valid API key.",
+                "status": "INVALID_ARGUMENT"
+              }
+            }
+        """.trimIndent()
+        assertEquals(
+            "INVALID_ARGUMENT: API key not valid. Please pass a valid API key.",
+            GeminiResponseParser.extractApiErrorMessage(body),
+        )
+        assertNull(GeminiResponseParser.extractApiErrorMessage("""{"candidates":[]}"""))
+    }
+
+    @Test
+    fun hasGroundingMetadataDetectsSearchGroundingAndParsesCandidateParts() {
+        val body = """
+            {
+              "modelVersion": "gemini-2.5-flash",
+              "candidates": [{
+                "content": {
+                  "parts": [
+                    { "thought": true, "text": "Need to search fuel price." },
+                    { "text": "{\"speech\":\"Xăng RON 95 hôm nay khoảng 21.000 đồng một lít.\",\"action\":\"none\",\"target\":\"\"}" }
+                  ]
+                },
+                "groundingMetadata": {
+                  "webSearchQueries": ["gia xang hom nay"]
+                }
+              }]
+            }
+        """.trimIndent()
+        org.junit.Assert.assertTrue(GeminiResponseParser.hasGroundingMetadata(body))
+        val reply = GeminiResponseParser.parseApiEnvelope(body)
+        assertNotNull(reply)
+        assertEquals("Xăng RON 95 hôm nay khoảng 21.000 đồng một lít.", reply!!.speech)
+        assertEquals(GeminiResponseParser.ActionType.NONE, reply.action)
+    }
+
+    @Test
+    fun sanitizeModelIdsFiltersRemovedBogusModels() {
+        val input = listOf("gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.7-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash", "")
+        assertEquals(listOf("gemini-2.5-flash", "gemini-2.0-flash"), GeminiResponseParser.sanitizeModelIds(input))
+    }
 }

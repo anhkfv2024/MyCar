@@ -29,4 +29,11 @@
     <string name="gemini_voice_local">Solo voz del teléfono</string>
     <string name="voice_model_viet_asr">VietASR (int8)</string>
     <string name="voice_model_viet_asr_detail">Vietnamita rápido sin conexión con puntuación. Zipformer2, Apache-2.0</string>
+    <string name="gemini_test_button">Probar conexión con Gemini</string>
+    <string name="gemini_test_running">Probando clave API y Búsqueda de Google…</string>
+    <string name="gemini_test_ok">OK (%1$s · Búsqueda: %2$s · %3$d ms)\n%4$s</string>
+    <string name="gemini_test_fail">Error en la prueba: %1$s</string>
+    <string name="gemini_test_no_key">Pega primero tu clave API de Gemini.</string>
+    <string name="gemini_assistant_not_selected">Hay un asistente externo seleccionado arriba. Elige myCar para que el micrófono use Gemini.</string>
+    <string name="car_map_search_hint">Buscar destino…</string>
 </resources>

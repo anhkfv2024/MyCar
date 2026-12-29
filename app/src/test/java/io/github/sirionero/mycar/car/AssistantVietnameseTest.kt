@@ -24,4 +24,10 @@ class AssistantVietnameseTest {
         "Khi nào tôi đến nơi?" to "when do i arrive",
         "Đọc tin nhắn của tôi" to "read my messages",
     )
+
+    @Test
+    fun `fuel price and news queries pass through to AI brain`() = heard(
+        "Giá xăng hôm nay" to "giá xăng hôm nay",
+        "Xem tin tức giá xăng hôm nay" to "xem tin tức giá xăng hôm nay",
+    )
 }

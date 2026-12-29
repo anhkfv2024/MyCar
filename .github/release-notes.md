@@ -1,17 +1,17 @@
-# myCar v1.2.19
+# myCar v1.2.20
 
-Tinh chỉnh giao diện **Đồng hồ tốc độ** khớp chuẩn buồng lái xe hơi, hỗ trợ **tràn kín 100% khung hình** và mở **full-screen như một ứng dụng độc lập**, đồng thời tự ẩn bong bóng `VM` bị trùng.
+Sửa lỗi **Gemini không tìm được giá xăng/thông tin mới**, thêm nút **Kiểm tra kết nối Gemini**, khôi phục **kéo/pan và tìm kiếm trên Google Maps mod (`microG Maps`)** ở Mode chính, và cập nhật **la bàn tĩnh** khi xe đứng yên.
 
 ## Thay đổi chính
-- **Giao diện buồng lái 1:1 (`HomeWidgets.kt`):**
-  - Vẽ vòng bezel ngoài + **32 vạch chia radial**, dải màu glow **Cyan → Teal → Amber** (đỏ khi quá tốc độ) có điểm sáng mồi ở `0 km/h`.
-  - Căn giữa cột phải khớp chiều cao đồng hồ (bỏ khoảng trống đen ở giữa); thêm viền `1.dp` sắc nét cho 5 thẻ.
-  - Luôn vẽ biển báo tròn **viền đỏ nền trắng** (`--` hoặc số giới hạn Vietmap) và vòng tròn **viền cyan** cho la bàn (`N · 0°` khi đứng yên).
-- **Tràn kín 100% khung hình & app full-screen độc lập (`HomePager.kt`, `CarApps.kt`, `NavApps.kt`, `AppIcons.kt`, `GeminiBrain.kt`):**
-  - Bỏ lề `PageGap` 4 cạnh + lề đáy khi đặt `Speedometer` ở bố cục `FULL` trên Home.
-  - Thêm nút **`⤢` / `✕`** ở góc trên phải để bung full màn hình (ẩn thanh chấm chuyển trang) và đăng ký app **Đồng hồ tốc độ** trong launcher, dock và lệnh giọng nói (*"Mở đồng hồ tốc độ"*).
-- **Tự ẩn bong bóng `VM` bị trùng (`CarNavigator.kt`, `CarUi.kt`):**
-  - Tự động ẩn `VmAlertBubbleOverlay` khi đang xem trang Home có `Speedometer` hoặc màn hình full-screen Đồng hồ tốc độ.
+- **Gemini & nút Kiểm tra kết nối (`GeminiBrain.kt`, `AssistantSettings.kt`, `CarSettingsScreen.kt`, `AssistantVietnamese.kt`, `CarAssistant.kt`):**
+  - Lưu khóa API & model tùy chỉnh ngay khi gõ/dán; thêm nút xem lại khóa (`ABC`/`••••`), cảnh báo nếu mục trên đang chọn trợ lý ngoài thay vì `myCar`, và nút **Kiểm tra kết nối Gemini** trên cả điện thoại lẫn màn hình xe (hiển thị model đang dùng, trạng thái Google Search, độ trễ và mã lỗi HTTP chi tiết).
+  - Loại bỏ model ảo (`gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.5-flash-lite`) khỏi danh sách dự phòng, dùng model thật (`gemini-2.5-flash`, `gemini-flash-latest`, ...), tăng timeout lên `22s` (watchdog `35s`), neo parser vào `"candidates"` và tránh nhận nhầm `"xem tin tức ..."` thành đọc tin nhắn.
+- **Google Maps mod (`microG Maps`) trên Mode chính (`CarAppStage.kt`, `CarServices.kt`, `HomePager.kt`, `CarHomeScreen.kt`, `CarAppConnection.kt`, `TemplateChrome.kt`, `TemplateParts.kt`):**
+  - Chặn `CarServices.browse` bind đè lên cùng app điều hướng đang chạy ở `CarServices.nav` và tự khôi phục surface khi quay lại trang bản đồ.
+  - Gộp gesture trong `SurfaceHost` và consume chuyển động ở `PointerEventPass.Main` để `HorizontalPager` không cướp thao tác kéo bản đồ; tự bật `PanModeDelegate` khi kéo/zoom và đổi icon Pan sang mũi tên 4 hướng.
+  - Thêm nút **Tìm kiếm** (tự ẩn khi rảnh) mở thanh tìm điểm đến + bàn phím `CarKeyboard` + nhập giọng nói gửi thẳng tới bản đồ.
+- **La bàn tĩnh khi đứng yên (`HomeWidgets.kt`):**
+  - Dùng cảm biến `TYPE_ROTATION_VECTOR` (fallback `TYPE_GEOMAGNETIC_ROTATION_VECTOR`) để cập nhật `Hướng` khi tốc độ `< 5 km/h`, tự chuyển sang GPS bearing khi xe chạy `≥ 5 km/h`.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.18` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.19` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.

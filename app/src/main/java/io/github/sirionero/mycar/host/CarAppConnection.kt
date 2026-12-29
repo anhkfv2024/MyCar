@@ -268,6 +268,7 @@ class CarAppConnection(private val context: Context) {
         reroute = null
         autoRoute.disarm()
         _panMode.value = false
+        panDelegateNotified = false
         surfaceCallback = null
         component = null
         pendingDestination = null
@@ -489,12 +490,16 @@ class CarAppConnection(private val context: Context) {
                 MyCarLog.i("host: template = $name")
             }
             _template.value = template
+            if (template !is androidx.car.app.navigation.model.NavigationTemplate) {
+                panDelegateNotified = false
+            }
             update { it.copy(template = template.javaClass.simpleName) }
             autoRoute.onTemplate(template)
         }, fatal = _template.value == null) { manager.getTemplate(it) }
     }
 
     private val _panMode = MutableStateFlow(false)
+    private var panDelegateNotified = false
 
     /**
      * Pan mode is the host's to run: the Pan action has no click handler, tapping it just switches
@@ -505,9 +510,23 @@ class CarAppConnection(private val context: Context) {
     fun setPanMode(on: Boolean) {
         if (_panMode.value == on) return
         _panMode.value = on
+        if (!on) panDelegateNotified = false
         MyCarLog.i("host: pan mode ${if (on) "on" else "off"}")
         (_template.value as? androidx.car.app.navigation.model.NavigationTemplate)
             ?.panModeDelegate.panModeChanged(on)
+    }
+
+    /** Automatically unlocks camera follow on NavigationTemplate apps when the driver pans or zooms. */
+    private fun notifyMapGesturePan() {
+        val nav = _template.value as? androidx.car.app.navigation.model.NavigationTemplate ?: return
+        val hasPanButton = (nav.actionStrip?.actions.orEmpty() + nav.mapActionStrip?.actions.orEmpty())
+            .any { it.type == androidx.car.app.model.Action.TYPE_PAN }
+        if (hasPanButton) {
+            if (!_panMode.value) setPanMode(true)
+        } else if (!panDelegateNotified && nav.panModeDelegate != null) {
+            panDelegateNotified = true
+            nav.panModeDelegate.panModeChanged(true)
+        }
     }
 
     /**
@@ -669,14 +688,18 @@ class CarAppConnection(private val context: Context) {
         onSurface("onClick") { it.onClick(x, y) }
     }
 
-    fun surfaceScroll(distanceX: Float, distanceY: Float) =
+    fun surfaceScroll(distanceX: Float, distanceY: Float) {
+        notifyMapGesturePan()
         onSurface("onScroll") { it.onScroll(distanceX, distanceY) }
+    }
 
     fun surfaceFling(velocityX: Float, velocityY: Float) =
         onSurface("onFling") { it.onFling(velocityX, velocityY) }
 
-    fun surfaceScale(focusX: Float, focusY: Float, scaleFactor: Float) =
+    fun surfaceScale(focusX: Float, focusY: Float, scaleFactor: Float) {
+        notifyMapGesturePan()
         onSurface("onScale") { it.onScale(focusX, focusY, scaleFactor) }
+    }
 
     private inline fun onSurface(name: String, send: (ISurfaceCallback) -> Unit) {
         val callback = surfaceCallback ?: return

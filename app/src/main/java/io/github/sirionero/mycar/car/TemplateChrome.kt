@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -116,20 +117,113 @@ fun visibleAreaFor(template: Template?, width: Int, height: Int, minPanePx: Int 
 
 @Composable
 private fun NavigationChrome(template: NavigationTemplate, modifier: Modifier) {
-    val pan by templateConnection().panMode.collectAsState()
+    val connection = templateConnection()
+    val pan by connection.panMode.collectAsState()
+    val awake = LocalMapControlsWake.current.awake
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
-        // On a narrow map (the player beside it, a large size) the card leaves the right edge to the
-        // map's controls: never more than 60% of the map.
-        if (!pan) (template.navigationInfo as? RoutingInfo)?.let {
-            RoutingCard(it, Modifier.align(Alignment.TopStart).padding(12.dp).width(minOf(320.dp, maxWidth * 0.6f)))
-        }
-        RightEdgeControls(
-            if (pan) null else template.actionStrip,
-            template.mapActionStrip,
-            Modifier.align(Alignment.TopEnd).padding(12.dp),
-        )
-        if (!pan) template.destinationTravelEstimate?.let {
-            TravelEstimateBar(it, Modifier.align(Alignment.BottomStart).padding(12.dp))
+        if (!searching) {
+            // On a narrow map (the player beside it, a large size) the card leaves the right edge to the
+            // map's controls: never more than 60% of the map.
+            if (!pan) (template.navigationInfo as? RoutingInfo)?.let {
+                RoutingCard(it, Modifier.align(Alignment.TopStart).padding(12.dp).width(minOf(320.dp, maxWidth * 0.6f)))
+            }
+            Row(
+                Modifier.align(Alignment.TopEnd).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = awake || pan,
+                    enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)),
+                    exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(500)),
+                ) {
+                    GsIconButton(
+                        icon = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.car_map_search_hint),
+                        onClick = { searching = true },
+                        colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                        size = ICON_BUTTON_SIZE,
+                        iconSize = ICON_BUTTON_GLYPH,
+                        shape = CircleShape,
+                    )
+                }
+                RightEdgeControls(
+                    if (pan) null else template.actionStrip,
+                    template.mapActionStrip,
+                )
+            }
+            if (!pan) template.destinationTravelEstimate?.let {
+                TravelEstimateBar(it, Modifier.align(Alignment.BottomStart).padding(12.dp))
+            }
+        } else {
+            val submit = {
+                val dest = query.trim()
+                if (dest.isNotEmpty()) {
+                    connection.navigateTo(dest)
+                    query = ""
+                    searching = false
+                }
+            }
+            Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+                ChromeSurface(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    shadowElevation = 8.dp,
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SearchField(
+                            query = query,
+                            hint = stringResource(R.string.car_map_search_hint),
+                            modifier = Modifier.weight(1f),
+                            onClear = { query = "" },
+                        )
+                        GsIconBox(
+                            onClick = {
+                                CarAssistant.dictate(
+                                    onPartial = { query = it },
+                                    onResult = { spoken ->
+                                        query = spoken
+                                        if (spoken.isNotBlank()) {
+                                            connection.navigateTo(spoken.trim())
+                                            query = ""
+                                            searching = false
+                                        }
+                                    },
+                                    onError = {},
+                                )
+                            },
+                            colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                            shape = CircleShape,
+                        ) {
+                            Box(Modifier.size(ICON_BUTTON_SIZE), contentAlignment = Alignment.Center) {
+                                MicGlyph(Modifier.size(ICON_BUTTON_GLYPH))
+                            }
+                        }
+                        GsIconButton(
+                            icon = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.common_close),
+                            onClick = { searching = false },
+                            colors = GsColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                            size = ICON_BUTTON_SIZE,
+                            iconSize = ICON_BUTTON_GLYPH,
+                            shape = CircleShape,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                CarKeyboard(
+                    text = query,
+                    onTextChange = { query = it },
+                    onSubmit = submit,
+                    onDismiss = { searching = false },
+                )
+            }
         }
     }
 }

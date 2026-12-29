@@ -3,8 +3,6 @@ package io.github.sirionero.mycar.car
 import android.graphics.Rect
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -150,34 +148,59 @@ private fun SurfaceHost(
     AndroidView(
         modifier = modifier
             .pointerInput(connection) {
-                detectTapGestures { connection.surfaceClick(it.x, it.y) }
-            }
-            .pointerInput(connection) {
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    // GestureDetector reports scroll as previous-minus-current; a Compose pan
-                    // is the other way round.
-                    if (pan != Offset.Zero) connection.surfaceScroll(-pan.x, -pan.y)
-                    if (zoom != 1f) connection.surfaceScale(centroid.x, centroid.y, zoom)
-                }
-            }
-            .pointerInput(connection) {
-                // detectTransformGestures has no velocity, so a fling is measured here alongside
-                // it: one finger lifting while still moving lets the map glide on, as on a car.
-                // Velocity is the finger's own, which is GestureDetector's onFling convention.
+                // Consume pointer moves immediately on Main pass so parent HorizontalPager cannot
+                // steal horizontal map drags at touch slop (page switching stays on side pane / PageDots).
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val tracker = VelocityTracker()
                     tracker.addPosition(down.uptimeMillis, down.position)
+                    var pastSlop = false
                     var pinched = false
+                    var totalPan = Offset.Zero
+                    var lastUpPos = down.position
+                    val slop = viewConfiguration.touchSlop
                     while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Final)
-                        if (event.changes.size > 1) pinched = true
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        tracker.addPosition(change.uptimeMillis, change.position)
-                        if (!change.pressed) {
-                            val v = tracker.calculateVelocity()
-                            if (!pinched && hypot(v.x, v.y) >= FLING_MIN_PX_S) {
-                                connection.surfaceFling(v.x, v.y)
+                        val event = awaitPointerEvent(PointerEventPass.Main)
+                        event.changes.forEach { if (it.position != it.previousPosition) it.consume() }
+                        val active = event.changes.filter { it.pressed }
+                        if (active.size >= 2) {
+                            pinched = true
+                            val prevCentroid = active.fold(Offset.Zero) { acc, c -> acc + c.previousPosition } / active.size.toFloat()
+                            val currCentroid = active.fold(Offset.Zero) { acc, c -> acc + c.position } / active.size.toFloat()
+                            val pan = currCentroid - prevCentroid
+                            val prevSpan = active.map { (it.previousPosition - prevCentroid).getDistance() }.average().toFloat()
+                            val currSpan = active.map { (it.position - currCentroid).getDistance() }.average().toFloat()
+                            val zoom = if (prevSpan > 0f && currSpan > 0f) currSpan / prevSpan else 1f
+                            if (pan != Offset.Zero) connection.surfaceScroll(-pan.x, -pan.y)
+                            if (zoom != 1f && zoom.isFinite()) connection.surfaceScale(currCentroid.x, currCentroid.y, zoom)
+                        } else if (active.size == 1 && !pinched) {
+                            val change = active[0]
+                            tracker.addPosition(change.uptimeMillis, change.position)
+                            val delta = change.position - change.previousPosition
+                            totalPan += delta
+                            val wasPastSlop = pastSlop
+                            if (!pastSlop && totalPan.getDistance() >= slop) {
+                                pastSlop = true
+                            }
+                            if (pastSlop) {
+                                val step = if (wasPastSlop) delta else totalPan
+                                if (step != Offset.Zero) connection.surfaceScroll(-step.x, -step.y)
+                            }
+                            lastUpPos = change.position
+                        }
+                        if (active.isEmpty()) {
+                            val up = event.changes.lastOrNull()
+                            if (up != null) {
+                                lastUpPos = up.position
+                                if (!pinched) tracker.addPosition(up.uptimeMillis, up.position)
+                            }
+                            if (!pastSlop && !pinched) {
+                                connection.surfaceClick(lastUpPos.x, lastUpPos.y)
+                            } else if (pastSlop && !pinched) {
+                                val v = tracker.calculateVelocity()
+                                if (hypot(v.x, v.y) >= FLING_MIN_PX_S) {
+                                    connection.surfaceFling(v.x, v.y)
+                                }
                             }
                             break
                         }

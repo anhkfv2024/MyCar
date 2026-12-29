@@ -411,12 +411,82 @@ private fun SpeedometerCockpit(
         }
     }
 
+    val view = androidx.compose.ui.platform.LocalView.current
+    var sensorHeading by remember { mutableStateOf<Float?>(null) }
+    androidx.compose.runtime.DisposableEffect(context) {
+        val sm = context.getSystemService(android.hardware.SensorManager::class.java)
+        val sensor = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR)
+            ?: sm?.getDefaultSensor(android.hardware.Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
+        if (sm == null || sensor == null) {
+            onDispose {}
+        } else {
+            val rotMatrix = FloatArray(9)
+            val remapped = FloatArray(9)
+            val orientation = FloatArray(3)
+            val listener = object : android.hardware.SensorEventListener {
+                override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                    android.hardware.SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
+                    val displayRotation = runCatching { view.display?.rotation }.getOrNull() ?: android.view.Surface.ROTATION_0
+                    val matrix = when (displayRotation) {
+                        android.view.Surface.ROTATION_90 -> {
+                            android.hardware.SensorManager.remapCoordinateSystem(
+                                rotMatrix,
+                                android.hardware.SensorManager.AXIS_Y,
+                                android.hardware.SensorManager.AXIS_MINUS_X,
+                                remapped,
+                            )
+                            remapped
+                        }
+                        android.view.Surface.ROTATION_180 -> {
+                            android.hardware.SensorManager.remapCoordinateSystem(
+                                rotMatrix,
+                                android.hardware.SensorManager.AXIS_MINUS_X,
+                                android.hardware.SensorManager.AXIS_MINUS_Y,
+                                remapped,
+                            )
+                            remapped
+                        }
+                        android.view.Surface.ROTATION_270 -> {
+                            android.hardware.SensorManager.remapCoordinateSystem(
+                                rotMatrix,
+                                android.hardware.SensorManager.AXIS_MINUS_Y,
+                                android.hardware.SensorManager.AXIS_X,
+                                remapped,
+                            )
+                            remapped
+                        }
+                        else -> rotMatrix
+                    }
+                    android.hardware.SensorManager.getOrientation(matrix, orientation)
+                    val deg = (((Math.toDegrees(orientation[0].toDouble()).toFloat()) % 360f) + 360f) % 360f
+                    val prev = sensorHeading
+                    if (prev == null) {
+                        sensorHeading = deg
+                    } else {
+                        val diff = kotlin.math.abs(((deg - prev + 540f) % 360f) - 180f)
+                        if (diff >= 2f) sensorHeading = deg
+                    }
+                }
+
+                override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) = Unit
+            }
+            runCatching {
+                sm.registerListener(listener, sensor, android.hardware.SensorManager.SENSOR_DELAY_UI)
+            }
+            onDispose { runCatching { sm.unregisterListener(listener) } }
+        }
+    }
+
     val shownSpeed = liveVm?.speedKmh ?: gpsSpeed
     val limitKmh = liveVm?.speedLimitKmh ?: 0
     val overspeed = liveVm?.isEffectiveOverspeed(toleranceKmh) == true
     val sourceLabel = if (liveVm != null) "VM LIVE" else "GPS"
     val unitColor = if (overspeed) androidx.compose.ui.graphics.Color(0xFFFF5252) else androidx.compose.ui.graphics.Color(0xFF22D3EE)
-    val headingDeg = trip.bearingDeg
+    val headingDeg = if (shownSpeed >= 5 && trip.bearingDeg != null) {
+        trip.bearingDeg
+    } else {
+        sensorHeading ?: trip.bearingDeg
+    }
     val headingCardinal = headingDeg?.let(TripCompass::cardinal) ?: "N"
     val headingAngleText = headingDeg?.let { "${it.toInt()}°" } ?: "0°"
     val elapsedMs = if (trip.startedAtMs > 0L) (System.currentTimeMillis() - trip.startedAtMs).coerceAtLeast(0L) else 0L

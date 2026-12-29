@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import io.github.sirionero.mycar.audio.KeptYes
 import io.github.sirionero.mycar.ui.CertSummary
 import io.github.sirionero.mycar.webmusic.WebMusic
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -443,6 +445,35 @@ fun CarSettingsScreen() {
                 ),
                 geminiVoiceMode,
             ) { GeminiBrain.setVoiceMode(context, it) }
+            val testing by GeminiBrain.testing.collectAsState()
+            val scope = rememberCoroutineScope()
+            var testResult by remember { mutableStateOf<GeminiBrain.TestResult?>(null) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GsButton(
+                    onClick = {
+                        scope.launch { testResult = GeminiBrain.testConnection(context) }
+                    },
+                    enabled = !testing,
+                    tone = GsTone.Tonal,
+                    modifier = Modifier.height(56.dp),
+                ) {
+                    Text(
+                        stringResource(if (testing) R.string.gemini_test_running else R.string.gemini_test_button),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                testResult?.let { res ->
+                    Text(
+                        text = if (res.ok) {
+                            stringResource(R.string.gemini_test_ok, res.model, if (res.searchGrounded) "ON" else "OFF", res.latencyMs, res.reply)
+                        } else {
+                            stringResource(R.string.gemini_test_fail, res.error)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (res.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
         }
         }
 

@@ -29,4 +29,11 @@
     <string name="gemini_voice_local">仅使用手机语音</string>
     <string name="voice_model_viet_asr">VietASR (int8)</string>
     <string name="voice_model_viet_asr_detail">快速离线越南语（自动标点与大小写）。Zipformer2，Apache-2.0</string>
+    <string name="gemini_test_button">测试 Gemini 连接</string>
+    <string name="gemini_test_running">正在测试 API 密钥与 Google 搜索…</string>
+    <string name="gemini_test_ok">正常 (%1$s · 搜索：%2$s · %3$d ms)\n%4$s</string>
+    <string name="gemini_test_fail">测试失败：%1$s</string>
+    <string name="gemini_test_no_key">请先粘贴您的 Gemini API 密钥。</string>
+    <string name="gemini_assistant_not_selected">上方已选择外部助手。请选择 myCar 以便车载麦克风使用 Gemini。</string>
+    <string name="car_map_search_hint">搜索目的地…</string>
 </resources>

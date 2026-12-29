@@ -61,7 +61,7 @@ internal object VietnamesePhrases : Phrasebook() {
                 "(?:còn )?(?:bao lâu|bao xa|mấy phút)(?: nữa)?(?: (?:thì|sẽ) (?:đến|tới)(?: nơi)?)?|giờ đến nơi",
             "when do i arrive",
         ),
-        Rule("(?:đọc|nghe|xem)(?: .*)? (?:tin nhắn|tin|sms|zalo|messenger)(?: .*)?") { m ->
+        Rule("(?:đọc|nghe|xem)(?: .*)? (?:tin nhắn|tin(?! tức)|sms|zalo|messenger)(?: .*)?") { m ->
             val said = m.value
             when {
                 "tóm tắt" in said || "tổng hợp" in said -> null

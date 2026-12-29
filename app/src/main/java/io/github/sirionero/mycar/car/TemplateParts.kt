@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -497,8 +498,7 @@ internal fun CarGlyph(icon: CarIcon?, modifier: Modifier = Modifier, standard: I
     val vector = when (standard ?: icon.standardType) {
         CarIcon.TYPE_BACK -> Icons.Filled.ArrowBack
         CarIcon.TYPE_ALERT, CarIcon.TYPE_ERROR -> Icons.Filled.Warning
-        // No four-way pan glyph in material-icons-core; this is the closest honest stand-in.
-        CarIcon.TYPE_PAN -> Icons.Filled.Menu
+        CarIcon.TYPE_PAN -> androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.pan_24)
         ACTION_TYPE_NOW_PLAYING -> MediaIcons.Equalizer
         else -> null
     } ?: return
@@ -850,4 +850,4 @@ private fun androidx.compose.ui.graphics.ImageBitmap.isPlainWhite(): Boolean {
 }
 
 internal val ICON_BUTTON_SIZE = 54.dp
-private val ICON_BUTTON_GLYPH = 30.dp
+internal val ICON_BUTTON_GLYPH = 30.dp

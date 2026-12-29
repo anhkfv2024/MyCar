@@ -214,6 +214,9 @@ fun CarUi() {
                         CarAssistant.askingBrain(heard, "Gemini")
                         GeminiBrain.ask(appContext, navigator, frameForAssistant, heard)
                     } else {
+                        if (AssistantCommands.missedForBrain(reply) && !GeminiBrain.ready && !AssistantBrain.ready) {
+                            MyCarLog.w("gemini: skipped because apiKey is blank or disabled")
+                        }
                         null
                     }
                     val homeAnswer = if (geminiReply == null && AssistantCommands.missed(reply) && AssistantBrain.ready) {
