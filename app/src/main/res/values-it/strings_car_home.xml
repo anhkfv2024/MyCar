@@ -275,4 +275,13 @@
     <string name="assistant_chip_ev">⚡ Ricarica EV</string>
     <string name="assistant_chip_food">🍜 Cibo</string>
     <string name="assistant_chip_fuel_price">💰 Prezzo benzina</string>
+
+    <string name="car_widget_speed_limit">Limite</string>
+    <string name="car_widget_compass">Direzione</string>
+    <string name="car_widget_trip_distance">Distanza</string>
+    <string name="car_widget_trip_time">Tempo</string>
+    <string name="car_widget_trip_max">Max km/h</string>
+    <string name="parked_car_empty_detail">Si salva alla disconnessione o manualmente</string>
+    <string name="parked_car_save_button">Salva</string>
+    <string name="parked_car_no_gps">Nessuna posizione GPS recente.</string>
 </resources>

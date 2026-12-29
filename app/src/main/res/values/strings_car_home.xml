@@ -377,4 +377,13 @@
     <string name="assistant_chip_ev">⚡ EV charger</string>
     <string name="assistant_chip_food">🍜 Food</string>
     <string name="assistant_chip_fuel_price">💰 Fuel price</string>
+
+    <string name="car_widget_speed_limit">Limit</string>
+    <string name="car_widget_compass">Heading</string>
+    <string name="car_widget_trip_distance">Distance</string>
+    <string name="car_widget_trip_time">Time</string>
+    <string name="car_widget_trip_max">Max km/h</string>
+    <string name="parked_car_empty_detail">Auto-saves when the car disconnects, or pin manually</string>
+    <string name="parked_car_save_button">Save pin</string>
+    <string name="parked_car_no_gps">No recent GPS location found.</string>
 </resources>

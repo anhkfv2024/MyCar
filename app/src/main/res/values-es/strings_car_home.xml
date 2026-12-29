@@ -275,4 +275,13 @@
     <string name="assistant_chip_ev">⚡ Cargador EV</string>
     <string name="assistant_chip_food">🍜 Comida</string>
     <string name="assistant_chip_fuel_price">💰 Precio gasolina</string>
+
+    <string name="car_widget_speed_limit">Límite</string>
+    <string name="car_widget_compass">Rumbo</string>
+    <string name="car_widget_trip_distance">Distancia</string>
+    <string name="car_widget_trip_time">Tiempo</string>
+    <string name="car_widget_trip_max">Máx km/h</string>
+    <string name="parked_car_empty_detail">Se guarda al desconectar el coche o manualmente</string>
+    <string name="parked_car_save_button">Guardar</string>
+    <string name="parked_car_no_gps">No se encontró ubicación GPS reciente.</string>
 </resources>

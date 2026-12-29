@@ -274,4 +274,13 @@
     <string name="assistant_chip_ev">⚡ Trạm sạc</string>
     <string name="assistant_chip_food">🍜 Quán ăn</string>
     <string name="assistant_chip_fuel_price">💰 Giá xăng</string>
+
+    <string name="car_widget_speed_limit">Giới hạn</string>
+    <string name="car_widget_compass">Hướng</string>
+    <string name="car_widget_trip_distance">Quãng đường</string>
+    <string name="car_widget_trip_time">Thời gian</string>
+    <string name="car_widget_trip_max">Tối đa km/h</string>
+    <string name="parked_car_empty_detail">Tự lưu khi xe ngắt kết nối hoặc bấm lưu thủ công</string>
+    <string name="parked_car_save_button">Lưu vị trí</string>
+    <string name="parked_car_no_gps">Chưa lấy được vị trí GPS gần nhất.</string>
 </resources>

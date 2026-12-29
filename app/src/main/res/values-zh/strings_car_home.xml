@@ -274,4 +274,13 @@
     <string name="assistant_chip_ev">⚡ 充电站</string>
     <string name="assistant_chip_food">🍜 美食</string>
     <string name="assistant_chip_fuel_price">💰 油价</string>
+
+    <string name="car_widget_speed_limit">限速</string>
+    <string name="car_widget_compass">方向</string>
+    <string name="car_widget_trip_distance">里程</string>
+    <string name="car_widget_trip_time">时间</string>
+    <string name="car_widget_trip_max">最高 km/h</string>
+    <string name="parked_car_empty_detail">断开连接时自动保存，也可手动标记</string>
+    <string name="parked_car_save_button">保存位置</string>
+    <string name="parked_car_no_gps">未找到最近的 GPS 位置。</string>
 </resources>

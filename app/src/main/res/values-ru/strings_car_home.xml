@@ -277,4 +277,13 @@
     <string name="assistant_chip_ev">⚡ Зарядка EV</string>
     <string name="assistant_chip_food">🍜 Еда</string>
     <string name="assistant_chip_fuel_price">💰 Цена топлива</string>
+
+    <string name="car_widget_speed_limit">Лимит</string>
+    <string name="car_widget_compass">Курс</string>
+    <string name="car_widget_trip_distance">Дистанция</string>
+    <string name="car_widget_trip_time">Время</string>
+    <string name="car_widget_trip_max">Макс. км/ч</string>
+    <string name="parked_car_empty_detail">Сохраняется при отключении или вручную</string>
+    <string name="parked_car_save_button">Сохранить</string>
+    <string name="parked_car_no_gps">Нет недавней GPS-позиции.</string>
 </resources>

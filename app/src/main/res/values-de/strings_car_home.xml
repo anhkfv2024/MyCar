@@ -275,4 +275,13 @@
     <string name="assistant_chip_ev">⚡ E-Lader</string>
     <string name="assistant_chip_food">🍜 Essen</string>
     <string name="assistant_chip_fuel_price">💰 Spritpreis</string>
+
+    <string name="car_widget_speed_limit">Limit</string>
+    <string name="car_widget_compass">Kurs</string>
+    <string name="car_widget_trip_distance">Distanz</string>
+    <string name="car_widget_trip_time">Zeit</string>
+    <string name="car_widget_trip_max">Max km/h</string>
+    <string name="parked_car_empty_detail">Wird beim Trennen automatisch gespeichert</string>
+    <string name="parked_car_save_button">Speichern</string>
+    <string name="parked_car_no_gps">Kein aktueller GPS-Standort gefunden.</string>
 </resources>

@@ -3,6 +3,7 @@ package io.github.sirionero.mycar.ui
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,58 +31,83 @@ internal fun ParkedCarCard() {
     val context = LocalContext.current
     LaunchedEffect(context) { ParkedCar.load(context) }
     val spot by ParkedCar.spot.collectAsState()
-    val current = spot ?: return
-
-    val relativeTime = DateUtils.getRelativeTimeSpanString(
-        current.savedAtMs,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-    ).toString()
-    val subtitle = buildString {
-        if (current.carName.isNotBlank()) append(current.carName).append(" · ")
-        append(relativeTime)
-        append("\n")
-        append(current.coordsLabel())
-    }
+    val current = spot
 
     Spacer(Modifier.height(16.dp))
     SettingsCard {
-        SettingsRow(
-            title = stringResource(R.string.parked_car_title),
-            subtitle = subtitle,
-            icon = Icons.Filled.LocationOn,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 14.dp),
-        ) {
-            Button(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(current.walkMapsUri()))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    runCatching { context.startActivity(intent) }
-                },
-            ) {
-                Text(stringResource(R.string.parked_car_directions))
-            }
-            OutlinedButton(
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, current.shareText())
-                    }
-                    runCatching {
-                        context.startActivity(
-                            Intent.createChooser(send, context.getString(R.string.parked_car_share))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
+        if (current == null) {
+            SettingsRow(
+                title = stringResource(R.string.parked_car_title),
+                subtitle = stringResource(R.string.parked_car_empty_detail),
+                icon = Icons.Filled.LocationOn,
+                trailing = {
+                    OutlinedButton(
+                        onClick = {
+                            val before = ParkedCar.spot.value?.savedAtMs
+                            ParkedCar.saveLastKnown(context)
+                            val saved = ParkedCar.spot.value?.savedAtMs != before
+                            if (!saved) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.parked_car_no_gps),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.parked_car_save_button))
                     }
                 },
-            ) {
-                Text(stringResource(R.string.parked_car_share))
+            )
+        } else {
+            val relativeTime = DateUtils.getRelativeTimeSpanString(
+                current.savedAtMs,
+                System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS,
+            ).toString()
+            val subtitle = buildString {
+                if (current.carName.isNotBlank()) append(current.carName).append(" · ")
+                append(relativeTime)
+                append("\n")
+                append(current.coordsLabel())
             }
-            TextButton(onClick = { ParkedCar.clear(context) }) {
-                Text(stringResource(R.string.parked_car_clear))
+            SettingsRow(
+                title = stringResource(R.string.parked_car_title),
+                subtitle = subtitle,
+                icon = Icons.Filled.LocationOn,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 14.dp),
+            ) {
+                Button(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(current.walkMapsUri()))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { context.startActivity(intent) }
+                    },
+                ) {
+                    Text(stringResource(R.string.parked_car_directions))
+                }
+                OutlinedButton(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, current.shareText())
+                        }
+                        runCatching {
+                            context.startActivity(
+                                Intent.createChooser(send, context.getString(R.string.parked_car_share))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.parked_car_share))
+                }
+                TextButton(onClick = { ParkedCar.clear(context) }) {
+                    Text(stringResource(R.string.parked_car_clear))
+                }
             }
         }
     }

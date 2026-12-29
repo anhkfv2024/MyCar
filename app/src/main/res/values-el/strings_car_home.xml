@@ -275,4 +275,13 @@
     <string name="assistant_chip_ev">⚡ Φορτιστής EV</string>
     <string name="assistant_chip_food">🍜 Φαγητό</string>
     <string name="assistant_chip_fuel_price">💰 Τιμή καυσίμων</string>
+
+    <string name="car_widget_speed_limit">Όριο</string>
+    <string name="car_widget_compass">Κατεύθυνση</string>
+    <string name="car_widget_trip_distance">Απόσταση</string>
+    <string name="car_widget_trip_time">Χρόνος</string>
+    <string name="car_widget_trip_max">Μέγ. km/h</string>
+    <string name="parked_car_empty_detail">Αποθηκεύεται αυτόματα ή χειροκίνητα</string>
+    <string name="parked_car_save_button">Αποθήκευση</string>
+    <string name="parked_car_no_gps">Δεν βρέθηκε πρόσφατη τοποθεσία GPS.</string>
 </resources>

@@ -275,4 +275,13 @@
     <string name="assistant_chip_ev">⚡ Recharge VE</string>
     <string name="assistant_chip_food">🍜 Repas</string>
     <string name="assistant_chip_fuel_price">💰 Prix carburant</string>
+
+    <string name="car_widget_speed_limit">Limite</string>
+    <string name="car_widget_compass">Cap</string>
+    <string name="car_widget_trip_distance">Distance</string>
+    <string name="car_widget_trip_time">Temps</string>
+    <string name="car_widget_trip_max">Max km/h</string>
+    <string name="parked_car_empty_detail">Enregistrée à la déconnexion ou manuellement</string>
+    <string name="parked_car_save_button">Enregistrer</string>
+    <string name="parked_car_no_gps">Aucune position GPS récente.</string>
 </resources>
