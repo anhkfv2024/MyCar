@@ -957,6 +957,7 @@ object GeminiBrain {
         var networkFailed = false
         var timedOut = false
         var lastHttpError: CallHttpError? = null
+        var search429Count = 0
         var fallbackCandidate: String? = null
         for (candidate in candidates) {
             val remaining = deadline - SystemClock.elapsedRealtime()
@@ -976,7 +977,6 @@ object GeminiBrain {
             when (outcome) {
                 is CallSuccess -> {
                     if (isLive && !outcome.searchGrounded) {
-                        // Model answered from memory without running Google Search; try next candidate first.
                         MyCarLog.i("gemini: $candidate answered live query without groundingMetadata - trying next")
                         if (parsed == null) {
                             parsed = outcome.reply
@@ -1000,9 +1000,54 @@ object GeminiBrain {
                     val invalidKey = outcome.code == 401 || outcome.code == 403 ||
                         outcome.detail.contains("API_KEY", ignoreCase = true)
                     if (invalidKey) break
-                    if (outcome.code == 429) searchQuotaHit = true
+                    if (outcome.code == 429) {
+                        searchQuotaHit = true
+                        search429Count++
+                    }
                     if (fallbackCandidate == null && (outcome.code == 400 || outcome.code == 429)) {
                         fallbackCandidate = candidate
+                    }
+                    // Free-tier google_search quota is often exhausted project-wide; fall back quickly.
+                    if (isLive && search429Count >= 2) break
+                }
+            }
+        }
+
+        // Fallback for live queries when native google_search is unavailable/quota-limited:
+        // fetch fresh web snippets directly and ask Gemini (regular chat quota) to summarize concisely.
+        if (isLive && !searchVerified && (searchQuotaHit || parsed == null || fallbackCandidate != null)) {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 2_000L) {
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                val year = today.substring(0, 4)
+                val searchQuery = if (heard.contains(year)) heard else "$heard $today"
+                val snippets = LiveWebSearch.search(searchQuery, maxTimeoutMs = (remaining - 1_200L).coerceAtMost(5_000L))
+                if (snippets.isNotEmpty()) {
+                    val webContext = LiveWebSearch.formatForPrompt(snippets)
+                    val summaryPrompt = buildWebSummaryPrompt(appCtx, heard, today)
+                    val userText = "Question: $heard\n\nLive web search results ($today):\n$webContext"
+                    val summaryCandidates = (listOfNotNull(fallbackCandidate, lastWorkingAutoModel) + candidates).distinct().take(3)
+                    for (sc in summaryCandidates) {
+                        val sumRemaining = deadline - SystemClock.elapsedRealtime()
+                        if (sumRemaining <= 400L) break
+                        val res = callCandidate(
+                            key = key,
+                            candidate = sc,
+                            systemPrompt = summaryPrompt,
+                            heard = userText,
+                            withSearchTool = false,
+                            maxTimeoutMs = sumRemaining,
+                            includeHistory = false,
+                        )
+                        if (res is CallSuccess) {
+                            parsed = res.reply
+                            searchVerified = true
+                            _activeModel.value = sc
+                            _lastError.value = ""
+                            if (isAuto) rememberWorkingModel(appCtx, sc)
+                            MyCarLog.i("gemini: summarized live web search via $sc (${snippets.size} snippets)")
+                            break
+                        }
                     }
                 }
             }
@@ -1584,6 +1629,22 @@ Action rules:
                 append(ctxBlock.trimEnd())
             }
         }
+    }
+
+    private fun buildWebSummaryPrompt(context: Context, heard: String, today: String): String {
+        val effectiveLang = if (TtsLocaleHelper.looksVietnamese(heard)) {
+            VoiceLanguage.VI
+        } else {
+            VoiceLanguages.current(context).takeIf { it != VoiceLanguage.EN } ?: AssistantLanguage.language
+        }
+        val lang = effectiveLang.code
+        return """
+You are MyCar's concise in-car voice assistant. Today's date is $today.
+Summarize ONLY the provided live web search results in 1-2 short spoken sentences in language "$lang" (no markdown).
+Mention the update date or adjustment period if present in the results. Do NOT invent or use old prices from memory.
+If the snippets don't contain the answer, say clearly that the latest information wasn't found.
+Output ONLY a raw JSON object: {"speech":"concise spoken summary","action":"none","target":""}
+        """.trimIndent()
     }
 
     private fun buildContextBlock(
