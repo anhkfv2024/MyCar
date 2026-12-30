@@ -586,9 +586,9 @@ object GeminiBrain {
 
     private const val FOLLOW_ON_MS = 5 * 60_000L
     private const val MAX_HISTORY_TURNS = 6
-    private const val TOTAL_ASK_TIMEOUT_MS = 10_000L
-    private const val TEST_TIMEOUT_MS = 20_000L
-    private const val TIMEOUT_S = 20L
+    private const val TOTAL_ASK_TIMEOUT_MS = 20_000L
+    private const val TEST_TIMEOUT_MS = 30_000L
+    private const val TIMEOUT_S = 30L
     private const val MODEL_FETCH_TIMEOUT_S = 8L
     private const val TTS_TIMEOUT_S = 8L
     private const val GEMINI_TTS_VOICE = "Kore"

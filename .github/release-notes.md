@@ -1,23 +1,16 @@
-# myCar v1.2.23
+# myCar v1.2.24
 
-Siết chặt công tắc **Gemini** (tắt là chặn thật mọi API tự động), tối thiểu hóa dữ liệu gửi đi và làm sạch log, giới hạn timeout tìm kiếm **10 giây**, đồng thời thêm danh sách **Câu hỏi nhanh** khi bấm micro.
+Sửa lỗi **`InterruptedIOException` (timeout)** khi bấm **Kiểm tra kết nối Gemini** trên mạng di động (4G/5G), và nới thời gian chờ thực tế hơn cho **Google Search grounding**.
 
 ## Thay đổi chính
-- **Công tắc Gemini chặn thật (`GeminiBrain.kt`, `MessagePopup.kt`, `AssistantSettings.kt`):**
-  - Khi tắt công tắc, chặn toàn bộ gọi API tự động (`ask`, `summarizeNotification`, `wantsGeminiVoice`, `synthesizeSpeech`, tự tải model) và ẩn ngay nút tóm tắt AI trên popup tin nhắn.
-  - Hai nút bấm tay **Kiểm tra kết nối Gemini** và **Tải danh sách model mới nhất** vẫn hoạt động bình thường.
-- **Gửi ít dữ liệu nhất & làm sạch log (`GeminiBrain.kt`, `CarUi.kt`, `AssistantSettings.kt`):**
-  - Thêm công tắc **Gửi thông báo cho AI** (mặc định tắt); ẩn nút tóm tắt AI khi tắt.
-  - Thông báo chỉ gửi khi công tắc bật *và* câu hỏi nhắc đến tin nhắn; GPS chỉ gửi khi hỏi vị trí; danh sách app/trang chỉ gửi khi lệnh mở/phát.
-  - Không lưu lượt hỏi/trả lời có nhắc đến tin nhắn vào lịch sử. `testConnection()` dùng prompt tối giản không kèm GPS/thông báo/app.
-  - Bỏ key, GPS, câu nói, nội dung tin nhắn và `target` khỏi log. Cập nhật `README.md` cho khớp dữ liệu thực sự gửi đi.
-- **Tìm kiếm online, timeout 10 giây, báo mất mạng (`GeminiBrain.kt`):**
-  - Kiểm tra mạng trước khi gọi; mất mạng thì báo ngay.
-  - Tổng thời gian chờ tối đa 10 giây; lưu và ưu tiên gọi model trả lời được gần nhất trước.
-  - Không lưu cache câu trả lời; cảnh báo rõ nếu thông tin chưa được kiểm tra trực tuyến.
-- **Danh sách câu hỏi nhanh (`QuickQuestions.kt`, `AssistantOverlay.kt`, `AssistantSettings.kt`):**
-  - Hiện nút bấm nhanh khi bấm micro (6 câu mặc định Việt/Anh).
-  - Cho phép thêm, xóa hoặc khôi phục mặc định trong **Cài đặt > Trợ lý** (tối đa 12 câu).
+- **Tăng timeout Gemini (`GeminiBrain.kt`):**
+  - Tổng thời gian chờ cho `ask()` tăng từ **10s → 20s** (`TOTAL_ASK_TIMEOUT_MS = 20_000L`).
+  - Thời gian chờ cho nút **Kiểm tra kết nối Gemini** tách riêng và tăng lên **30s** (`TEST_TIMEOUT_MS = 30_000L`).
+  - `MODEL_FETCH_TIMEOUT_S` khôi phục về **8s**.
+- **Kiểm tra mạng & thông báo lỗi rõ ràng (`GeminiBrain.kt`):**
+  - Kiểm tra mạng ngay đầu `testConnection()` (báo ngay nếu mất mạng).
+  - Chuyển `InterruptedIOException` / `UnknownHostException` / `ConnectException` sang thông báo tiếng Việt dễ hiểu thay vì hiện tên class Java thô.
+  - Cập nhật `README.md` cho khớp timeout 20 giây.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.22` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.23` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.

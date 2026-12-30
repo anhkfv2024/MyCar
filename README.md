@@ -313,7 +313,7 @@ moving.
   notifications to AI** (off by default) is turned on *and* the question asks about messages;
   GPS coordinates only when the question needs location; and enabled app/site names only for
   open/play commands. Turns mentioning notifications are not kept in follow-up history. Answers
-  are not cached, search online with a 10-second total timeout, warn when information has not
+  are not cached, search online with a 20-second total timeout, warn when information has not
   been verified online, and logs omit API keys, GPS, spoken text, and message content. Prefer your own
   assistant? Choose the phone's — Gemini, Google, Claude, and the rest — and myCar wakes it
   the way the swipe up from a bottom corner of the phone does, rather than in a typed chat.
