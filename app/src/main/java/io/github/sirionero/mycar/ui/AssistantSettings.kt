@@ -72,6 +72,7 @@ private fun GeminiAssistantSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val on by GeminiBrain.enabled.collectAsState()
+    val shareNotifs by GeminiBrain.shareNotifications.collectAsState()
     val assistantChoice by AssistantChoice.current.collectAsState()
     val savedKey by GeminiBrain.apiKey.collectAsState()
     val model by GeminiBrain.model.collectAsState()
@@ -100,6 +101,12 @@ private fun GeminiAssistantSection() {
             SettingsDivider()
         }
         SwitchRow(stringResource(R.string.gemini_settings_enable), on) { GeminiBrain.setEnabled(context, it) }
+        SettingsDivider()
+        SwitchRow(
+            stringResource(R.string.gemini_settings_share_notifications),
+            shareNotifs,
+            stringResource(R.string.gemini_settings_share_notifications_note),
+        ) { GeminiBrain.setShareNotifications(context, it) }
         SettingsDivider()
         OutlinedTextField(
             value = key,

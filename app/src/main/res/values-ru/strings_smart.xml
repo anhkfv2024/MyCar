@@ -14,6 +14,8 @@
     <string name="lyrics_floating_detail">Показывать синхронный текст песен поверх любого экрана.</string>
     <string name="gemini_settings_title">Ассистент Gemini</string>
     <string name="gemini_settings_enable">Спрашивать Gemini, когда myCar не справляется</string>
+        <string name="gemini_settings_share_notifications">Отправлять уведомления ИИ</string>
+    <string name="gemini_settings_share_notifications_note">Отправляются только при вопросах о сообщениях или нажатии на сводку ИИ.</string>
     <string name="gemini_settings_api_key">API-ключ Gemini</string>
     <string name="gemini_settings_api_key_placeholder">Вставьте ключ</string>
     <string name="gemini_settings_model">Модель</string>

@@ -206,7 +206,7 @@ fun CarUi() {
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        MyCarLog.e("assistant: \"$heard\" failed", e)
+                        MyCarLog.e("assistant: command failed (${e.javaClass.simpleName})", e)
                         "Something went wrong. Try again."
                     }
                     // None of myCar's commands: the driver's Home Assistant may know, or run it.

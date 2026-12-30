@@ -130,9 +130,11 @@ fun NotificationPopup(showNew: Boolean, modifier: Modifier = Modifier) {
     var summaryText by remember(n.key) { mutableStateOf<String?>(null) }
     var summarizing by remember(n.key) { mutableStateOf(false) }
     val geminiEnabled by GeminiBrain.enabled.collectAsState()
+    val geminiShareNotifs by GeminiBrain.shareNotifications.collectAsState()
     val geminiKey by GeminiBrain.apiKey.collectAsState()
     val canSummarize = loc == null &&
         geminiEnabled &&
+        geminiShareNotifs &&
         geminiKey.isNotBlank() &&
         GeminiBrain.isReadyForSummary() &&
         GeminiResponseParser.shouldOfferSummary(fullText, n.lines.size)

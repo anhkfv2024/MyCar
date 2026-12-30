@@ -14,6 +14,8 @@
     <string name="lyrics_floating_detail">Εμφάνιση συγχρονισμένων στίχων πάνω από κάθε οθόνη.</string>
     <string name="gemini_settings_title">Βοηθός Gemini</string>
     <string name="gemini_settings_enable">Ρωτήστε το Gemini για όσα δεν κάνει το myCar</string>
+        <string name="gemini_settings_share_notifications">Αποστολή ειδοποιήσεων σε AI</string>
+    <string name="gemini_settings_share_notifications_note">Αποστέλλονται μόνο όταν ρωτάτε για μηνύματα ή πατάτε σύνοψη AI.</string>
     <string name="gemini_settings_api_key">Κλειδί API Gemini</string>
     <string name="gemini_settings_api_key_placeholder">Επικολλήστε το κλειδί σας</string>
     <string name="gemini_settings_model">Μοντέλο</string>

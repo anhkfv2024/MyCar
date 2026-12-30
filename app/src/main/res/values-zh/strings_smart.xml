@@ -14,6 +14,8 @@
     <string name="lyrics_floating_detail">在任意屏幕上方显示同步歌词。</string>
     <string name="gemini_settings_title">Gemini 助手</string>
     <string name="gemini_settings_enable">让 Gemini 回答 myCar 无法处理的问题</string>
+        <string name="gemini_settings_share_notifications">将通知发送给 AI</string>
+    <string name="gemini_settings_share_notifications_note">仅在你询问消息或点击 AI 摘要时发送。</string>
     <string name="gemini_settings_api_key">Gemini API 密钥</string>
     <string name="gemini_settings_api_key_placeholder">粘贴您的密钥</string>
     <string name="gemini_settings_model">模型</string>

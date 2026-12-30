@@ -481,6 +481,75 @@ enum class GeminiVoiceMode(val id: String) {
 }
 
 /**
+ * Pure-JVM policy deciding which live car context fields are sent to Gemini for a given utterance.
+ * Keeps data sharing minimal and prevents notification text from lingering in conversation history.
+ */
+object GeminiContextPolicy {
+    data class Selection(
+        val includeNotifications: Boolean,
+        val includeLocation: Boolean,
+        val includeAppsAndSites: Boolean,
+    )
+
+    private val MARKS = Regex("\\p{Mn}+")
+
+    private val NOTIFICATION_KEYWORDS = listOf(
+        "tin nhan", "thong bao", "ai nhan", "doc tin", "co tin", "tra loi tin", "zalo", "messenger",
+        "whatsapp", "telegram", "viber", "sms", "mail", "email", "inbox", "hop thu",
+        "message", "messages", "notification", "notifications", "texted", "who texted", "unread",
+        "read my", "reply to", "missed call", "cuoc goi nho",
+    )
+
+    private val LOCATION_KEYWORDS = listOf(
+        "gan day", "o dau", "tai day", "chi duong", "dan duong", "duong di", "bao xa", "toi day",
+        "tram xang", "cua hang", "quan an", "nha hang", "cafe", "ca phe", "benh vien", "nha thuoc",
+        "bai do", "atm", "ngan hang", "khach san", "san bay", "toa do", "vi tri", "dia chi",
+        "thanh pho nao", "tinh nao", "quan nao", "phuong nao", "thoi tiet", "troi co mua",
+        "nearby", "near me", "around here", "where am i", "where is", "navigate", "directions",
+        "how far", "route to", "take me to", "gas station", "fuel", "restaurant", "coffee",
+        "hospital", "pharmacy", "parking", "hotel", "airport", "location", "address", "weather",
+        "gps", "coordinates",
+    )
+
+    private val APP_OR_SITE_KEYWORDS = listOf(
+        "mo ", "bat ", "chay ", "khoi dong", "phat ", "nghe ", "xem ", "tim video", "youtube",
+        "open ", "launch ", "start ", "play ", "listen ", "watch ", "put on ", "switch to ",
+        "browser", "cinema", "webmusic", "zing", "nhaccuatui", "spotify", "netflix", "shizuku",
+    )
+
+    fun mentionsNotifications(heard: String): Boolean {
+        val f = fold(heard)
+        return NOTIFICATION_KEYWORDS.any { it in f }
+    }
+
+    fun needsLocation(heard: String): Boolean {
+        val f = fold(heard)
+        return LOCATION_KEYWORDS.any { it in f }
+    }
+
+    fun needsAppsOrSites(heard: String): Boolean {
+        val f = " ${fold(heard)} "
+        return APP_OR_SITE_KEYWORDS.any { key ->
+            if (key.endsWith(" ")) f.contains(" $key") else key in f
+        }
+    }
+
+    fun select(heard: String, shareNotifications: Boolean): Selection = Selection(
+        includeNotifications = shareNotifications && mentionsNotifications(heard),
+        includeLocation = needsLocation(heard),
+        includeAppsAndSites = needsAppsOrSites(heard),
+    )
+
+    fun shouldKeepInHistory(heard: String): Boolean = !mentionsNotifications(heard)
+
+    internal fun fold(raw: String): String =
+        Normalizer.normalize(raw.lowercase(Locale.ROOT).trim(), Normalizer.Form.NFD)
+            .replace(MARKS, "")
+            .replace('đ', 'd')
+            .replace('Đ', 'd')
+}
+
+/**
  * Direct Gemini AI voice assistant brain for MyCar: automatically discovers modern models from
  * the user's Google AI Studio key, enables Google Search grounding for live queries, dispatches
  * rich car/media/browser/Cinema/Shizuku actions, and optionally synthesizes Gemini TTS audio
@@ -505,6 +574,7 @@ object GeminiBrain {
     const val MODEL_AUTO = "auto"
 
     private const val KEY_ENABLED = "gemini_assistant_enabled"
+    private const val KEY_SHARE_NOTIFICATIONS = "gemini_share_notifications"
     private const val KEY_API_KEY = "gemini_api_key"
     private const val KEY_MODEL_CHOICE = "gemini_model_choice"
     private const val KEY_VOICE_MODE = "gemini_voice_mode"
@@ -538,6 +608,9 @@ object GeminiBrain {
 
     private val _enabled = MutableStateFlow(true)
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
+
+    private val _shareNotifications = MutableStateFlow(false)
+    val shareNotifications: StateFlow<Boolean> = _shareNotifications.asStateFlow()
 
     private val _apiKey = MutableStateFlow("")
     val apiKey: StateFlow<String> = _apiKey.asStateFlow()
@@ -593,6 +666,7 @@ object GeminiBrain {
     fun init(context: Context) {
         val ctx = context.applicationContext.also { app = it }
         _enabled.value = AppSettings.getString(ctx, KEY_ENABLED, "true") != "false"
+        _shareNotifications.value = AppSettings.getString(ctx, KEY_SHARE_NOTIFICATIONS, "false") == "true"
         _apiKey.value = AppSettings.getString(ctx, KEY_API_KEY, "").trim()
         val rawModel = AppSettings.getString(ctx, KEY_MODEL_CHOICE, MODEL_AUTO).trim()
         val validModel = if (rawModel.isBlank() || (rawModel != MODEL_AUTO && GeminiResponseParser.sanitizeModelIds(listOf(rawModel)).isEmpty())) {
@@ -621,6 +695,11 @@ object GeminiBrain {
     fun setEnabled(context: Context, on: Boolean) {
         _enabled.value = on
         AppSettings.putString(context.applicationContext, KEY_ENABLED, on.toString())
+    }
+
+    fun setShareNotifications(context: Context, on: Boolean) {
+        _shareNotifications.value = on
+        AppSettings.putString(context.applicationContext, KEY_SHARE_NOTIFICATIONS, on.toString())
     }
 
     fun setApiKey(context: Context, key: String) {
@@ -665,7 +744,7 @@ object GeminiBrain {
                         val detail = GeminiResponseParser.extractApiErrorMessage(raw).orEmpty()
                         val msg = "HTTP ${response.code}${if (detail.isNotBlank()) ": $detail" else ""}"
                         _lastError.value = msg
-                        MyCarLog.w("gemini: models list $msg")
+                        MyCarLog.w("gemini: models list HTTP ${response.code}")
                         return@withContext false
                     }
                     val chatModels = GeminiResponseParser.sanitizeModelIds(GeminiResponseParser.parseModelsList(raw))
@@ -687,9 +766,9 @@ object GeminiBrain {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val msg = e.message?.take(140) ?: e.javaClass.simpleName
+            val msg = e.javaClass.simpleName
             _lastError.value = msg
-            MyCarLog.w("gemini: failed to refresh models: $msg")
+            MyCarLog.w("gemini: failed to refresh models ($msg)")
             false
         } finally {
             _loadingModels.value = false
@@ -726,7 +805,7 @@ object GeminiBrain {
             } else {
                 "What is today's date? Reply in one short sentence."
             }
-            val systemPrompt = buildSystemPrompt(appCtx, testPrompt)
+            val systemPrompt = buildSystemPrompt(appCtx, testPrompt, includeContext = false)
             var lastErr = modelErr.ifBlank { "No response" }
             for (candidate in candidates) {
                 val outcome = callCandidate(key, candidate, systemPrompt, testPrompt, withSearchTool = true)
@@ -900,7 +979,7 @@ object GeminiBrain {
                         val detail = GeminiResponseParser.extractApiErrorMessage(raw).orEmpty()
                         val msg = "HTTP $code${if (detail.isNotBlank()) ": $detail" else ""}"
                         _lastError.value = msg
-                        MyCarLog.w("gemini: $candidate (search=$withSearchTool) $msg")
+                        MyCarLog.w("gemini: $candidate (search=$withSearchTool) HTTP $code")
                         return@withContext CallHttpError(code, detail)
                     }
                     val parsed = GeminiResponseParser.parseApiEnvelope(raw)
@@ -916,14 +995,15 @@ object GeminiBrain {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val msg = e.message?.take(140) ?: e.javaClass.simpleName
+            val msg = e.javaClass.simpleName
             _lastError.value = msg
-            MyCarLog.w("gemini: $candidate request failed: $msg")
+            MyCarLog.w("gemini: $candidate request failed ($msg)")
             NETWORK_ERROR
         }
     }
 
-    internal fun isReadyForSummary(): Boolean = _enabled.value && _apiKey.value.isNotBlank()
+    internal fun isReadyForSummary(): Boolean =
+        _enabled.value && _shareNotifications.value && _apiKey.value.isNotBlank()
 
     internal suspend fun summarizeNotification(
         context: Context,
@@ -931,7 +1011,7 @@ object GeminiBrain {
         text: String,
     ): String? {
         val key = _apiKey.value
-        if (!_enabled.value || key.isBlank() || text.isBlank()) return null
+        if (!_enabled.value || !_shareNotifications.value || key.isBlank() || text.isBlank()) return null
         val appCtx = context.applicationContext
         val chosen = _model.value
         val isAuto = chosen == MODEL_AUTO
@@ -985,7 +1065,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                MyCarLog.w("gemini-summary: $candidate failed: ${e.message}")
+                MyCarLog.w("gemini-summary: $candidate failed (${e.javaClass.simpleName})")
                 null
             }
             if (!summary.isNullOrBlank()) {
@@ -1038,7 +1118,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                MyCarLog.w("gemini-tts: $ttsModel failed: ${e.message}")
+                MyCarLog.w("gemini-tts: $ttsModel failed (${e.javaClass.simpleName})")
                 null
             }
             if (audio != null) return audio
@@ -1297,18 +1377,28 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
         }
     }
 
-    private fun buildSystemPrompt(context: Context, heard: String): String {
-        val ctxBlock = buildContextBlock(context)
+    private fun buildSystemPrompt(
+        context: Context,
+        heard: String,
+        includeContext: Boolean = true,
+    ): String {
+        val ctxBlock = if (includeContext) {
+            buildContextBlock(context, GeminiContextPolicy.select(heard, _shareNotifications.value))
+        } else {
+            ""
+        }
         val effectiveLang = if (TtsLocaleHelper.looksVietnamese(heard)) {
             VoiceLanguage.VI
         } else {
             VoiceLanguages.current(context).takeIf { it != VoiceLanguage.EN } ?: AssistantLanguage.language
         }
         val lang = effectiveLang.code
-        return """
+        return buildString {
+            append(
+                """
 You are MyCar's concise in-car voice assistant.
 Always reply in language "$lang". Always reply in natural Vietnamese ("vi") when language is "vi" or the driver spoke Vietnamese; never reply in Chinese unless the driver explicitly spoke Chinese.
-Use Google Search whenever the driver asks for real-time facts, news, prices, weather forecasts, or nearby places/addresses (using the car's GPS coordinates when relevant).
+Use Google Search whenever the driver asks for real-time facts, news, prices, weather forecasts, or nearby places/addresses (using the car's GPS coordinates when provided).
 Keep "speech" short (1-3 spoken sentences, no markdown, friendly for driving).
 Output ONLY a single raw JSON object (no markdown fences, no extra prose):
 {"speech":"concise spoken reply","action":"none|navigate|play_media|search_video|search_web|pause_media|resume_media|next_track|previous_track|open_app|call|stop_navigation","target":"query/place/song/url/app/contact or empty"}
@@ -1320,29 +1410,37 @@ Action rules:
 - "open_app": driver wants to open an app or car screen ("target" = app or screen name).
 - "call": driver wants to call a contact or phone number ("target" = contact name or number).
 - "pause_media" / "resume_media" / "next_track" / "previous_track" / "stop_navigation": transport and route controls.
-
-Live car context:
-$ctxBlock
-        """.trimIndent()
+                """.trimIndent(),
+            )
+            if (ctxBlock.isNotBlank()) {
+                append("\n\nLive car context:\n")
+                append(ctxBlock.trimEnd())
+            }
+        }
     }
 
-    private fun buildContextBlock(context: Context): String = buildString {
+    private fun buildContextBlock(
+        context: Context,
+        selection: GeminiContextPolicy.Selection,
+    ): String = buildString {
         val sdf = SimpleDateFormat("EEEE, yyyy-MM-dd HH:mm", Locale.US)
         appendLine("Time: ${sdf.format(Date())}")
         val lunar = runCatching { LunarCalendar.today() }.getOrNull()
         if (lunar != null) {
             appendLine("VN Lunar date: ${lunar.day}/${lunar.month}${if (lunar.leap) " (leap)" else ""}")
         }
-        val hasLoc = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (hasLoc) {
-            val lm = context.getSystemService(LocationManager::class.java)
-            val loc = runCatching {
-                lm?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-                    ?: lm?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-            }.getOrNull()
-            if (loc != null) {
-                appendLine(String.format(Locale.US, "GPS: %.5f, %.5f", loc.latitude, loc.longitude))
+        if (selection.includeLocation) {
+            val hasLoc = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            if (hasLoc) {
+                val lm = context.getSystemService(LocationManager::class.java)
+                val loc = runCatching {
+                    lm?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                        ?: lm?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                }.getOrNull()
+                if (loc != null) {
+                    appendLine(String.format(Locale.US, "GPS: %.5f, %.5f", loc.latitude, loc.longitude))
+                }
             }
         }
         val vm = VmFeedReceiver.state.value
@@ -1353,38 +1451,42 @@ $ctxBlock
         if (now != null && now.title.isNotBlank()) {
             appendLine("Now playing: ${now.title} - ${now.artist} (${if (now.playing) "playing" else "paused"})")
         }
-        appendLine("Car screens: Home, Apps, Dashboard, Settings, Phone, Browser, Cinema, Weather, Media, ScreenSharing")
-        val webMusicNames = WebMusic.enabled().map { it.name }
-        if (webMusicNames.isNotEmpty()) {
-            appendLine("Enabled WebMusic: ${webMusicNames.joinToString(", ")}")
-        }
-        val cinemaNames = Cinema.sites.value.take(8).map { it.name }
-        if (cinemaNames.isNotEmpty()) {
-            appendLine("Cinema sites: ${cinemaNames.joinToString(", ")}")
-        }
-        val shizukuPkgs = ShizukuHelper.selectedApps.value
-        if (shizukuPkgs.isNotEmpty()) {
-            val pm = context.packageManager
-            val labels = shizukuPkgs.take(12).mapNotNull { pkg ->
-                runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+        if (selection.includeAppsAndSites) {
+            appendLine("Car screens: Home, Apps, Dashboard, Settings, Phone, Browser, Cinema, Weather, Media, ScreenSharing")
+            val webMusicNames = WebMusic.enabled().map { it.name }
+            if (webMusicNames.isNotEmpty()) {
+                appendLine("Enabled WebMusic: ${webMusicNames.joinToString(", ")}")
             }
-            if (labels.isNotEmpty()) appendLine("Shizuku apps: ${labels.joinToString(", ")}")
-        }
-        val recentNotifs = CarNotifications.history.value.take(8)
-        if (recentNotifs.isNotEmpty()) {
-            appendLine("Recent notifications (newest first):")
-            recentNotifs.forEach { n ->
-                val body = if (n.lines.isNotEmpty()) {
-                    n.lines.takeLast(3).joinToString(" | ") { line ->
-                        if (line.sender != null) "${line.sender}: ${line.text}" else line.text
-                    }
-                } else {
-                    n.text
+            val cinemaNames = Cinema.sites.value.take(8).map { it.name }
+            if (cinemaNames.isNotEmpty()) {
+                appendLine("Cinema sites: ${cinemaNames.joinToString(", ")}")
+            }
+            val shizukuPkgs = ShizukuHelper.selectedApps.value
+            if (shizukuPkgs.isNotEmpty()) {
+                val pm = context.packageManager
+                val labels = shizukuPkgs.take(12).mapNotNull { pkg ->
+                    runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
                 }
-                appendLine("- [${n.appLabel}] ${n.title}: $body")
+                if (labels.isNotEmpty()) appendLine("Shizuku apps: ${labels.joinToString(", ")}")
             }
-        } else {
-            appendLine("Recent notifications: none")
+        }
+        if (selection.includeNotifications) {
+            val recentNotifs = CarNotifications.history.value.take(8)
+            if (recentNotifs.isNotEmpty()) {
+                appendLine("Recent notifications (newest first):")
+                recentNotifs.forEach { n ->
+                    val body = if (n.lines.isNotEmpty()) {
+                        n.lines.takeLast(3).joinToString(" | ") { line ->
+                            if (line.sender != null) "${line.sender}: ${line.text}" else line.text
+                        }
+                    } else {
+                        n.text
+                    }
+                    appendLine("- [${n.appLabel}] ${n.title}: $body")
+                }
+            } else {
+                appendLine("Recent notifications: none")
+            }
         }
     }
 
