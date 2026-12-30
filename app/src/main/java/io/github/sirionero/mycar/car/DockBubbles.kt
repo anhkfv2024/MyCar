@@ -1,6 +1,7 @@
 package io.github.sirionero.mycar.car
 
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -10,7 +11,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,11 +28,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -165,6 +174,13 @@ internal fun DockBubbles(navigator: CarNavigator) {
     val spots = BubbleSetting.spots
     val gathered = navigator.current != CarScreen.Home
     val introFrom = RogerIntro.from
+    var bubblesExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(bubblesExpanded, gathered) {
+        if (bubblesExpanded && !gathered) {
+            delay(6_000L)
+            bubblesExpanded = false
+        }
+    }
     CompositionLocalProvider(LocalDockPlace provides DockPlace.BUBBLES) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val areaW = maxWidth.value
@@ -192,30 +208,63 @@ internal fun DockBubbles(navigator: CarNavigator) {
             } else {
                 null
             }
+            val bubblesVisible = gathered || bubblesExpanded || intro != null
 
             PackBubble(pack.box, gathered)
             intro?.let { RogerIntroBackdrop(it) }
             val others: (String) -> List<BubblePlaces.Box> = { id -> scattered.filterKeys { it != id }.values.toList() }
-            order.forEachIndexed { i, id ->
-                val box = shown[id] ?: return@forEachIndexed
-                val slot = middle.firstOrNull { it.key == id }
-                key(id) {
-                    DockBubble(
-                        id, box, areaW, areaH, others,
-                        pill = id == CLOCK || slot?.wide == true,
-                        // The clock, the next turn, the microphone and the grid have no picture of their own to fill it.
-                        plain = id == CLOCK || id == MIC || id == GRID || slot?.wide == true,
-                        gathered = gathered,
-                        order = i,
-                        intro = intro,
-                    ) {
-                        when {
-                            id == CLOCK -> DockClock(navigator)
-                            id == JOLLY -> DockJolly(navigator, dock.entries, dock.running, dock.frame)
-                            id == MIC -> DockAssistant()
-                            id == GRID -> DockGridButton(navigator)
-                            else -> slot?.content?.invoke()
+            AnimatedVisibility(
+                visible = bubblesVisible,
+                modifier = Modifier.fillMaxSize(),
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(180)),
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    order.forEachIndexed { i, id ->
+                        val box = shown[id] ?: return@forEachIndexed
+                        val slot = middle.firstOrNull { it.key == id }
+                        key(id) {
+                            DockBubble(
+                                id, box, areaW, areaH, others,
+                                pill = id == CLOCK || slot?.wide == true,
+                                // The clock, the next turn, the microphone and the grid have no picture of their own to fill it.
+                                plain = id == CLOCK || id == MIC || id == GRID || slot?.wide == true,
+                                gathered = gathered,
+                                order = i,
+                                intro = intro,
+                            ) {
+                                when {
+                                    id == CLOCK -> DockClock(navigator)
+                                    id == JOLLY -> DockJolly(navigator, dock.entries, dock.running, dock.frame)
+                                    id == MIC -> DockAssistant()
+                                    id == GRID -> DockGridButton(navigator)
+                                    else -> slot?.content?.invoke()
+                                }
+                            }
                         }
+                    }
+                }
+            }
+            if (!gathered && intro == null) {
+                Surface(
+                    shape = RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp),
+                    color = Color.Black.copy(alpha = if (bubblesExpanded) 0.68f else 0.42f),
+                    contentColor = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .clickable { bubblesExpanded = !bubblesExpanded },
+                ) {
+                    Box(
+                        Modifier.width(20.dp).height(44.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            if (bubblesExpanded) Icons.AutoMirrored.Filled.KeyboardArrowLeft
+                            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.88f),
+                            modifier = Modifier.size(16.dp),
+                        )
                     }
                 }
             }
