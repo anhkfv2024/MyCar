@@ -34,6 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -175,8 +177,13 @@ internal fun DockBubbles(navigator: CarNavigator) {
     val gathered = navigator.current != CarScreen.Home
     val introFrom = RogerIntro.from
     var bubblesExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(navigator.current) {
+        if (navigator.current != CarScreen.Home) {
+            bubblesExpanded = false
+        }
+    }
     LaunchedEffect(bubblesExpanded, gathered) {
-        if (bubblesExpanded && !gathered) {
+        if (bubblesExpanded) {
             delay(6_000L)
             bubblesExpanded = false
         }
@@ -208,9 +215,9 @@ internal fun DockBubbles(navigator: CarNavigator) {
             } else {
                 null
             }
-            val bubblesVisible = gathered || bubblesExpanded || intro != null
+            val bubblesVisible = bubblesExpanded || intro != null
 
-            PackBubble(pack.box, gathered)
+            PackBubble(pack.box, gathered && bubblesVisible)
             intro?.let { RogerIntroBackdrop(it) }
             val others: (String) -> List<BubblePlaces.Box> = { id -> scattered.filterKeys { it != id }.values.toList() }
             AnimatedVisibility(
@@ -245,26 +252,57 @@ internal fun DockBubbles(navigator: CarNavigator) {
                     }
                 }
             }
-            if (!gathered && intro == null) {
-                Surface(
-                    shape = RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp),
-                    color = Color.Black.copy(alpha = if (bubblesExpanded) 0.68f else 0.42f),
-                    contentColor = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .clickable { bubblesExpanded = !bubblesExpanded },
-                ) {
-                    Box(
-                        Modifier.width(20.dp).height(44.dp),
-                        contentAlignment = Alignment.Center,
+            if (intro == null) {
+                if (gathered) {
+                    val bottomOffset = if (bubblesExpanded) (areaH - pack.box.y + 4f).coerceAtLeast(0f).dp else 0.dp
+                    Surface(
+                        shape = RoundedCornerShape(
+                            topStart = 14.dp,
+                            topEnd = 14.dp,
+                            bottomStart = if (bubblesExpanded) 14.dp else 0.dp,
+                            bottomEnd = if (bubblesExpanded) 14.dp else 0.dp,
+                        ),
+                        color = Color.Black.copy(alpha = if (bubblesExpanded) 0.68f else 0.42f),
+                        contentColor = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = bottomOffset)
+                            .clickable { bubblesExpanded = !bubblesExpanded },
                     ) {
-                        Icon(
-                            if (bubblesExpanded) Icons.AutoMirrored.Filled.KeyboardArrowLeft
-                            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.88f),
-                            modifier = Modifier.size(16.dp),
-                        )
+                        Box(
+                            Modifier.width(52.dp).height(20.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (bubblesExpanded) Icons.Filled.KeyboardArrowDown
+                                else Icons.Filled.KeyboardArrowUp,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.88f),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp),
+                        color = Color.Black.copy(alpha = if (bubblesExpanded) 0.68f else 0.42f),
+                        contentColor = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .clickable { bubblesExpanded = !bubblesExpanded },
+                    ) {
+                        Box(
+                            Modifier.width(20.dp).height(44.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (bubblesExpanded) Icons.AutoMirrored.Filled.KeyboardArrowLeft
+                                else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.88f),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                     }
                 }
             }

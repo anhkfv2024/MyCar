@@ -373,12 +373,10 @@ fun CarUi() {
                     // As bubbles there's no bar: the screen has all of it, and the bubbles float over it.
                     if (dockPlace.bar) CarDock(navigator)
                 }) {
-                    // As bubbles (Roger) there's no bar and no strip: on Home they float over the map, its apps'
-                    // cards and buttons, the player and the pages, and move none of them (each app keeping clear of
-                    // them would make a bar of its own again); off Home they gather in one maxi bubble across the
-                    // foot, which the screen keeps clear of.
-                    val bubbles = !dockPlace.bar
-                    val packFoot = if (bubbles) BubblePackFoot else 0.dp
+                    // As bubbles (Roger) there's no bar and no strip: on Home they float over the map and
+                    // auto-hide behind a small side handle; off Home they auto-hide behind a small bottom
+                    // handle and open as a floating maxi bubble on tap so apps get the full screen height.
+                    val packFoot = 0.dp
                     Box(Modifier.fillMaxSize()) {
                         // Home never leaves the composition; other screens cover it. Dropping it
                         // would tear down the map's surface, and coming back would then show black
