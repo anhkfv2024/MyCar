@@ -609,16 +609,8 @@ private fun AppPart(entry: Entry, app: TemplateApp, runs: Boolean, onHold: () ->
                 Text(stringResource(R.string.car_home_open_app, app.label))
             }
         } else {
-            CarAppStage(CarServices.browse, status, frame, endLabel = null, onDisconnect = {})
+            CarAppStage(CarServices.browse, status, frame, embedded = true, endLabel = null, onDisconnect = {})
         }
-        // The app's bar, held, changes the page; everything under it is the app's own.
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(CHROME_BAR)
-                .combinedClickable(onClick = {}, onLongClick = onHold),
-        )
     }
 }
 
