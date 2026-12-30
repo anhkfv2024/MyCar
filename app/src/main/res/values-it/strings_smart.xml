@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Incolla prima la tua chiave API Gemini.</string>
     <string name="gemini_assistant_not_selected">Sopra è selezionato un assistente esterno. Scegli myCar perché il microfono usi Gemini.</string>
     <string name="car_map_search_hint">Cerca destinazione…</string>
+    <string name="assistant_quick_questions_title">Domande rapide</string>
+    <string name="assistant_quick_questions_footer">Mostrate come pulsanti rapidi quando tocchi il microfono.</string>
+    <string name="assistant_quick_questions_add_hint">Nuova domanda</string>
+    <string name="assistant_quick_questions_add">Aggiungi</string>
+    <string name="assistant_quick_questions_remove">Rimuovi</string>
+    <string name="assistant_quick_questions_reset">Ripristina</string>
 </resources>

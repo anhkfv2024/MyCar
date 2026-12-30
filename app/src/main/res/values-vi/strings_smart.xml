@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Hãy dán khóa API Gemini trước.</string>
     <string name="gemini_assistant_not_selected">Mục trên đang chọn trợ lý ngoài. Hãy chọn myCar ở trên để nút mic trên xe dùng Gemini.</string>
     <string name="car_map_search_hint">Tìm địa điểm…</string>
+    <string name="assistant_quick_questions_title">Câu hỏi nhanh</string>
+    <string name="assistant_quick_questions_footer">Hiện thành nút bấm nhanh mỗi khi bạn bấm micro.</string>
+    <string name="assistant_quick_questions_add_hint">Câu hỏi mới</string>
+    <string name="assistant_quick_questions_add">Thêm</string>
+    <string name="assistant_quick_questions_remove">Xóa</string>
+    <string name="assistant_quick_questions_reset">Khôi phục mặc định</string>
 </resources>

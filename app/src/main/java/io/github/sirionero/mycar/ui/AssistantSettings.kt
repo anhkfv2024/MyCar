@@ -36,6 +36,9 @@ import io.github.sirionero.mycar.car.CarSettings
 import io.github.sirionero.mycar.car.GeminiBrain
 import io.github.sirionero.mycar.car.GeminiVoiceMode
 import io.github.sirionero.mycar.car.PhoneAssistants
+import io.github.sirionero.mycar.car.QuickQuestions
+import io.github.sirionero.mycar.speech.VoiceLanguage
+import io.github.sirionero.mycar.speech.VoiceLanguages
 import kotlinx.coroutines.launch
 
 /**
@@ -64,6 +67,7 @@ internal fun AssistantSection() {
             stringResource(R.string.car_settings_system_speech_note),
         ) { CarSettings.setSystemSpeech(it) }
     }
+    QuickQuestionsSection()
     GeminiAssistantSection()
 }
 
@@ -241,4 +245,67 @@ private fun AssistantRow(id: String, label: String, current: String) {
         Modifier.selectable(id == current, role = Role.RadioButton) { AssistantChoice.set(id) },
         trailing = { RadioButton(selected = id == current, onClick = null) },
     )
+}
+
+@Composable
+private fun QuickQuestionsSection() {
+    val context = LocalContext.current
+    val saved by QuickQuestions.questions.collectAsState()
+    val isVi = VoiceLanguages.current(context) == VoiceLanguage.VI
+    val items = QuickQuestions.effective(saved, isVi)
+    var draft by remember { mutableStateOf("") }
+
+    SettingsSection(
+        stringResource(R.string.assistant_quick_questions_title),
+        footer = stringResource(R.string.assistant_quick_questions_footer),
+    ) {
+        items.forEachIndexed { index, q ->
+            if (index > 0) SettingsDivider()
+            SettingsRow(
+                q,
+                trailing = {
+                    TextButton(onClick = { QuickQuestions.remove(context, q) }) {
+                        Text(stringResource(R.string.assistant_quick_questions_remove))
+                    }
+                },
+            )
+        }
+        SettingsDivider()
+        OutlinedTextField(
+            value = draft,
+            onValueChange = { draft = it },
+            label = { Text(stringResource(R.string.assistant_quick_questions_add_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = {
+                if (draft.isNotBlank()) {
+                    QuickQuestions.add(context, draft)
+                    draft = ""
+                }
+            }),
+            trailingIcon = {
+                TextButton(
+                    onClick = {
+                        QuickQuestions.add(context, draft)
+                        draft = ""
+                    },
+                    enabled = draft.isNotBlank() && items.size < QuickQuestions.MAX_ITEMS,
+                ) {
+                    Text(stringResource(R.string.assistant_quick_questions_add))
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        if (saved.isNotEmpty()) {
+            SettingsDivider()
+            TextButton(
+                onClick = { QuickQuestions.resetDefaults(context) },
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) {
+                Text(stringResource(R.string.assistant_quick_questions_reset))
+            }
+        }
+    }
 }

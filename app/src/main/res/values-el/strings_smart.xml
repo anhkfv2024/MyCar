@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Επικολλήστε πρώτα το κλειδί API Gemini.</string>
     <string name="gemini_assistant_not_selected">Έχει επιλεγεί εξωτερικός βοηθός παραπάνω. Επιλέξτε myCar ώστε το μικρόφωνο να χρησιμοποιεί το Gemini.</string>
     <string name="car_map_search_hint">Αναζήτηση προορισμού…</string>
+    <string name="assistant_quick_questions_title">Γρήγορες ερωτήσεις</string>
+    <string name="assistant_quick_questions_footer">Εμφανίζονται ως κουμπιά γρήγορης επιλογής όταν πατάτε το μικρόφωνο.</string>
+    <string name="assistant_quick_questions_add_hint">Νέα ερώτηση</string>
+    <string name="assistant_quick_questions_add">Προσθήκη</string>
+    <string name="assistant_quick_questions_remove">Αφαίρεση</string>
+    <string name="assistant_quick_questions_reset">Επαναφορά</string>
 </resources>

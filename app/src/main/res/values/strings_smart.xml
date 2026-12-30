@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Paste your Gemini API key first.</string>
     <string name="gemini_assistant_not_selected">External assistant is selected above. Choose myCar above so the car mic uses Gemini.</string>
     <string name="car_map_search_hint">Search destination…</string>
+    <string name="assistant_quick_questions_title">Quick questions</string>
+    <string name="assistant_quick_questions_footer">Shown as quick-tap chips whenever you tap the mic.</string>
+    <string name="assistant_quick_questions_add_hint">New question</string>
+    <string name="assistant_quick_questions_add">Add</string>
+    <string name="assistant_quick_questions_remove">Remove</string>
+    <string name="assistant_quick_questions_reset">Reset defaults</string>
 </resources>

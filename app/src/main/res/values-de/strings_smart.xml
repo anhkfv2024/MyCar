@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Fügen Sie zuerst Ihren Gemini-API-Schlüssel ein.</string>
     <string name="gemini_assistant_not_selected">Oben ist ein externer Assistent gewählt. Wählen Sie oben myCar, damit das Mikrofon Gemini nutzt.</string>
     <string name="car_map_search_hint">Ziel suchen…</string>
+    <string name="assistant_quick_questions_title">Schnellfragen</string>
+    <string name="assistant_quick_questions_footer">Wird beim Tippen auf das Mikrofon als Schnellauswahl angezeigt.</string>
+    <string name="assistant_quick_questions_add_hint">Neue Frage</string>
+    <string name="assistant_quick_questions_add">Hinzufügen</string>
+    <string name="assistant_quick_questions_remove">Entfernen</string>
+    <string name="assistant_quick_questions_reset">Zurücksetzen</string>
 </resources>

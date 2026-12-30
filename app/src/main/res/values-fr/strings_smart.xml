@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Collez d\'abord votre clé API Gemini.</string>
     <string name="gemini_assistant_not_selected">Un assistant externe est sélectionné ci-dessus. Choisissez myCar pour que le micro utilise Gemini.</string>
     <string name="car_map_search_hint">Rechercher une destination…</string>
+    <string name="assistant_quick_questions_title">Questions rapides</string>
+    <string name="assistant_quick_questions_footer">Affichées en accès rapide lorsque vous touchez le micro.</string>
+    <string name="assistant_quick_questions_add_hint">Nouvelle question</string>
+    <string name="assistant_quick_questions_add">Ajouter</string>
+    <string name="assistant_quick_questions_remove">Supprimer</string>
+    <string name="assistant_quick_questions_reset">Réinitialiser</string>
 </resources>

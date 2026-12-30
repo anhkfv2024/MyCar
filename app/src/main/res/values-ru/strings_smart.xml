@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">Сначала вставьте API-ключ Gemini.</string>
     <string name="gemini_assistant_not_selected">Выше выбран внешний ассистент. Выберите myCar, чтобы микрофон использовал Gemini.</string>
     <string name="car_map_search_hint">Поиск места…</string>
+    <string name="assistant_quick_questions_title">Быстрые вопросы</string>
+    <string name="assistant_quick_questions_footer">Показываются кнопками быстрого выбора при нажатии на микрофон.</string>
+    <string name="assistant_quick_questions_add_hint">Новый вопрос</string>
+    <string name="assistant_quick_questions_add">Добавить</string>
+    <string name="assistant_quick_questions_remove">Удалить</string>
+    <string name="assistant_quick_questions_reset">Сбросить</string>
 </resources>

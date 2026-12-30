@@ -101,22 +101,33 @@ fun AssistantOverlay(modifier: Modifier = Modifier) {
             if (phase == CarAssistant.Phase.LISTENING && state.heard.isBlank()) {
                 val lang = io.github.sirionero.mycar.speech.VoiceLanguages.current(context)
                 val isVi = lang == io.github.sirionero.mycar.speech.VoiceLanguage.VI
-                val chips = listOf(
-                    R.string.assistant_chip_gas to if (isVi) "Tìm cây xăng gần nhất" else "Find the nearest gas station",
-                    R.string.assistant_chip_ev to if (isVi) "Tìm trạm sạc gần nhất" else "Find the nearest EV charger",
-                    R.string.assistant_chip_food to if (isVi) "Tìm quán ăn gần đây" else "Find nearby restaurants",
-                    R.string.assistant_chip_fuel_price to if (isVi) "Giá xăng hôm nay" else "Fuel prices today",
+                val savedQuestions by QuickQuestions.questions.collectAsState()
+                val items = QuickQuestions.effective(savedQuestions, isVi)
+                val knownLabels = mapOf(
+                    "Tìm cây xăng gần nhất" to R.string.assistant_chip_gas,
+                    "Find the nearest gas station" to R.string.assistant_chip_gas,
+                    "Tìm trạm sạc gần nhất" to R.string.assistant_chip_ev,
+                    "Find the nearest EV charger" to R.string.assistant_chip_ev,
+                    "Tìm quán ăn gần đây" to R.string.assistant_chip_food,
+                    "Find nearby restaurants" to R.string.assistant_chip_food,
+                    "Giá xăng hôm nay" to R.string.assistant_chip_fuel_price,
+                    "Fuel prices today" to R.string.assistant_chip_fuel_price,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    chips.forEach { (labelRes, query) ->
+                    items.forEach { query ->
+                        val labelRes = knownLabels[query]
                         GsButton(
                             onClick = { CarAssistant.runPhrase(query, lang) },
                             tone = GsTone.Tonal,
                         ) {
-                            Text(stringResource(labelRes), maxLines = 1)
+                            Text(
+                                text = if (labelRes != null) stringResource(labelRes) else query,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }

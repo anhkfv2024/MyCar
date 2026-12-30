@@ -38,4 +38,10 @@
     <string name="gemini_test_no_key">请先粘贴您的 Gemini API 密钥。</string>
     <string name="gemini_assistant_not_selected">上方已选择外部助手。请选择 myCar 以便车载麦克风使用 Gemini。</string>
     <string name="car_map_search_hint">搜索目的地…</string>
+    <string name="assistant_quick_questions_title">快捷提问</string>
+    <string name="assistant_quick_questions_footer">点击麦克风时显示为快捷按钮。</string>
+    <string name="assistant_quick_questions_add_hint">新问题</string>
+    <string name="assistant_quick_questions_add">添加</string>
+    <string name="assistant_quick_questions_remove">删除</string>
+    <string name="assistant_quick_questions_reset">恢复默认</string>
 </resources>
