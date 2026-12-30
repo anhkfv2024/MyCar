@@ -303,7 +303,18 @@ moving.
   Home Assistant - Claude, Gemini, ChatGPT, a model at home, or its own, which runs the house - also
   with the phone locked in your pocket.
   Speech turns into text on the phone, and nothing you say leaves it, except what goes to your
-  Home Assistant, as text, when it's set up. Prefer your own
+  Home Assistant, as text, when it's set up, or to Google Gemini when the built-in Gemini
+  assistant is enabled with your API key (Settings > Assistant). Turning Gemini off blocks all
+  automatic Gemini API calls (chat, notification summary, Gemini TTS voice, and automatic model
+  refresh) and hides the AI summary button; only manual "Test Gemini connection" and "Refresh
+  model list" buttons remain callable. When Gemini is enabled, each request sends the question
+  text, current date/time (plus Vietnamese lunar date, fresh speed/limit, and now-playing track
+  if available), and only the extra context needed: recent notifications only when **Send
+  notifications to AI** (off by default) is turned on *and* the question asks about messages;
+  GPS coordinates only when the question needs location; and enabled app/site names only for
+  open/play commands. Turns mentioning notifications are not kept in follow-up history. Answers
+  are not cached, search online with a 10-second total timeout, warn when information has not
+  been verified online, and logs omit API keys, GPS, spoken text, and message content. Prefer your own
   assistant? Choose the phone's — Gemini, Google, Claude, and the rest — and myCar wakes it
   the way the swipe up from a bottom corner of the phone does, rather than in a typed chat.
   With the phone locked, myCar lights it and asks you to unlock it, and the assistant starts
