@@ -1,16 +1,18 @@
-# myCar v1.2.24
+# myCar v1.2.25
 
-Sửa lỗi **`InterruptedIOException` (timeout)** khi bấm **Kiểm tra kết nối Gemini** trên mạng di động (4G/5G), và nới thời gian chờ thực tế hơn cho **Google Search grounding**.
+Ngăn **Gemini** trả dữ liệu cũ khi hỏi **giá xăng, giá vàng, tỷ giá, thời tiết, tin tức hôm nay** bằng cách ép tìm kiếm trực tuyến (`google_search`) trên tất cả các model trước khi kết luận.
 
 ## Thay đổi chính
-- **Tăng timeout Gemini (`GeminiBrain.kt`):**
-  - Tổng thời gian chờ cho `ask()` tăng từ **10s → 20s** (`TOTAL_ASK_TIMEOUT_MS = 20_000L`).
-  - Thời gian chờ cho nút **Kiểm tra kết nối Gemini** tách riêng và tăng lên **30s** (`TEST_TIMEOUT_MS = 30_000L`).
-  - `MODEL_FETCH_TIMEOUT_S` khôi phục về **8s**.
-- **Kiểm tra mạng & thông báo lỗi rõ ràng (`GeminiBrain.kt`):**
-  - Kiểm tra mạng ngay đầu `testConnection()` (báo ngay nếu mất mạng).
-  - Chuyển `InterruptedIOException` / `UnknownHostException` / `ConnectException` sang thông báo tiếng Việt dễ hiểu thay vì hiện tên class Java thô.
-  - Cập nhật `README.md` cho khớp timeout 20 giây.
+- **Ép tra Google Search cho câu hỏi thời gian thực (`GeminiBrain.kt`):**
+  - Thêm `GeminiContextPolicy.isLiveQuery()` để nhận diện câu hỏi giá xăng, giá vàng, tỷ giá, chứng khoán, thời tiết, tin tức, *hôm nay*…
+  - Thử **tất cả các model với `google_search = true` trước**. Nếu model đầu trả lời mà không có `groundingMetadata` hoặc gặp HTTP 400/429, tiếp tục thử model khác thay vì rớt ngay về trí nhớ cũ.
+  - Với câu hỏi live, **không fallback sang `withSearchTool = false`**; nếu hết hạn mức `google_search` (HTTP 429) sẽ báo rõ *không trả dữ liệu cũ*.
+- **Prompt & nhiệt độ chính xác hơn (`GeminiBrain.kt`):**
+  - Luôn ghi rõ ngày hôm nay (`Today's date is yyyy-MM-dd`) trong system prompt, yêu cầu kèm ngày cập nhật / kỳ điều hành và cấm dùng giá cũ trong bộ nhớ huấn luyện.
+  - Hạ `temperature` xuống `0.1` khi có `google_search`.
+  - Không gửi và không lưu `history` cho câu hỏi live để tránh kéo số cũ sang lượt hỏi sau.
+- **Unit test (`GeminiPolicyAndSwitchTest.kt`):**
+  - Bổ sung test nhận diện `isLiveQuery()` và loại câu hỏi live khỏi `history`.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.23` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.24` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
