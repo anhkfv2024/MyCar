@@ -369,10 +369,10 @@ private fun DriverPage(
             modifier,
         )
     }
-    val bottomClearance = if (reserveBottom && !edgeToEdge) DotSize + 2.dp else 0.dp
+    val bottomClearance = 0.dp
     Column(Modifier.fillMaxSize()) {
-        // The parts are panels raised off the wallpaper (see Panels.kt), the same gap round them as between them.
-        // Reserve only the slim PageDots height at the bottom so YouTube's bottom tabs stay clear while keeping near full height.
+        // The parts are panels raised off the wallpaper (see Panels.kt).
+        // PageDots auto-hides after a few seconds so driver pages fill the full screen height.
         BoxWithConstraints(
             Modifier
                 .weight(1f)
@@ -381,7 +381,7 @@ private fun DriverPage(
                     if (edgeToEdge) {
                         Modifier
                     } else {
-                        Modifier.padding(start = PageGap, top = PageGap, end = PageGap, bottom = bottomClearance)
+                        Modifier.padding(start = PageGap, top = PageGap, end = PageGap, bottom = PageGap + bottomClearance)
                     },
                 ),
         ) {
@@ -1030,8 +1030,16 @@ private fun PageDots(pages: List<HomePage>, current: Int, onPage: (Int) -> Unit,
     val onMap = pages.getOrNull(current)?.layout == PageLayout.MAP
     val wake = LocalMapControlsWake.current
     val keyboardOpen by CarKeyboardVisibility.state
+    var showOnDriverPage by remember(current) { mutableStateOf(true) }
+    LaunchedEffect(current, onMap) {
+        if (!onMap) {
+            showOnDriverPage = true
+            delay(3_000L)
+            showOnDriverPage = false
+        }
+    }
     AnimatedVisibility(
-        visible = !keyboardOpen && (!onMap || wake.awake),
+        visible = !keyboardOpen && (if (onMap) wake.awake else showOnDriverPage),
         modifier = modifier,
         enter = fadeIn(tween(DotsFadeMs)),
         exit = fadeOut(tween(DotsFadeMs)),
