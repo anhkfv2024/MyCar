@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.SystemClock
 import io.github.sirionero.mycar.AppSettings
@@ -580,11 +582,13 @@ object GeminiBrain {
     private const val KEY_VOICE_MODE = "gemini_voice_mode"
     private const val KEY_CACHED_MODELS = "gemini_cached_models"
     private const val KEY_CACHED_TTS_MODELS = "gemini_cached_tts_models"
+    private const val KEY_LAST_WORKING_MODEL = "gemini_last_working_model"
 
     private const val FOLLOW_ON_MS = 5 * 60_000L
     private const val MAX_HISTORY_TURNS = 6
-    private const val TIMEOUT_S = 22L
-    private const val MODEL_FETCH_TIMEOUT_S = 8L
+    private const val TOTAL_ASK_TIMEOUT_MS = 10_000L
+    private const val TIMEOUT_S = 10L
+    private const val MODEL_FETCH_TIMEOUT_S = 6L
     private const val TTS_TIMEOUT_S = 8L
     private const val GEMINI_TTS_VOICE = "Kore"
     private const val MEDIA_CONNECT_WAIT_MS = 2_500L
@@ -643,8 +647,8 @@ object GeminiBrain {
     val ready: Boolean get() = _enabled.value && _apiKey.value.isNotBlank()
 
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(8L, TimeUnit.SECONDS)
-        .readTimeout(20L, TimeUnit.SECONDS)
+        .connectTimeout(5L, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
         .callTimeout(TIMEOUT_S, TimeUnit.SECONDS)
         .build()
 
@@ -668,6 +672,9 @@ object GeminiBrain {
         _enabled.value = AppSettings.getString(ctx, KEY_ENABLED, "true") != "false"
         _shareNotifications.value = AppSettings.getString(ctx, KEY_SHARE_NOTIFICATIONS, "false") == "true"
         _apiKey.value = AppSettings.getString(ctx, KEY_API_KEY, "").trim()
+        lastWorkingAutoModel = AppSettings.getString(ctx, KEY_LAST_WORKING_MODEL, "")
+            .trim()
+            .takeIf { it.isNotEmpty() && GeminiResponseParser.sanitizeModelIds(listOf(it)).isNotEmpty() }
         val rawModel = AppSettings.getString(ctx, KEY_MODEL_CHOICE, MODEL_AUTO).trim()
         val validModel = if (rawModel.isBlank() || (rawModel != MODEL_AUTO && GeminiResponseParser.sanitizeModelIds(listOf(rawModel)).isEmpty())) {
             if (rawModel.isNotBlank() && rawModel != MODEL_AUTO) {
@@ -710,9 +717,23 @@ object GeminiBrain {
         if (changed) {
             modelsFetchedThisSession = false
             lastWorkingAutoModel = null
+            AppSettings.putString(context.applicationContext, KEY_LAST_WORKING_MODEL, "")
             _activeModel.value = ""
             _lastError.value = ""
         }
+    }
+
+    private fun rememberWorkingModel(context: Context, modelId: String) {
+        if (modelId.isBlank()) return
+        lastWorkingAutoModel = modelId
+        AppSettings.putString(context.applicationContext, KEY_LAST_WORKING_MODEL, modelId)
+    }
+
+    private fun isOnline(context: Context): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     fun setModel(context: Context, modelId: String) {
@@ -823,7 +844,7 @@ object GeminiBrain {
                         val elapsed = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(0L)
                         _activeModel.value = candidate
                         _lastError.value = ""
-                        if (isAuto) lastWorkingAutoModel = candidate
+                        if (isAuto) rememberWorkingModel(appCtx, candidate)
                         return TestResult(
                             ok = true,
                             model = candidate,
@@ -859,6 +880,14 @@ object GeminiBrain {
         if (!_enabled.value || key.isBlank()) return null
 
         val appCtx = context.applicationContext
+        val isVi = TtsLocaleHelper.looksVietnamese(heard) || VoiceLanguages.current(appCtx) == VoiceLanguage.VI
+        if (!isOnline(appCtx)) {
+            val msg = if (isVi) "Không có kết nối mạng. Thông tin này chưa được kiểm tra trực tuyến."
+            else "No internet connection. This information hasn't been verified online."
+            return Answer(msg)
+        }
+
+        val deadline = SystemClock.elapsedRealtime() + TOTAL_ASK_TIMEOUT_MS
         val nowElapsed = SystemClock.elapsedRealtime()
         if (nowElapsed - lastAt >= FOLLOW_ON_MS) {
             history.clear()
@@ -867,7 +896,10 @@ object GeminiBrain {
         val chosen = _model.value
         val isAuto = chosen == MODEL_AUTO
         if (isAuto && !modelsFetchedThisSession) {
-            runCatching { refreshModels(appCtx) }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 1_500L) {
+                runCatching { withTimeoutOrNull(remaining.coerceAtMost(3_000L)) { refreshModels(appCtx) } }
+            }
         }
 
         val candidates = if (isAuto) {
@@ -883,28 +915,44 @@ object GeminiBrain {
         val systemPrompt = buildSystemPrompt(appCtx, heard)
 
         var parsed: GeminiResponseParser.ParsedReply? = null
+        var searchVerified = false
         var networkFailed = false
+        var timedOut = false
         var lastHttpError: CallHttpError? = null
         for (candidate in candidates) {
-            val outcome = callCandidate(key, candidate, systemPrompt, heard, withSearchTool = true)
-            val finalOutcome = if (outcome is CallHttpError &&
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining <= 400L) {
+                timedOut = true
+                break
+            }
+            val outcome = callCandidate(key, candidate, systemPrompt, heard, withSearchTool = true, maxTimeoutMs = remaining)
+            val usedFallbackWithoutSearch = outcome is CallHttpError &&
                 (outcome.code == 400 || outcome.code == 429) &&
                 !outcome.detail.contains("API_KEY", ignoreCase = true)
-            ) {
+            val finalOutcome = if (usedFallbackWithoutSearch) {
+                val retryRemaining = deadline - SystemClock.elapsedRealtime()
+                if (retryRemaining <= 400L) {
+                    timedOut = true
+                    break
+                }
                 MyCarLog.i("gemini: $candidate HTTP ${outcome.code} with google_search - retrying without search")
-                callCandidate(key, candidate, systemPrompt, heard, withSearchTool = false)
+                callCandidate(key, candidate, systemPrompt, heard, withSearchTool = false, maxTimeoutMs = retryRemaining)
             } else {
                 outcome
             }
             when (finalOutcome) {
                 is CallSuccess -> {
                     parsed = finalOutcome.reply
+                    searchVerified = !usedFallbackWithoutSearch && finalOutcome.searchGrounded
                     _activeModel.value = candidate
                     _lastError.value = ""
-                    if (isAuto) lastWorkingAutoModel = candidate
+                    if (isAuto) rememberWorkingModel(appCtx, candidate)
                     break
                 }
-                NETWORK_ERROR -> networkFailed = true
+                NETWORK_ERROR -> {
+                    networkFailed = true
+                    if (!isOnline(appCtx)) break
+                }
                 is CallHttpError -> {
                     lastHttpError = finalOutcome
                     val invalidKey = finalOutcome.code == 401 || finalOutcome.code == 403 ||
@@ -915,45 +963,58 @@ object GeminiBrain {
         }
 
         if (parsed == null) {
-            val isVi = TtsLocaleHelper.looksVietnamese(heard) || VoiceLanguages.current(appCtx) == VoiceLanguage.VI
             val http = lastHttpError
             val msg = when {
                 http != null && (http.code == 401 || http.code == 403 || http.detail.contains("API_KEY", ignoreCase = true)) ->
                     if (isVi) "Khóa API Gemini không hợp lệ (HTTP ${http.code}). Hãy kiểm tra trong Cài đặt Trợ lý."
                     else "Invalid Gemini API key (HTTP ${http.code}). Check Assistant settings."
                 http?.code == 429 ->
-                    if (isVi) "Gemini đang hết hạn mức hoặc bị giới hạn (HTTP 429). Hãy thử lại sau."
-                    else "Gemini rate limit or quota reached (HTTP 429). Try again later."
+                    if (isVi) "Gemini đang hết hạn mức hoặc bị giới hạn (HTTP 429). Thông tin chưa được kiểm tra."
+                    else "Gemini rate limit or quota reached (HTTP 429). This information hasn't been verified."
                 http != null ->
-                    if (isVi) "Gemini lỗi HTTP ${http.code}: ${http.detail.ifBlank { "không có phản hồi" }}."
-                    else "Gemini error HTTP ${http.code}: ${http.detail.ifBlank { "no response" }}."
+                    if (isVi) "Gemini lỗi HTTP ${http.code}. Thông tin chưa được kiểm tra trực tuyến."
+                    else "Gemini error HTTP ${http.code}. This information hasn't been verified online."
+                timedOut ->
+                    if (isVi) "Hết thời gian chờ tìm kiếm (10 giây). Thông tin chưa được kiểm tra trực tuyến."
+                    else "Search timed out after 10 seconds. This information hasn't been verified online."
                 networkFailed ->
-                    if (isVi) "Không kết nối được tới Gemini. Hãy kiểm tra mạng internet."
-                    else "I couldn't reach Gemini right now. Check your internet connection."
+                    if (isVi) "Không kết nối được tới Gemini. Hãy kiểm tra mạng internet. Thông tin chưa được kiểm tra."
+                    else "I couldn't reach Gemini right now. Check your internet connection. This information hasn't been verified."
                 else ->
-                    if (isVi) "Gemini chưa phản hồi được."
-                    else "Gemini didn't answer."
+                    if (isVi) "Gemini chưa phản hồi được. Thông tin chưa được kiểm tra."
+                    else "Gemini didn't answer. This information hasn't been verified."
             }
             return Answer(msg)
         }
 
+        val finalSpeech = if (parsed.action == GeminiResponseParser.ActionType.NONE && !searchVerified) {
+            val note = if (isVi) "Lưu ý: thông tin này chưa được kiểm tra trực tuyến."
+            else "Note: this information hasn't been verified online."
+            val sep = if (parsed.speech.endsWith(".") || parsed.speech.endsWith("!") || parsed.speech.endsWith("?")) " " else ". "
+            "${parsed.speech}$sep$note"
+        } else {
+            parsed.speech
+        }
+
         lastAt = SystemClock.elapsedRealtime()
-        history.addLast("user" to heard)
-        history.addLast("model" to parsed.speech)
-        while (history.size > MAX_HISTORY_TURNS) {
-            history.removeFirst()
+        if (GeminiContextPolicy.shouldKeepInHistory(heard)) {
+            history.addLast("user" to heard)
+            history.addLast("model" to parsed.speech)
+            while (history.size > MAX_HISTORY_TURNS) {
+                history.removeFirst()
+            }
         }
 
         if (parsed.action != GeminiResponseParser.ActionType.NONE) {
-            MyCarLog.i("gemini: action=${parsed.action.name} target=${parsed.target.take(60)}")
+            MyCarLog.i("gemini: action=${parsed.action.name}")
             executeAction(appCtx, navigator, frame, parsed)
         }
 
-        val hasLocalVoice = withContext(Dispatchers.Main) { CarAssistant.prepareVoiceForText(parsed.speech) }
+        val hasLocalVoice = withContext(Dispatchers.Main) { CarAssistant.prepareVoiceForText(finalSpeech) }
         val wantGeminiVoice = _voiceMode.value == GeminiVoiceMode.ALWAYS ||
             (_voiceMode.value == GeminiVoiceMode.AUTO && !hasLocalVoice)
-        val audio = if (wantGeminiVoice) synthesizeSpeech(parsed.speech) else null
-        return Answer(parsed.speech, audio)
+        val audio = if (wantGeminiVoice) synthesizeSpeech(finalSpeech) else null
+        return Answer(finalSpeech, audio)
     }
 
     private suspend fun callCandidate(
@@ -962,35 +1023,52 @@ object GeminiBrain {
         systemPrompt: String,
         heard: String,
         withSearchTool: Boolean,
+        maxTimeoutMs: Long = TIMEOUT_S * 1000L,
     ): Any {
         val bodyJson = buildRequestJson(systemPrompt, heard, withSearchTool)
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
+        val cappedMs = maxTimeoutMs.coerceIn(500L, TIMEOUT_S * 1000L)
+        val client = if (cappedMs < TIMEOUT_S * 1000L) {
+            httpClient.newBuilder()
+                .connectTimeout(cappedMs.coerceAtMost(5_000L), TimeUnit.MILLISECONDS)
+                .readTimeout(cappedMs, TimeUnit.MILLISECONDS)
+                .callTimeout(cappedMs, TimeUnit.MILLISECONDS)
+                .build()
+        } else {
+            httpClient
+        }
         return try {
-            withContext(Dispatchers.IO) {
-                val request = Request.Builder()
-                    .url(endpoint)
-                    .header("x-goog-api-key", key)
-                    .post(bodyJson.toRequestBody(JSON_MEDIA))
-                    .build()
-                httpClient.newCall(request).execute().use { response ->
-                    val raw = response.body.string()
-                    if (!response.isSuccessful) {
-                        val code = response.code
-                        val detail = GeminiResponseParser.extractApiErrorMessage(raw).orEmpty()
-                        val msg = "HTTP $code${if (detail.isNotBlank()) ": $detail" else ""}"
-                        _lastError.value = msg
-                        MyCarLog.w("gemini: $candidate (search=$withSearchTool) HTTP $code")
-                        return@withContext CallHttpError(code, detail)
+            withTimeoutOrNull(cappedMs + 100L) {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url(endpoint)
+                        .header("x-goog-api-key", key)
+                        .post(bodyJson.toRequestBody(JSON_MEDIA))
+                        .build()
+                    client.newCall(request).execute().use { response ->
+                        val raw = response.body.string()
+                        if (!response.isSuccessful) {
+                            val code = response.code
+                            val detail = GeminiResponseParser.extractApiErrorMessage(raw).orEmpty()
+                            val msg = "HTTP $code${if (detail.isNotBlank()) ": $detail" else ""}"
+                            _lastError.value = msg
+                            MyCarLog.w("gemini: $candidate (search=$withSearchTool) HTTP $code")
+                            return@withContext CallHttpError(code, detail)
+                        }
+                        val parsed = GeminiResponseParser.parseApiEnvelope(raw)
+                        if (parsed == null) {
+                            val msg = "Empty or unparseable response"
+                            _lastError.value = msg
+                            MyCarLog.w("gemini: $candidate (search=$withSearchTool) $msg")
+                            return@withContext CallHttpError(response.code, msg)
+                        }
+                        CallSuccess(parsed, GeminiResponseParser.hasGroundingMetadata(raw))
                     }
-                    val parsed = GeminiResponseParser.parseApiEnvelope(raw)
-                    if (parsed == null) {
-                        val msg = "Empty or unparseable response"
-                        _lastError.value = msg
-                        MyCarLog.w("gemini: $candidate (search=$withSearchTool) $msg")
-                        return@withContext CallHttpError(response.code, msg)
-                    }
-                    CallSuccess(parsed, GeminiResponseParser.hasGroundingMetadata(raw))
                 }
+            } ?: run {
+                _lastError.value = "Timeout"
+                MyCarLog.w("gemini: $candidate timed out")
+                NETWORK_ERROR
             }
         } catch (e: CancellationException) {
             throw e
@@ -1070,7 +1148,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
             }
             if (!summary.isNullOrBlank()) {
                 _activeModel.value = candidate
-                if (isAuto) lastWorkingAutoModel = candidate
+                if (isAuto) rememberWorkingModel(appCtx, candidate)
                 return summary.trim()
             }
         }
