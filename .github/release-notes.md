@@ -1,14 +1,14 @@
-# myCar v1.2.26
+# myCar v1.2.27
 
-Tự động **tra cứu web trực tuyến (`LiveWebSearch`) + Gemini tóm tắt ngắn gọn** khi hạn mức `google_search` grounding trên khóa API Google AI Studio miễn phí bị giới hạn (**HTTP 429**).
+Đổi nguồn fallback `LiveWebSearch` từ **DuckDuckGo HTML** (bị chặn CAPTCHA) sang **Google News RSS** và thêm đọc thẳng 2 tiêu đề mới nhất nếu cả quota chat thường của Gemini cũng bị HTTP 429.
 
 ## Thay đổi chính
-- **Fallback tra cứu web trực tuyến (`LiveWebSearch.kt`):**
-  - Tự tải các đoạn kết quả mới nhất từ DuckDuckGo HTML (không cần thư viện mới, không cần API key search, tự kèm ngày hôm nay).
-  - Pure-JVM parser kèm unit test (`LiveWebSearchTest.kt`).
-- **Tích hợp vào `GeminiBrain.ask()` (`GeminiBrain.kt`):**
-  - Khi `google_search` gặp 2 lần HTTP 429 liên tiếp (hoặc model trả không có `groundingMetadata`), tự thoát vòng lặp sớm → gọi `LiveWebSearch.search()` → gửi kết quả web mới nhất cho Gemini (dùng quota chat thường) để **tóm tắt 1–2 câu ngắn gọn**.
-  - Vẫn giữ nguyên cơ chế không trả giá cũ từ bộ nhớ huấn luyện nếu cả tìm kiếm trực tuyến cũng thất bại.
+- **Chuyển `LiveWebSearch.kt` sang Google News RSS:**
+  - Dùng feed RSS công khai `news.google.com/rss/search?...&when:7d` (`hl=vi&gl=VN&ceid=VN:vi` cho tiếng Việt, `en-US` cho tiếng Anh) — không CAPTCHA, không cần API key search, trả tiêu đề có ngày cập nhật mới nhất cho giá xăng, giá vàng, tin tức.
+  - Pure-JVM XML parser + cập nhật unit test (`LiveWebSearchTest.kt`).
+- **Fallback trực tiếp khi Gemini hết quota chat (`GeminiBrain.kt`):**
+  - Vẫn ưu tiên nhờ Gemini tóm tắt ngắn gọn 1–2 câu từ kết quả RSS.
+  - Nếu quota chat thường của Gemini cũng bị lỗi/429, đọc thẳng 2 tiêu đề mới nhất kèm nguồn & ngày cập nhật thay vì báo lỗi 429.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.25` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.26` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
