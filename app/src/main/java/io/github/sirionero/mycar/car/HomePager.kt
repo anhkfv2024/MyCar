@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -98,6 +100,7 @@ import io.github.sirionero.mycar.shizuku.ShizukuVirtualDisplay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * Home as a row of pages: the map's own page - the map with the music or an app beside it, as
@@ -260,7 +263,7 @@ internal fun HomePager(onHome: Boolean, mapSplit: Boolean, mapPage: @Composable 
                     current = pager.currentPage,
                     onPage = { scope.launch { pager.animateScrollToPage(it) } },
                     onEdit = { pages.getOrNull(pager.currentPage)?.let { editing = it.id } },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = MyCarSpace.S),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
                 )
             }
         } else {
@@ -366,11 +369,11 @@ private fun DriverPage(
             modifier,
         )
     }
-    val bottomClearance = if (reserveBottom && !edgeToEdge) DotSize + MyCarSpace.XS else 0.dp
+    val bottomClearance = if (reserveBottom && !edgeToEdge) DotSize + 2.dp else 0.dp
     Column(Modifier.fillMaxSize()) {
         // The parts are panels raised off the wallpaper (see Panels.kt), the same gap round them as between them.
-        // Leave space at the bottom for PageDots so YouTube's bottom tabs and app controls are never covered.
-        Box(
+        // Reserve only the slim PageDots height at the bottom so YouTube's bottom tabs stay clear while keeping near full height.
+        BoxWithConstraints(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -378,19 +381,20 @@ private fun DriverPage(
                     if (edgeToEdge) {
                         Modifier
                     } else {
-                        Modifier.padding(start = PageGap, top = PageGap, end = PageGap, bottom = PageGap + bottomClearance)
+                        Modifier.padding(start = PageGap, top = PageGap, end = PageGap, bottom = bottomClearance)
                     },
                 ),
         ) {
+            val tileGap = if (maxHeight <= 520.dp) 4.dp else PageGap
             when (page.layout) {
-                PageLayout.HALVES -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.HALVES -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                     repeat(2) { slot ->
                         part(slot, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
-                PageLayout.GRID -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.GRID -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(tileGap)) {
                     repeat(2) { row ->
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                             repeat(2) { column ->
                                 val slot = row * 2 + column
                                 part(slot, Modifier.weight(1f).fillMaxHeight())
@@ -399,29 +403,29 @@ private fun DriverPage(
                     }
                 }
                 PageLayout.FULL -> part(0, Modifier.fillMaxSize())
-                PageLayout.HALF_QUARTERS -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.HALF_QUARTERS -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                     part(0, Modifier.weight(1f).fillMaxHeight())
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(tileGap)) {
                         part(1, Modifier.weight(1f).fillMaxWidth())
                         part(2, Modifier.weight(1f).fillMaxWidth())
                     }
                 }
-                PageLayout.QUARTERS_HALF -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.QUARTERS_HALF -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(tileGap)) {
                         part(0, Modifier.weight(1f).fillMaxWidth())
                         part(1, Modifier.weight(1f).fillMaxWidth())
                     }
                     part(2, Modifier.weight(1f).fillMaxHeight())
                 }
-                PageLayout.STRIP_QUARTERS -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.STRIP_QUARTERS -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(tileGap)) {
                     part(0, Modifier.weight(1f).fillMaxWidth())
-                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                         part(1, Modifier.weight(1f).fillMaxHeight())
                         part(2, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
-                PageLayout.QUARTERS_STRIP -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PageGap)) {
-                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PageGap)) {
+                PageLayout.QUARTERS_STRIP -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(tileGap)) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                         part(0, Modifier.weight(1f).fillMaxHeight())
                         part(1, Modifier.weight(1f).fillMaxHeight())
                     }
@@ -709,7 +713,12 @@ private fun ShizukuPart(
             PhoneMirror.open(context, packageName)
         }
     }
-    Box(modifier.raisedPanel(coverCorners = true).background(Color.Black)) {
+    BoxWithConstraints(modifier.raisedPanel(coverCorners = true).background(Color.Black)) {
+        val paneDpi = if (constraints.maxWidth in 1..480) {
+            (dpi * 0.75f).roundToInt().coerceAtLeast(120)
+        } else {
+            dpi
+        }
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
@@ -717,13 +726,13 @@ private fun ShizukuPart(
                     isOpaque = false
                     surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                         override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
-                            ShizukuVirtualDisplay.attachSurface(context, slot, st, w, h, dpi) {
+                            ShizukuVirtualDisplay.attachSurface(context, slot, st, w, h, paneDpi) {
                                 PhoneMirror.open(context, packageName)
                             }
                         }
 
                         override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
-                            ShizukuVirtualDisplay.resize(slot, w, h, dpi)
+                            ShizukuVirtualDisplay.resize(slot, w, h, paneDpi)
                         }
 
                         override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
@@ -746,47 +755,13 @@ private fun ShizukuPart(
                 modifier = Modifier.align(Alignment.Center).size(36.dp),
             )
         }
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color.Black.copy(alpha = 0.62f),
-            contentColor = Color.White,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(6.dp)
-                .combinedClickable(onClick = {}, onLongClick = { hold() }),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(32.dp)
-                        .combinedClickable(
-                            onClick = { ShizukuVirtualDisplay.sendBack(slot) },
-                            onLongClick = { hold() },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.common_back),
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-                Box(
-                    Modifier
-                        .size(32.dp)
-                        .combinedClickable(onClick = onOpenFull, onLongClick = { hold() }),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(R.drawable.sym_open_in_full),
-                        contentDescription = entry.shownLabel,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-            }
-        }
+        CollapsibleTileControls(
+            contentDescription = entry.shownLabel,
+            onBack = { ShizukuVirtualDisplay.sendBack(slot) },
+            onToggleFull = onOpenFull,
+            onHold = { hold() },
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
     }
 }
 
@@ -868,6 +843,110 @@ internal fun TileBar(title: String, onBack: () -> Unit, onHold: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+/**
+ * Compact edge handle for embedded Home-page tiles (YouTube Web, Shizuku apps).
+ * Starts collapsed at the right edge so it never covers app header icons or top-right map widgets;
+ * tapping expands Back and Fullscreen actions, which auto-collapse after 4 seconds.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun CollapsibleTileControls(
+    contentDescription: String,
+    onBack: () -> Unit,
+    onToggleFull: () -> Unit,
+    onHold: () -> Unit,
+    modifier: Modifier = Modifier,
+    highlightFull: Boolean = false,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            delay(4_000L)
+            expanded = false
+        }
+    }
+    Surface(
+        shape = RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp),
+        color = Color.Black.copy(alpha = if (expanded) 0.72f else 0.42f),
+        contentColor = Color.White,
+        modifier = modifier.combinedClickable(
+            onClick = { if (!expanded) expanded = true },
+            onLongClick = onHold,
+        ),
+    ) {
+        if (!expanded) {
+            Box(
+                Modifier.width(20.dp).height(38.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = contentDescription,
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .combinedClickable(
+                            onClick = {
+                                onBack()
+                                expanded = false
+                            },
+                            onLongClick = onHold,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.car_pages_back_a_page),
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .combinedClickable(
+                            onClick = {
+                                onToggleFull()
+                                expanded = false
+                            },
+                            onLongClick = onHold,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.sym_open_in_full),
+                        contentDescription = contentDescription,
+                        tint = if (highlightFull) MaterialTheme.colorScheme.primary else Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .combinedClickable(
+                            onClick = { expanded = false },
+                            onLongClick = onHold,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.common_close),
+                        tint = Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -977,19 +1056,19 @@ private fun PageDots(pages: List<HomePage>, current: Int, onPage: (Int) -> Unit,
                     contentAlignment = Alignment.Center,
                 ) {
                     if (page.layout == PageLayout.MAP) {
-                        Icon(painterResource(R.drawable.sym_navigation), null, Modifier.size(14.dp), tint = tint)
+                        Icon(painterResource(R.drawable.sym_navigation), null, Modifier.size(12.dp), tint = tint)
                     } else {
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(tint))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(tint))
                     }
                 }
             }
             if (!onMap) {
-                Box(Modifier.padding(horizontal = MyCarSpace.XS).width(1.dp).height(20.dp).background(Color.White.copy(alpha = 0.3f)))
+                Box(Modifier.padding(horizontal = MyCarSpace.XS).width(1.dp).height(14.dp).background(Color.White.copy(alpha = 0.3f)))
                 Box(
                     Modifier.size(DotSize).clip(CircleShape).clickable(onClick = onEdit),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.sym_edit), stringResource(R.string.car_pages_change), Modifier.size(20.dp), tint = Color.White)
+                    Icon(painterResource(R.drawable.sym_edit), stringResource(R.string.car_pages_change), Modifier.size(15.dp), tint = Color.White)
                 }
             }
         }
@@ -1300,7 +1379,7 @@ internal fun HomePagesSettings() {
 
 /** Between the parts of a page and round them, and between pages as they slide: the gap beside the map. */
 private val PageGap = MyCarSpace.Panel
-private val DotSize = 44.dp
+private val DotSize = 26.dp
 private const val DotsFadeMs = 250
 private const val DELETE_ARMED_MS = 4_000L
 private val PlaceholderIcon = 72.dp

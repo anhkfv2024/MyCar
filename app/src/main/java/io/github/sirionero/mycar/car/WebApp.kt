@@ -234,68 +234,32 @@ internal fun WebApp(content: String, tile: WebTile?) {
                 )
             }
             if (tile != null && !tile.showBar) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.Black.copy(alpha = 0.62f),
-                    contentColor = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .combinedClickable(onClick = {}, onLongClick = tile.onHold),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(32.dp)
-                                .combinedClickable(
-                                    onClick = {
-                                        val fs = fullScreen
-                                        when {
-                                            fs != null -> {
-                                                fs.second.onCustomViewHidden()
-                                                fullScreen = null
-                                            }
-                                            zoomFill -> zoomFill = false
-                                            else -> web?.takeIf { it.canGoBack() }?.goBack()
-                                        }
-                                    },
-                                    onLongClick = tile.onHold,
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.car_pages_back_a_page),
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp),
-                            )
+                CollapsibleTileControls(
+                    contentDescription = tile.title ?: stringResource(R.string.car_web_title),
+                    highlightFull = zoomFill || fullScreen != null,
+                    onBack = {
+                        val fs = fullScreen
+                        when {
+                            fs != null -> {
+                                fs.second.onCustomViewHidden()
+                                fullScreen = null
+                            }
+                            zoomFill -> zoomFill = false
+                            else -> web?.takeIf { it.canGoBack() }?.goBack()
                         }
-                        Box(
-                            Modifier
-                                .size(32.dp)
-                                .combinedClickable(
-                                    onClick = {
-                                        val fs = fullScreen
-                                        if (fs != null) {
-                                            fs.second.onCustomViewHidden()
-                                            fullScreen = null
-                                        } else {
-                                            zoomFill = !zoomFill
-                                        }
-                                    },
-                                    onLongClick = tile.onHold,
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.sym_open_in_full),
-                                contentDescription = tile.title ?: stringResource(R.string.car_web_title),
-                                tint = if (zoomFill || fullScreen != null) MaterialTheme.colorScheme.primary else Color.White,
-                                modifier = Modifier.size(16.dp),
-                            )
+                    },
+                    onToggleFull = {
+                        val fs = fullScreen
+                        if (fs != null) {
+                            fs.second.onCustomViewHidden()
+                            fullScreen = null
+                        } else {
+                            zoomFill = !zoomFill
                         }
-                    }
-                }
+                    },
+                    onHold = tile.onHold,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
             }
         }
         val text = fieldText
