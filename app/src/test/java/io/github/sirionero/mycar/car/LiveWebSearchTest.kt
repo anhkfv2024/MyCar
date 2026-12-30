@@ -98,4 +98,29 @@ class LiveWebSearchTest {
     fun parseGoogleNewsRssReturnsEmptyOnNoItems() {
         assertTrue(LiveWebSearch.parseGoogleNewsRss("<rss><channel></channel></rss>").isEmpty())
     }
+
+    @Test
+    fun selectDirectTavilyReplyKeepsVietnameseAnswer() {
+        val viAnswer = "Giá vàng SJC hôm nay 30/12/2026 mua vào 129,2 triệu đồng/lượng."
+        val snippets = listOf(LiveWebSearch.Snippet("Tin vàng", "Cập nhật mới"))
+        assertEquals(viAnswer, LiveWebSearch.selectDirectTavilyReply(viAnswer, snippets, isVi = true))
+    }
+
+    @Test
+    fun selectDirectTavilyReplyPrefersVietnameseSnippetsOverEnglishAnswerWithProperNouns() {
+        val enAnswer = "According to the sources, on December 31, 2026, the lunar calendar date is the 23rd of the 11th month, in the year Bính Ngọ."
+        val snippets = listOf(
+            LiveWebSearch.Snippet("English title about the year 2026", "Some English summary text for the sources."),
+            LiveWebSearch.Snippet("Âm lịch hôm nay 31/12/2026", "Ngày 23 tháng 11 năm Bính Ngọ."),
+        )
+        val picked = LiveWebSearch.selectDirectTavilyReply(enAnswer, snippets, isVi = true)
+        assertEquals("Âm lịch hôm nay 31/12/2026 (Ngày 23 tháng 11 năm Bính Ngọ.)", picked)
+    }
+
+    @Test
+    fun selectDirectTavilyReplyFallsBackToEnglishWhenNoVietnameseExists() {
+        val enAnswer = "Fuel prices are stable today according to the sources."
+        val snippets = listOf(LiveWebSearch.Snippet("Fuel report", "No change this week."))
+        assertEquals(enAnswer, LiveWebSearch.selectDirectTavilyReply(enAnswer, snippets, isVi = true))
+    }
 }

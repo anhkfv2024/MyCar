@@ -917,6 +917,7 @@ object GeminiBrain {
 
         val appCtx = context.applicationContext
         val isVi = TtsLocaleHelper.looksVietnamese(heard) || VoiceLanguages.current(appCtx) == VoiceLanguage.VI
+        offlineLunarTodayReply(heard, isVi)?.let { return Answer(it) }
         if (!isOnline(appCtx)) {
             val msg = if (isVi) "Không có kết nối mạng. Thông tin này chưa được kiểm tra trực tuyến."
             else "No internet connection. This information hasn't been verified online."
@@ -1006,7 +1007,11 @@ object GeminiBrain {
                         }
                     }
                     if (!summarized) {
-                        val direct = tavily.answer.ifBlank { LiveWebSearch.formatDirectReply(tavily.snippets) }
+                        val direct = LiveWebSearch.selectDirectTavilyReply(
+                            answer = tavily.answer,
+                            snippets = tavily.snippets,
+                            isVi = isVi,
+                        )
                         if (direct.isNotBlank()) {
                             parsed = GeminiResponseParser.ParsedReply(
                                 speech = direct,
@@ -1628,6 +1633,32 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
                     ShizukuVirtualDisplay.openInSlot(context, ShizukuVirtualDisplay.Slot.PRIMARY, matchedPkg) {}
                 }
             }
+        }
+    }
+
+    internal fun offlineLunarTodayReply(
+        heard: String,
+        isVi: Boolean,
+        lunar: LunarDate? = runCatching { LunarCalendar.today() }.getOrNull(),
+    ): String? {
+        if (lunar == null) return null
+        val q = foldAccent(heard)
+        val asksLunar = q.contains("am lich") || q.contains("lunar")
+        if (!asksLunar) return null
+        val otherDay = q.contains("ngay mai") || q.contains("hom qua") ||
+            q.contains("tomorrow") || q.contains("yesterday") ||
+            q.contains("tuan sau") || q.contains("thang sau") || q.contains("nam sau") ||
+            q.contains("tet")
+        if (otherDay) return null
+        val asksToday = q.contains("hom nay") || q.contains("today") ||
+            q.contains("ngay may") || q.contains("bao nhieu") || q.contains("date")
+        if (!asksToday) return null
+        return if (isVi) {
+            val leap = if (lunar.leap) " nhuận" else ""
+            "Hôm nay là ngày ${lunar.day} tháng ${lunar.month}$leap năm ${lunar.year} âm lịch."
+        } else {
+            val leap = if (lunar.leap) " (leap)" else ""
+            "Today's lunar date is ${lunar.day}/${lunar.month}$leap/${lunar.year}."
         }
     }
 

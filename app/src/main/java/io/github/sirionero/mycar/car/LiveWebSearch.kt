@@ -263,6 +263,45 @@ object LiveWebSearch {
             }
         }.trim()
 
+    /**
+     * Picks the best direct Tavily fallback when Gemini summarization fails:
+     * keeps [answer] when it is genuinely in the driver's language, otherwise prefers
+     * Vietnamese snippets instead of speaking an English auto-summary (even one that
+     * quotes Vietnamese proper nouns like "Bính Ngọ" or "Hà Nội").
+     */
+    internal fun selectDirectTavilyReply(
+        answer: String,
+        snippets: List<Snippet>,
+        isVi: Boolean,
+    ): String {
+        val cleanAnswer = answer.trim()
+        if (!isVi) {
+            return cleanAnswer.ifBlank { formatDirectReply(snippets) }
+        }
+        val answerIsVi = cleanAnswer.isNotBlank() &&
+            io.github.sirionero.mycar.speech.TtsLocaleHelper.looksVietnamese(cleanAnswer) &&
+            !looksMostlyEnglish(cleanAnswer)
+        if (answerIsVi) {
+            return cleanAnswer
+        }
+        val viSnippets = snippets.filter {
+            (io.github.sirionero.mycar.speech.TtsLocaleHelper.looksVietnamese(it.title) && !looksMostlyEnglish(it.title)) ||
+                (io.github.sirionero.mycar.speech.TtsLocaleHelper.looksVietnamese(it.text) && !looksMostlyEnglish(it.text))
+        }
+        if (viSnippets.isNotEmpty()) {
+            return formatDirectReply(viSnippets)
+        }
+        return cleanAnswer.ifBlank { formatDirectReply(snippets) }
+    }
+
+    private fun looksMostlyEnglish(text: String): Boolean =
+        ENGLISH_STOP_WORDS_REGEX.findAll(text).take(3).count() >= 3
+
+    private val ENGLISH_STOP_WORDS_REGEX = Regex(
+        """\b(?:the|is|are|was|were|this|that|with|from|according|sources|considered|specifically|today|month|year|note)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
     internal fun cleanXmlText(raw: String): String {
         val unwrapped = CDATA_REGEX.replace(raw) { it.groupValues[1] }
         return unwrapped
