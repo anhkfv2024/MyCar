@@ -519,9 +519,22 @@ object GeminiContextPolicy {
         "browser", "cinema", "webmusic", "zing", "nhaccuatui", "spotify", "netflix", "shizuku",
     )
 
+    private val LIVE_QUERY_KEYWORDS = listOf(
+        "hom nay", "bay gio", "hien tai", "moi nhat", "gia xang", "gia dau", "gia vang",
+        "ty gia", "usd", "chung khoan", "vnindex", "bitcoin", "thoi tiet", "tin tuc",
+        "ket qua", "ty so", "xo so", "gia ", "today", "right now", "latest", "current price",
+        "fuel price", "gas price", "gold price", "exchange rate", "stock", "weather", "news",
+        "score",
+    )
+
     fun mentionsNotifications(heard: String): Boolean {
         val f = fold(heard)
         return NOTIFICATION_KEYWORDS.any { it in f }
+    }
+
+    fun isLiveQuery(heard: String): Boolean {
+        val f = fold(heard)
+        return LIVE_QUERY_KEYWORDS.any { it in f }
     }
 
     fun needsLocation(heard: String): Boolean {
@@ -542,7 +555,8 @@ object GeminiContextPolicy {
         includeAppsAndSites = needsAppsOrSites(heard),
     )
 
-    fun shouldKeepInHistory(heard: String): Boolean = !mentionsNotifications(heard)
+    fun shouldKeepInHistory(heard: String): Boolean =
+        !mentionsNotifications(heard) && !isLiveQuery(heard)
 
     internal fun fold(raw: String): String =
         Normalizer.normalize(raw.lowercase(Locale.ROOT).trim(), Normalizer.Form.NFD)
@@ -934,38 +948,44 @@ object GeminiBrain {
             listOf(chosen, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest").distinct()
         }
 
+        val isLive = GeminiContextPolicy.isLiveQuery(heard)
         val systemPrompt = buildSystemPrompt(appCtx, heard)
 
         var parsed: GeminiResponseParser.ParsedReply? = null
         var searchVerified = false
+        var searchQuotaHit = false
         var networkFailed = false
         var timedOut = false
         var lastHttpError: CallHttpError? = null
+        var fallbackCandidate: String? = null
         for (candidate in candidates) {
             val remaining = deadline - SystemClock.elapsedRealtime()
             if (remaining <= 400L) {
                 timedOut = true
                 break
             }
-            val outcome = callCandidate(key, candidate, systemPrompt, heard, withSearchTool = true, maxTimeoutMs = remaining)
-            val usedFallbackWithoutSearch = outcome is CallHttpError &&
-                (outcome.code == 400 || outcome.code == 429) &&
-                !outcome.detail.contains("API_KEY", ignoreCase = true)
-            val finalOutcome = if (usedFallbackWithoutSearch) {
-                val retryRemaining = deadline - SystemClock.elapsedRealtime()
-                if (retryRemaining <= 400L) {
-                    timedOut = true
-                    break
-                }
-                MyCarLog.i("gemini: $candidate HTTP ${outcome.code} with google_search - retrying without search")
-                callCandidate(key, candidate, systemPrompt, heard, withSearchTool = false, maxTimeoutMs = retryRemaining)
-            } else {
-                outcome
-            }
-            when (finalOutcome) {
+            val outcome = callCandidate(
+                key = key,
+                candidate = candidate,
+                systemPrompt = systemPrompt,
+                heard = heard,
+                withSearchTool = true,
+                maxTimeoutMs = remaining,
+                includeHistory = !isLive,
+            )
+            when (outcome) {
                 is CallSuccess -> {
-                    parsed = finalOutcome.reply
-                    searchVerified = !usedFallbackWithoutSearch && finalOutcome.searchGrounded
+                    if (isLive && !outcome.searchGrounded) {
+                        // Model answered from memory without running Google Search; try next candidate first.
+                        MyCarLog.i("gemini: $candidate answered live query without groundingMetadata - trying next")
+                        if (parsed == null) {
+                            parsed = outcome.reply
+                            searchVerified = false
+                        }
+                        continue
+                    }
+                    parsed = outcome.reply
+                    searchVerified = outcome.searchGrounded
                     _activeModel.value = candidate
                     _lastError.value = ""
                     if (isAuto) rememberWorkingModel(appCtx, candidate)
@@ -976,10 +996,38 @@ object GeminiBrain {
                     if (!isOnline(appCtx)) break
                 }
                 is CallHttpError -> {
-                    lastHttpError = finalOutcome
-                    val invalidKey = finalOutcome.code == 401 || finalOutcome.code == 403 ||
-                        finalOutcome.detail.contains("API_KEY", ignoreCase = true)
-                    if (invalidKey || (finalOutcome.code == 400 && !isAuto)) break
+                    lastHttpError = outcome
+                    val invalidKey = outcome.code == 401 || outcome.code == 403 ||
+                        outcome.detail.contains("API_KEY", ignoreCase = true)
+                    if (invalidKey) break
+                    if (outcome.code == 429) searchQuotaHit = true
+                    if (fallbackCandidate == null && (outcome.code == 400 || outcome.code == 429)) {
+                        fallbackCandidate = candidate
+                    }
+                }
+            }
+        }
+
+        // Only fall back without search for non-live queries; never feed old training-memory prices as "today".
+        if (parsed == null && !isLive && fallbackCandidate != null) {
+            val retryRemaining = deadline - SystemClock.elapsedRealtime()
+            if (retryRemaining > 400L) {
+                MyCarLog.i("gemini: retrying $fallbackCandidate without search for non-live query")
+                val fallback = callCandidate(
+                    key = key,
+                    candidate = fallbackCandidate,
+                    systemPrompt = systemPrompt,
+                    heard = heard,
+                    withSearchTool = false,
+                    maxTimeoutMs = retryRemaining,
+                    includeHistory = true,
+                )
+                if (fallback is CallSuccess) {
+                    parsed = fallback.reply
+                    searchVerified = false
+                    _activeModel.value = fallbackCandidate
+                    _lastError.value = ""
+                    if (isAuto) rememberWorkingModel(appCtx, fallbackCandidate)
                 }
             }
         }
@@ -990,6 +1038,9 @@ object GeminiBrain {
                 http != null && (http.code == 401 || http.code == 403 || http.detail.contains("API_KEY", ignoreCase = true)) ->
                     if (isVi) "Khóa API Gemini không hợp lệ (HTTP ${http.code}). Hãy kiểm tra trong Cài đặt Trợ lý."
                     else "Invalid Gemini API key (HTTP ${http.code}). Check Assistant settings."
+                isLive && searchQuotaHit ->
+                    if (isVi) "Hết hạn mức tìm kiếm trực tuyến Gemini (HTTP 429). Không trả dữ liệu cũ; hãy thử lại sau."
+                    else "Gemini online search quota reached (HTTP 429). Skipping outdated data; try again later."
                 http?.code == 429 ->
                     if (isVi) "Gemini đang hết hạn mức hoặc bị giới hạn (HTTP 429). Thông tin chưa được kiểm tra."
                     else "Gemini rate limit or quota reached (HTTP 429). This information hasn't been verified."
@@ -997,8 +1048,8 @@ object GeminiBrain {
                     if (isVi) "Gemini lỗi HTTP ${http.code}. Thông tin chưa được kiểm tra trực tuyến."
                     else "Gemini error HTTP ${http.code}. This information hasn't been verified online."
                 timedOut ->
-                    if (isVi) "Hết thời gian chờ tìm kiếm (10 giây). Thông tin chưa được kiểm tra trực tuyến."
-                    else "Search timed out after 10 seconds. This information hasn't been verified online."
+                    if (isVi) "Hết thời gian chờ tìm kiếm (20 giây). Thông tin chưa được kiểm tra trực tuyến."
+                    else "Search timed out after 20 seconds. This information hasn't been verified online."
                 networkFailed ->
                     if (isVi) "Không kết nối được tới Gemini. Hãy kiểm tra mạng internet. Thông tin chưa được kiểm tra."
                     else "I couldn't reach Gemini right now. Check your internet connection. This information hasn't been verified."
@@ -1046,8 +1097,9 @@ object GeminiBrain {
         heard: String,
         withSearchTool: Boolean,
         maxTimeoutMs: Long = TIMEOUT_S * 1000L,
+        includeHistory: Boolean = true,
     ): Any {
-        val bodyJson = buildRequestJson(systemPrompt, heard, withSearchTool)
+        val bodyJson = buildRequestJson(systemPrompt, heard, withSearchTool, includeHistory)
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
         val cappedMs = maxTimeoutMs.coerceIn(500L, TIMEOUT_S * 1000L)
         val client = if (cappedMs < TIMEOUT_S * 1000L) {
@@ -1462,23 +1514,30 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
             .replace('đ', 'd')
             .replace('Đ', 'd')
 
-    private fun buildRequestJson(systemPrompt: String, heard: String, withSearchTool: Boolean): String = buildString {
+    private fun buildRequestJson(
+        systemPrompt: String,
+        heard: String,
+        withSearchTool: Boolean,
+        includeHistory: Boolean = true,
+    ): String = buildString {
         append("{\"system_instruction\":{\"parts\":[{\"text\":")
         append(GeminiResponseParser.jsonQuote(systemPrompt))
         append("}]},\"contents\":[")
-        history.forEach { (role, text) ->
-            append("{\"role\":")
-            append(GeminiResponseParser.jsonQuote(role))
-            append(",\"parts\":[{\"text\":")
-            append(GeminiResponseParser.jsonQuote(text))
-            append("}]},")
+        if (includeHistory) {
+            history.forEach { (role, text) ->
+                append("{\"role\":")
+                append(GeminiResponseParser.jsonQuote(role))
+                append(",\"parts\":[{\"text\":")
+                append(GeminiResponseParser.jsonQuote(text))
+                append("}]},")
+            }
         }
         append("{\"role\":\"user\",\"parts\":[{\"text\":")
         append(GeminiResponseParser.jsonQuote(heard))
         append("}]}],")
         if (withSearchTool) {
             append("\"tools\":[{\"google_search\":{}}],")
-            append("\"generationConfig\":{\"temperature\":0.4}}")
+            append("\"generationConfig\":{\"temperature\":0.1}}")
         } else {
             append("\"generationConfig\":{\"temperature\":0.4,\"responseMimeType\":\"application/json\"}}")
         }
@@ -1500,12 +1559,13 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
             VoiceLanguages.current(context).takeIf { it != VoiceLanguage.EN } ?: AssistantLanguage.language
         }
         val lang = effectiveLang.code
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         return buildString {
             append(
                 """
-You are MyCar's concise in-car voice assistant.
+You are MyCar's concise in-car voice assistant. Today's date is $today.
 Always reply in language "$lang". Always reply in natural Vietnamese ("vi") when language is "vi" or the driver spoke Vietnamese; never reply in Chinese unless the driver explicitly spoke Chinese.
-Use Google Search whenever the driver asks for real-time facts, news, prices, weather forecasts, or nearby places/addresses (using the car's GPS coordinates when provided).
+For real-time facts, prices (fuel, gold, currency, stocks), news, weather forecasts, sports, or nearby places: you MUST run Google Search targeting the latest data as of $today (include the year/date in your search query). Do NOT answer current prices from old training memory, and always mention the update date or adjustment period of the data you found. If you cannot verify data for today/recently, say clearly that it could not be verified online.
 Keep "speech" short (1-3 spoken sentences, no markdown, friendly for driving).
 Output ONLY a single raw JSON object (no markdown fences, no extra prose):
 {"speech":"concise spoken reply","action":"none|navigate|play_media|search_video|search_web|pause_media|resume_media|next_track|previous_track|open_app|call|stop_navigation","target":"query/place/song/url/app/contact or empty"}

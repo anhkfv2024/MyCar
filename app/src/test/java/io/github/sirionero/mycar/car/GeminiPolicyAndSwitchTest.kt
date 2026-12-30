@@ -99,11 +99,22 @@ class GeminiPolicyAndSwitchTest {
     }
 
     @Test
-    fun notificationQuestionsAreExcludedFromHistory() {
+    fun notificationAndLiveQuestionsAreExcludedFromHistory() {
         assertFalse(GeminiContextPolicy.shouldKeepInHistory("Đọc tin nhắn mới nhất"))
         assertFalse(GeminiContextPolicy.shouldKeepInHistory("Read my notifications"))
-        assertTrue(GeminiContextPolicy.shouldKeepInHistory("Hôm nay ngày mấy âm lịch?"))
-        assertTrue(GeminiContextPolicy.shouldKeepInHistory("What is the weather in Hanoi?"))
+        assertFalse(GeminiContextPolicy.shouldKeepInHistory("Giá xăng hôm nay bao nhiêu?"))
+        assertFalse(GeminiContextPolicy.shouldKeepInHistory("Giá vàng SJC hôm nay"))
+        assertFalse(GeminiContextPolicy.shouldKeepInHistory("What is the weather in Hanoi?"))
+        assertTrue(GeminiContextPolicy.shouldKeepInHistory("Giải thích ngắn về phanh ABS"))
+        assertTrue(GeminiContextPolicy.shouldKeepInHistory("How does a turbocharger work?"))
+    }
+
+    @Test
+    fun liveQueriesAreDetected() {
+        assertTrue(GeminiContextPolicy.isLiveQuery("Giá xăng RON 95 hôm nay"))
+        assertTrue(GeminiContextPolicy.isLiveQuery("Giá vàng hôm nay"))
+        assertTrue(GeminiContextPolicy.isLiveQuery("Current gold price"))
+        assertFalse(GeminiContextPolicy.isLiveQuery("Mở YouTube"))
     }
 
     @Suppress("UNCHECKED_CAST")
