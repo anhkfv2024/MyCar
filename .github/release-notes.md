@@ -1,14 +1,17 @@
-# myCar v1.2.27
+# myCar v1.2.28
 
-Đổi nguồn fallback `LiveWebSearch` từ **DuckDuckGo HTML** (bị chặn CAPTCHA) sang **Google News RSS** và thêm đọc thẳng 2 tiêu đề mới nhất nếu cả quota chat thường của Gemini cũng bị HTTP 429.
+Thêm hỗ trợ **Tavily Search API (tùy chọn)** để tra cứu chính xác **giá xăng, giá vàng, tin tức hôm nay** với nguyên tắc bảo mật chỉ gửi câu hỏi tìm kiếm, đồng thời dọn gọn fallback **Google News RSS**.
 
 ## Thay đổi chính
-- **Chuyển `LiveWebSearch.kt` sang Google News RSS:**
-  - Dùng feed RSS công khai `news.google.com/rss/search?...&when:7d` (`hl=vi&gl=VN&ceid=VN:vi` cho tiếng Việt, `en-US` cho tiếng Anh) — không CAPTCHA, không cần API key search, trả tiêu đề có ngày cập nhật mới nhất cho giá xăng, giá vàng, tin tức.
-  - Pure-JVM XML parser + cập nhật unit test (`LiveWebSearchTest.kt`).
-- **Fallback trực tiếp khi Gemini hết quota chat (`GeminiBrain.kt`):**
-  - Vẫn ưu tiên nhờ Gemini tóm tắt ngắn gọn 1–2 câu từ kết quả RSS.
-  - Nếu quota chat thường của Gemini cũng bị lỗi/429, đọc thẳng 2 tiêu đề mới nhất kèm nguồn & ngày cập nhật thay vì báo lỗi 429.
+- **Tìm kiếm trực tuyến Tavily tùy chọn (`LiveWebSearch.kt`, `AssistantSettings.kt`, `CarSettings.kt`):**
+  - Thêm ô **Khóa API Tavily** trong **Cài đặt > Giọng nói** (miễn phí 1.000 lượt/tháng từ `tavily.com`, để trống vẫn chạy như cũ).
+  - **Bảo mật chặt:** chỉ gửi đúng chuỗi câu hỏi tìm kiếm — **không gửi** GPS, thông báo, tin nhắn, danh sách app, lịch sử hội thoại hay khóa Gemini. Không ghi log khóa, câu hỏi hay phản hồi.
+  - Khi có khóa Tavily và hỏi câu thời gian thực (`isLive`, không nhắc tới tin nhắn), ưu tiên gọi Tavily trước → nhờ Gemini tóm tắt ngắn gọn 1–2 câu (nếu cả quota chat Gemini cũng lỗi 429 thì trả thẳng câu trả lời/snippet mới nhất từ Tavily).
+- **Dọn gọn Google News RSS fallback (`LiveWebSearch.kt`, `GeminiBrain.kt`):**
+  - Bỏ lặp tên nguồn ở cuối tiêu đề báo và **sắp xếp bài mới nhất trước**.
+  - Chặn cả RSS fallback đối với câu hỏi có nhắc đến tin nhắn/thông báo.
+- **Tài liệu & kiểm thử:**
+  - Cập nhật `README.md`, `CUSTOM.md`, đủ 10 ngôn ngữ (`strings_smart.xml`) và mở rộng `LiveWebSearchTest.kt`.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.26` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.27` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
