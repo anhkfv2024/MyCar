@@ -570,7 +570,16 @@ private fun BrowseAppScreen(navigator: CarNavigator) {
         return
     }
     AppBackKey(CarServices.browse, active = true)
-    CarAppStage(CarServices.browse, status, frame, onDisconnect = leave)
+    Box(Modifier.fillMaxSize()) {
+        CarAppStage(CarServices.browse, status, frame, embedded = true, endLabel = null, onDisconnect = leave)
+        CollapsibleTileControls(
+            contentDescription = status.app ?: stringResource(R.string.car_template_stop),
+            onBack = { CarServices.browse.backPressed() },
+            onToggleFull = leave,
+            onHold = leave,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
+    }
 }
 
 private const val APP_START_TIMEOUT_MS = 15_000L
