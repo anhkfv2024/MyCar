@@ -7,39 +7,48 @@ import org.junit.Test
 class LiveWebSearchTest {
 
     @Test
-    fun parseDuckDuckGoHtmlExtractsTitlesAndSnippets() {
-        val html = """
-            <div class="result">
-              <a class="result__a" href="https://example.com/1">Giá xăng hôm nay <b>30/12/2026</b></a>
-              <a class="result__snippet" href="https://example.com/1">RON 95-III &amp; E5 RON 92 cập nhật lúc 15h00: RON 95 khoảng 20.500 đồng/lít.</a>
-            </div>
-            <div class="result">
-              <a class="result__a" href="https://example.com/2">Giá vàng SJC mới nhất</a>
-              <div class="result__snippet">SJC mua vào 84 triệu &quot;đồng/lượng&quot;, bán ra 86 triệu.</div>
-            </div>
+    fun parseGoogleNewsRssExtractsTitlesDatesAndSources() {
+        val xml = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Giá vàng hôm nay 30/12/2026: SJC giảm còn 129,2 - 133,2 triệu đồng/lượng - Báo Lâm Đồng</title>
+                <pubDate>Wed, 30 Dec 2026 07:12:51 GMT</pubDate>
+                <source url="https://example.com">Báo Lâm Đồng</source>
+              </item>
+              <item>
+                <title><![CDATA[Giá xăng dầu hôm nay &amp; ngày mai]]></title>
+                <pubDate>Mon, 28 Dec 2026 03:13:39 GMT</pubDate>
+                <source url="https://example.com">Laodong.vn</source>
+              </item>
+            </channel></rss>
         """.trimIndent()
 
-        val snippets = LiveWebSearch.parseDuckDuckGoHtml(html)
+        val snippets = LiveWebSearch.parseGoogleNewsRss(xml)
         assertEquals(2, snippets.size)
-        assertEquals("Giá xăng hôm nay 30/12/2026", snippets[0].title)
-        assertTrue(snippets[0].text.contains("RON 95-III & E5 RON 92"))
-        assertEquals("Giá vàng SJC mới nhất", snippets[1].title)
-        assertTrue(snippets[1].text.contains("\"đồng/lượng\""))
+        assertTrue(snippets[0].title.contains("129,2 - 133,2"))
+        assertEquals("Báo Lâm Đồng · 30 Dec 2026 07:12", snippets[0].text)
+        assertEquals("Giá xăng dầu hôm nay & ngày mai", snippets[1].title)
     }
 
     @Test
-    fun formatForPromptNumbersSnippetsCleanly() {
-        val formatted = LiveWebSearch.formatForPrompt(
-            listOf(
-                LiveWebSearch.Snippet("Tiêu đề 1", "Nội dung 1"),
-                LiveWebSearch.Snippet("Tiêu đề 2", "Nội dung 2"),
-            ),
+    fun formatForPromptAndDirectReply() {
+        val list = listOf(
+            LiveWebSearch.Snippet("Tin 1", "Báo A · 30 Dec 2026"),
+            LiveWebSearch.Snippet("Tin 2", "Báo B · 29 Dec 2026"),
+            LiveWebSearch.Snippet("Tin 3", "Báo C · 28 Dec 2026"),
         )
-        assertEquals("1. Tiêu đề 1: Nội dung 1\n2. Tiêu đề 2: Nội dung 2", formatted)
+        assertEquals(
+            "1. Tin 1 (Báo A · 30 Dec 2026)\n2. Tin 2 (Báo B · 29 Dec 2026)\n3. Tin 3 (Báo C · 28 Dec 2026)",
+            LiveWebSearch.formatForPrompt(list),
+        )
+        assertEquals(
+            "Tin 1 (Báo A · 30 Dec 2026). Tin 2 (Báo B · 29 Dec 2026)",
+            LiveWebSearch.formatDirectReply(list),
+        )
     }
 
     @Test
-    fun parseDuckDuckGoHtmlReturnsEmptyOnNoResults() {
-        assertTrue(LiveWebSearch.parseDuckDuckGoHtml("<html><body>no results</body></html>").isEmpty())
+    fun parseGoogleNewsRssReturnsEmptyOnNoItems() {
+        assertTrue(LiveWebSearch.parseGoogleNewsRss("<rss><channel></channel></rss>").isEmpty())
     }
 }

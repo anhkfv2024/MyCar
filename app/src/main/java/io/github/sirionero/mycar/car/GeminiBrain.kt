@@ -1014,19 +1014,23 @@ object GeminiBrain {
         }
 
         // Fallback for live queries when native google_search is unavailable/quota-limited:
-        // fetch fresh web snippets directly and ask Gemini (regular chat quota) to summarize concisely.
+        // fetch fresh Google News RSS headlines directly and summarize via Gemini regular chat quota.
+        // If Gemini chat quota also fails, speak the top fresh headlines directly instead of showing 429.
         if (isLive && !searchVerified && (searchQuotaHit || parsed == null || fallbackCandidate != null)) {
             val remaining = deadline - SystemClock.elapsedRealtime()
-            if (remaining > 2_000L) {
+            if (remaining > 1_500L) {
                 val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                val year = today.substring(0, 4)
-                val searchQuery = if (heard.contains(year)) heard else "$heard $today"
-                val snippets = LiveWebSearch.search(searchQuery, maxTimeoutMs = (remaining - 1_200L).coerceAtMost(5_000L))
+                val snippets = LiveWebSearch.search(
+                    query = heard,
+                    isVi = isVi,
+                    maxTimeoutMs = (remaining - 800L).coerceAtMost(6_000L),
+                )
                 if (snippets.isNotEmpty()) {
                     val webContext = LiveWebSearch.formatForPrompt(snippets)
                     val summaryPrompt = buildWebSummaryPrompt(appCtx, heard, today)
-                    val userText = "Question: $heard\n\nLive web search results ($today):\n$webContext"
+                    val userText = "Question: $heard\n\nLatest news headlines ($today):\n$webContext"
                     val summaryCandidates = (listOfNotNull(fallbackCandidate, lastWorkingAutoModel) + candidates).distinct().take(3)
+                    var summarized = false
                     for (sc in summaryCandidates) {
                         val sumRemaining = deadline - SystemClock.elapsedRealtime()
                         if (sumRemaining <= 400L) break
@@ -1042,12 +1046,23 @@ object GeminiBrain {
                         if (res is CallSuccess) {
                             parsed = res.reply
                             searchVerified = true
+                            summarized = true
                             _activeModel.value = sc
                             _lastError.value = ""
                             if (isAuto) rememberWorkingModel(appCtx, sc)
-                            MyCarLog.i("gemini: summarized live web search via $sc (${snippets.size} snippets)")
+                            MyCarLog.i("gemini: summarized live RSS via $sc (${snippets.size} items)")
                             break
                         }
+                    }
+                    if (!summarized) {
+                        parsed = GeminiResponseParser.ParsedReply(
+                            speech = LiveWebSearch.formatDirectReply(snippets),
+                            action = GeminiResponseParser.ActionType.NONE,
+                            target = "",
+                        )
+                        searchVerified = true
+                        _lastError.value = ""
+                        MyCarLog.i("gemini: returning direct live RSS headlines (${snippets.size} items)")
                     }
                 }
             }
