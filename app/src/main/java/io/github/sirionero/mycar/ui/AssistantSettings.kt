@@ -87,8 +87,8 @@ private fun GeminiAssistantSection() {
         mutableStateOf(if (model != GeminiBrain.MODEL_AUTO && model !in availableModels.take(8)) model else "")
     }
 
-    LaunchedEffect(savedKey) {
-        if (savedKey.isNotBlank()) GeminiBrain.refreshModels(context)
+    LaunchedEffect(on, savedKey) {
+        if (on && savedKey.isNotBlank()) GeminiBrain.refreshModels(context)
     }
 
     SettingsSection(stringResource(R.string.gemini_settings_title), footer = stringResource(R.string.gemini_settings_footer)) {
@@ -187,7 +187,7 @@ private fun GeminiAssistantSection() {
             onClick = {
                 scope.launch {
                     if (key.trim() != savedKey) GeminiBrain.setApiKey(context, key)
-                    GeminiBrain.refreshModels(context)
+                    GeminiBrain.refreshModels(context, force = true)
                 }
             },
             enabled = !loadingModels && key.isNotBlank(),

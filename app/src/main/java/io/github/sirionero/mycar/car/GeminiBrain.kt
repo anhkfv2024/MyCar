@@ -647,10 +647,10 @@ object GeminiBrain {
         AppSettings.putString(context.applicationContext, KEY_VOICE_MODE, mode.id)
     }
 
-    suspend fun refreshModels(context: Context? = app): Boolean {
+    suspend fun refreshModels(context: Context? = app, force: Boolean = false): Boolean {
         val ctx = context?.applicationContext ?: app
         val key = _apiKey.value
-        if (key.isBlank()) return false
+        if ((!_enabled.value && !force) || key.isBlank()) return false
         _loadingModels.value = true
         return try {
             withContext(Dispatchers.IO) {
@@ -706,7 +706,7 @@ object GeminiBrain {
         _testing.value = true
         val startMs = SystemClock.elapsedRealtime()
         return try {
-            val refreshed = refreshModels(appCtx)
+            val refreshed = refreshModels(appCtx, force = true)
             val modelErr = _lastError.value
             if (!refreshed && (modelErr.contains("API_KEY", ignoreCase = true) || modelErr.startsWith("HTTP 401") || modelErr.startsWith("HTTP 403"))) {
                 return TestResult(ok = false, error = modelErr)
@@ -923,7 +923,7 @@ object GeminiBrain {
         }
     }
 
-    internal fun isReadyForSummary(): Boolean = _apiKey.value.isNotBlank()
+    internal fun isReadyForSummary(): Boolean = _enabled.value && _apiKey.value.isNotBlank()
 
     internal suspend fun summarizeNotification(
         context: Context,
@@ -931,7 +931,7 @@ object GeminiBrain {
         text: String,
     ): String? {
         val key = _apiKey.value
-        if (key.isBlank() || text.isBlank()) return null
+        if (!_enabled.value || key.isBlank() || text.isBlank()) return null
         val appCtx = context.applicationContext
         val chosen = _model.value
         val isAuto = chosen == MODEL_AUTO
@@ -998,7 +998,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
     }
 
     internal fun wantsGeminiVoice(hasLocalVoice: Boolean): Boolean {
-        if (_apiKey.value.isBlank()) return false
+        if (!_enabled.value || _apiKey.value.isBlank()) return false
         return _voiceMode.value == GeminiVoiceMode.ALWAYS ||
             (_voiceMode.value == GeminiVoiceMode.AUTO && !hasLocalVoice)
     }
@@ -1008,7 +1008,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
 
     private suspend fun synthesizeSpeech(text: String): GeminiResponseParser.AudioInlineData? {
         val key = _apiKey.value
-        if (key.isBlank() || text.isBlank()) return null
+        if (!_enabled.value || key.isBlank() || text.isBlank()) return null
         val ttsCandidates = (cachedTtsModels + FALLBACK_TTS_MODELS).distinct()
         val bodyJson = buildString {
             append("{\"contents\":[{\"parts\":[{\"text\":")
