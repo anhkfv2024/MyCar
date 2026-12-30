@@ -949,6 +949,7 @@ object GeminiBrain {
         }
 
         val isLive = GeminiContextPolicy.isLiveQuery(heard)
+        val mentionsNotif = GeminiContextPolicy.mentionsNotifications(heard)
         val systemPrompt = buildSystemPrompt(appCtx, heard)
 
         var parsed: GeminiResponseParser.ParsedReply? = null
@@ -959,7 +960,69 @@ object GeminiBrain {
         var lastHttpError: CallHttpError? = null
         var search429Count = 0
         var fallbackCandidate: String? = null
-        for (candidate in candidates) {
+
+        // When the user provides a Tavily API key, use it first for live non-notification queries:
+        // only the plain query text is sent (no GPS, notifications, app list, or history).
+        if (isLive && !mentionsNotif && LiveWebSearch.hasTavilyKey) {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 1_500L) {
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                val year = today.substring(0, 4)
+                val tavilyQuery = if (heard.contains(year)) heard else "$heard $today"
+                val tavily = LiveWebSearch.searchTavily(
+                    query = tavilyQuery,
+                    maxTimeoutMs = (remaining - 1_500L).coerceAtMost(8_000L),
+                )
+                if (tavily != null && (tavily.answer.isNotBlank() || tavily.snippets.isNotEmpty())) {
+                    val contextText = buildString {
+                        if (tavily.answer.isNotBlank()) appendLine("Direct summary: ${tavily.answer}")
+                        if (tavily.snippets.isNotEmpty()) append(LiveWebSearch.formatForPrompt(tavily.snippets))
+                    }.trim()
+                    val summaryPrompt = buildWebSummaryPrompt(appCtx, heard, today)
+                    val userText = "Question: $heard\n\nLive web search results ($today):\n$contextText"
+                    val summaryCandidates = (listOfNotNull(lastWorkingAutoModel) + candidates).distinct().take(3)
+                    var summarized = false
+                    for (sc in summaryCandidates) {
+                        val sumRemaining = deadline - SystemClock.elapsedRealtime()
+                        if (sumRemaining <= 400L) break
+                        val res = callCandidate(
+                            key = key,
+                            candidate = sc,
+                            systemPrompt = summaryPrompt,
+                            heard = userText,
+                            withSearchTool = false,
+                            maxTimeoutMs = sumRemaining,
+                            includeHistory = false,
+                        )
+                        if (res is CallSuccess) {
+                            parsed = res.reply
+                            searchVerified = true
+                            summarized = true
+                            _activeModel.value = sc
+                            _lastError.value = ""
+                            if (isAuto) rememberWorkingModel(appCtx, sc)
+                            MyCarLog.i("gemini: summarized Tavily results via $sc")
+                            break
+                        }
+                    }
+                    if (!summarized) {
+                        val direct = tavily.answer.ifBlank { LiveWebSearch.formatDirectReply(tavily.snippets) }
+                        if (direct.isNotBlank()) {
+                            parsed = GeminiResponseParser.ParsedReply(
+                                speech = direct,
+                                action = GeminiResponseParser.ActionType.NONE,
+                                target = "",
+                            )
+                            searchVerified = true
+                            _lastError.value = ""
+                            MyCarLog.i("gemini: returning direct Tavily answer")
+                        }
+                    }
+                }
+            }
+        }
+
+        if (parsed == null) for (candidate in candidates) {
             val remaining = deadline - SystemClock.elapsedRealtime()
             if (remaining <= 400L) {
                 timedOut = true
@@ -1016,7 +1079,7 @@ object GeminiBrain {
         // Fallback for live queries when native google_search is unavailable/quota-limited:
         // fetch fresh Google News RSS headlines directly and summarize via Gemini regular chat quota.
         // If Gemini chat quota also fails, speak the top fresh headlines directly instead of showing 429.
-        if (isLive && !searchVerified && (searchQuotaHit || parsed == null || fallbackCandidate != null)) {
+        if (isLive && !mentionsNotif && !searchVerified && (searchQuotaHit || parsed == null || fallbackCandidate != null)) {
             val remaining = deadline - SystemClock.elapsedRealtime()
             if (remaining > 1_500L) {
                 val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())

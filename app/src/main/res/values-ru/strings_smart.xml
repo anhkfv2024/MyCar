@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Добавить</string>
     <string name="assistant_quick_questions_remove">Удалить</string>
     <string name="assistant_quick_questions_reset">Сбросить</string>
+    <string name="tavily_settings_title">Онлайн-поиск Tavily (необязательно)</string>
+    <string name="tavily_settings_api_key">API-ключ Tavily</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Необязательный бесплатный ключ с tavily.com (1 000 запросов/мес). Отправляется только текст запроса — без GPS, сообщений и личных данных.</string>
 </resources>

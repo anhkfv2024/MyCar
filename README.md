@@ -314,7 +314,9 @@ moving.
   GPS coordinates only when the question needs location; and enabled app/site names only for
   open/play commands. Turns mentioning notifications are not kept in follow-up history. Answers
   are not cached, search online with a 20-second total timeout, warn when information has not
-  been verified online, and logs omit API keys, GPS, spoken text, and message content. Prefer your own
+  been verified online, and logs omit API keys, GPS, spoken text, and message content. If you
+  optionally add a **Tavily API key** (Settings > Assistant), live non-notification queries send
+  only the plain search query text to Tavily — never GPS, messages, app lists, or history. Prefer your own
   assistant? Choose the phone's — Gemini, Google, Claude, and the rest — and myCar wakes it
   the way the swipe up from a bottom corner of the phone does, rather than in a typed chat.
   With the phone locked, myCar lights it and asks you to unlock it, and the assistant starts

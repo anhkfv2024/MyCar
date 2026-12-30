@@ -35,6 +35,7 @@ import io.github.sirionero.mycar.car.AssistantChoice
 import io.github.sirionero.mycar.car.CarSettings
 import io.github.sirionero.mycar.car.GeminiBrain
 import io.github.sirionero.mycar.car.GeminiVoiceMode
+import io.github.sirionero.mycar.car.LiveWebSearch
 import io.github.sirionero.mycar.car.PhoneAssistants
 import io.github.sirionero.mycar.car.QuickQuestions
 import io.github.sirionero.mycar.speech.VoiceLanguage
@@ -166,6 +167,42 @@ private fun GeminiAssistantSection() {
                 }
             }
         }
+    }
+
+    val savedTavilyKey by LiveWebSearch.tavilyApiKey.collectAsState()
+    var tavilyKey by remember(savedTavilyKey) { mutableStateOf(savedTavilyKey) }
+    var showTavilyKey by remember { mutableStateOf(false) }
+
+    SettingsSection(
+        stringResource(R.string.tavily_settings_title),
+        footer = stringResource(R.string.tavily_settings_footer),
+    ) {
+        OutlinedTextField(
+            value = tavilyKey,
+            onValueChange = {
+                tavilyKey = it
+                LiveWebSearch.setTavilyApiKey(context, it)
+            },
+            label = { Text(stringResource(R.string.tavily_settings_api_key)) },
+            placeholder = { Text(stringResource(R.string.tavily_settings_api_key_placeholder)) },
+            singleLine = true,
+            visualTransformation = if (showTavilyKey) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { showTavilyKey = !showTavilyKey }) {
+                    Text(if (showTavilyKey) "••••" else "ABC")
+                }
+            },
+            keyboardActions = KeyboardActions(onDone = { LiveWebSearch.setTavilyApiKey(context, tavilyKey) }),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .onFocusChanged {
+                    if (!it.isFocused && tavilyKey.trim() != savedTavilyKey) {
+                        LiveWebSearch.setTavilyApiKey(context, tavilyKey)
+                    }
+                },
+        )
     }
 
     SettingsSection(stringResource(R.string.gemini_voice_title)) {

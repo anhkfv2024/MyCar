@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Thêm</string>
     <string name="assistant_quick_questions_remove">Xóa</string>
     <string name="assistant_quick_questions_reset">Khôi phục mặc định</string>
+    <string name="tavily_settings_title">Tìm kiếm trực tuyến Tavily (tùy chọn)</string>
+    <string name="tavily_settings_api_key">Khóa API Tavily</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Tùy chọn, miễn phí 1.000 lượt/tháng từ tavily.com. Chỉ gửi câu hỏi tìm kiếm — không gửi GPS, tin nhắn, danh sách app hay dữ liệu cá nhân.</string>
 </resources>

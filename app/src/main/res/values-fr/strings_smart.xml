@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Ajouter</string>
     <string name="assistant_quick_questions_remove">Supprimer</string>
     <string name="assistant_quick_questions_reset">Réinitialiser</string>
+    <string name="tavily_settings_title">Recherche en direct Tavily (optionnel)</string>
+    <string name="tavily_settings_api_key">Clé API Tavily</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Clé gratuite optionnelle sur tavily.com (1 000 recherches/mois). Seule la requête texte est envoyée — jamais le GPS, les messages ou vos données personnelles.</string>
 </resources>

@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">添加</string>
     <string name="assistant_quick_questions_remove">删除</string>
     <string name="assistant_quick_questions_reset">恢复默认</string>
+    <string name="tavily_settings_title">Tavily 在线搜索（可选）</string>
+    <string name="tavily_settings_api_key">Tavily API 密钥</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">可选，来自 tavily.com 的免费密钥（每月 1,000 次搜索）。仅发送搜索文本 — 绝不发送 GPS、消息、应用列表或个人数据。</string>
 </resources>

@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Adicionar</string>
     <string name="assistant_quick_questions_remove">Remover</string>
     <string name="assistant_quick_questions_reset">Restaurar</string>
+    <string name="tavily_settings_title">Busca ao vivo Tavily (opcional)</string>
+    <string name="tavily_settings_api_key">Chave API Tavily</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Chave gratuita opcional em tavily.com (1.000 buscas/mês). Apenas o texto da busca é enviado — nunca GPS, mensagens ou dados pessoais.</string>
 </resources>

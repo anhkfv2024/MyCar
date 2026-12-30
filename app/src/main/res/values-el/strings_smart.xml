@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Προσθήκη</string>
     <string name="assistant_quick_questions_remove">Αφαίρεση</string>
     <string name="assistant_quick_questions_reset">Επαναφορά</string>
+    <string name="tavily_settings_title">Ζωντανή αναζήτηση Tavily (προαιρετικό)</string>
+    <string name="tavily_settings_api_key">Κλειδί API Tavily</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Προαιρετικό δωρεάν κλειδί από tavily.com (1.000 αναζητήσεις/μήνα). Στέλνεται μόνο το κείμενο αναζήτησης — ποτέ GPS, μηνύματα ή προσωπικά δεδομένα.</string>
 </resources>

@@ -44,4 +44,8 @@
     <string name="assistant_quick_questions_add">Add</string>
     <string name="assistant_quick_questions_remove">Remove</string>
     <string name="assistant_quick_questions_reset">Reset defaults</string>
+    <string name="tavily_settings_title">Tavily live search (optional)</string>
+    <string name="tavily_settings_api_key">Tavily API key</string>
+    <string name="tavily_settings_api_key_placeholder">tvly-...</string>
+    <string name="tavily_settings_footer">Optional free key from tavily.com (1,000 searches/month). Only the search query text is sent — never GPS, messages, app lists, or personal data.</string>
 </resources>
