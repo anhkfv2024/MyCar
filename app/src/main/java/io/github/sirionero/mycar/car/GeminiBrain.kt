@@ -716,9 +716,9 @@ object GeminiBrain {
             val candidates = if (isAuto) {
                 (listOfNotNull(lastWorkingAutoModel) +
                     GeminiResponseParser.rankModelsForAuto(GeminiResponseParser.sanitizeModelIds(_availableModels.value)) +
-                    FALLBACK_MODELS).distinct().take(4)
+                    FALLBACK_MODELS).distinct().take(6)
             } else {
-                listOf(chosen, "gemini-2.5-flash", "gemini-flash-latest").distinct()
+                listOf(chosen, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest").distinct()
             }
             val isVi = VoiceLanguages.current(appCtx) == VoiceLanguage.VI
             val testPrompt = if (isVi) {
@@ -730,8 +730,11 @@ object GeminiBrain {
             var lastErr = modelErr.ifBlank { "No response" }
             for (candidate in candidates) {
                 val outcome = callCandidate(key, candidate, systemPrompt, testPrompt, withSearchTool = true)
-                val finalOutcome = if (outcome is CallHttpError && outcome.code == 400 && !outcome.detail.contains("API_KEY", ignoreCase = true)) {
-                    MyCarLog.i("gemini-test: $candidate rejected google_search tool - retrying JSON mode")
+                val finalOutcome = if (outcome is CallHttpError &&
+                    (outcome.code == 400 || outcome.code == 429) &&
+                    !outcome.detail.contains("API_KEY", ignoreCase = true)
+                ) {
+                    MyCarLog.i("gemini-test: $candidate HTTP ${outcome.code} with google_search - retrying without search")
                     callCandidate(key, candidate, systemPrompt, testPrompt, withSearchTool = false)
                 } else {
                     outcome
@@ -793,9 +796,9 @@ object GeminiBrain {
                 GeminiResponseParser.rankModelsForAuto(GeminiResponseParser.sanitizeModelIds(_availableModels.value)) +
                 FALLBACK_MODELS)
                 .distinct()
-                .take(4)
+                .take(6)
         } else {
-            listOf(chosen, "gemini-2.5-flash", "gemini-flash-latest").distinct()
+            listOf(chosen, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest").distinct()
         }
 
         val systemPrompt = buildSystemPrompt(appCtx, heard)
@@ -805,8 +808,11 @@ object GeminiBrain {
         var lastHttpError: CallHttpError? = null
         for (candidate in candidates) {
             val outcome = callCandidate(key, candidate, systemPrompt, heard, withSearchTool = true)
-            val finalOutcome = if (outcome is CallHttpError && outcome.code == 400 && !outcome.detail.contains("API_KEY", ignoreCase = true)) {
-                MyCarLog.i("gemini: $candidate rejected google_search tool - retrying JSON mode")
+            val finalOutcome = if (outcome is CallHttpError &&
+                (outcome.code == 400 || outcome.code == 429) &&
+                !outcome.detail.contains("API_KEY", ignoreCase = true)
+            ) {
+                MyCarLog.i("gemini: $candidate HTTP ${outcome.code} with google_search - retrying without search")
                 callCandidate(key, candidate, systemPrompt, heard, withSearchTool = false)
             } else {
                 outcome

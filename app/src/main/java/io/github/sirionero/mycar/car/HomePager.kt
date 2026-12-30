@@ -229,7 +229,7 @@ internal fun HomePager(onHome: Boolean, mapSplit: Boolean, mapPage: @Composable 
             modifier = Modifier.fillMaxSize(),
             pageSpacing = PageGap,
             beyondViewportPageCount = pages.size,
-            userScrollEnabled = !changing,
+            userScrollEnabled = !changing && besideMap,
             key = { index -> pages.getOrNull(index)?.id ?: (-1 - index) },
         ) { index ->
             val page = pages.getOrNull(index) ?: return@HorizontalPager
