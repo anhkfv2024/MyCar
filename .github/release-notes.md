@@ -1,14 +1,23 @@
-# myCar v1.2.22
+# myCar v1.2.23
 
-Sửa lỗi **văng app khi bấm Kiểm tra kết nối Gemini** từ Cài đặt điện thoại, ẩn thanh **chấm chuyển trang** khi mở bàn phím tìm kiếm bản đồ, và bổ sung fallback tìm kiếm qua `LocationNavigator` cho bản đồ Google Maps mod (`microG Maps`).
+Siết chặt công tắc **Gemini** (tắt là chặn thật mọi API tự động), tối thiểu hóa dữ liệu gửi đi và làm sạch log, giới hạn timeout tìm kiếm **10 giây**, đồng thời thêm danh sách **Câu hỏi nhanh** khi bấm micro.
 
 ## Thay đổi chính
-- **Sửa crash Test Gemini (`GeminiBrain.kt`):**
-  - Đổi `CarServices.media.now.value` sang `CarServices.mediaOrNull()?.now?.value` trong `buildContextBlock()` để nút **Kiểm tra kết nối Gemini** hoạt động an toàn ngay cả khi chưa mở màn hình xe (`CarServices.init()` chưa chạy).
-- **Ẩn `PageDots` khi mở bàn phím (`HomePager.kt`):**
-  - Theo dõi `CarKeyboardVisibility.state` để tự ẩn thanh chấm chuyển trang `▲ • • •`, không còn che phím dấu cách trên bàn phím tìm kiếm bản đồ.
-- **Fallback tìm kiếm Google Maps mod (`TemplateChrome.kt`):**
-  - Khi tìm điểm đến trên bản đồ Google Maps / `microG Maps` mod, tự chuyển hướng qua `LocationNavigator.navigateToQuery(...)` (hỗ trợ mở qua Shizuku VirtualDisplay khi bật Shizuku).
+- **Công tắc Gemini chặn thật (`GeminiBrain.kt`, `MessagePopup.kt`, `AssistantSettings.kt`):**
+  - Khi tắt công tắc, chặn toàn bộ gọi API tự động (`ask`, `summarizeNotification`, `wantsGeminiVoice`, `synthesizeSpeech`, tự tải model) và ẩn ngay nút tóm tắt AI trên popup tin nhắn.
+  - Hai nút bấm tay **Kiểm tra kết nối Gemini** và **Tải danh sách model mới nhất** vẫn hoạt động bình thường.
+- **Gửi ít dữ liệu nhất & làm sạch log (`GeminiBrain.kt`, `CarUi.kt`, `AssistantSettings.kt`):**
+  - Thêm công tắc **Gửi thông báo cho AI** (mặc định tắt); ẩn nút tóm tắt AI khi tắt.
+  - Thông báo chỉ gửi khi công tắc bật *và* câu hỏi nhắc đến tin nhắn; GPS chỉ gửi khi hỏi vị trí; danh sách app/trang chỉ gửi khi lệnh mở/phát.
+  - Không lưu lượt hỏi/trả lời có nhắc đến tin nhắn vào lịch sử. `testConnection()` dùng prompt tối giản không kèm GPS/thông báo/app.
+  - Bỏ key, GPS, câu nói, nội dung tin nhắn và `target` khỏi log. Cập nhật `README.md` cho khớp dữ liệu thực sự gửi đi.
+- **Tìm kiếm online, timeout 10 giây, báo mất mạng (`GeminiBrain.kt`):**
+  - Kiểm tra mạng trước khi gọi; mất mạng thì báo ngay.
+  - Tổng thời gian chờ tối đa 10 giây; lưu và ưu tiên gọi model trả lời được gần nhất trước.
+  - Không lưu cache câu trả lời; cảnh báo rõ nếu thông tin chưa được kiểm tra trực tuyến.
+- **Danh sách câu hỏi nhanh (`QuickQuestions.kt`, `AssistantOverlay.kt`, `AssistantSettings.kt`):**
+  - Hiện nút bấm nhanh khi bấm micro (6 câu mặc định Việt/Anh).
+  - Cho phép thêm, xóa hoặc khôi phục mặc định trong **Cài đặt > Trợ lý** (tối đa 12 câu).
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.21` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.22` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
