@@ -950,8 +950,9 @@ private fun EditCover(name: String, onChoose: () -> Unit, modifier: Modifier) {
 private fun PageDots(pages: List<HomePage>, current: Int, onPage: (Int) -> Unit, onEdit: () -> Unit, modifier: Modifier) {
     val onMap = pages.getOrNull(current)?.layout == PageLayout.MAP
     val wake = LocalMapControlsWake.current
+    val keyboardOpen by CarKeyboardVisibility.state
     AnimatedVisibility(
-        visible = !onMap || wake.awake,
+        visible = !keyboardOpen && (!onMap || wake.awake),
         modifier = modifier,
         enter = fadeIn(tween(DotsFadeMs)),
         exit = fadeOut(tween(DotsFadeMs)),

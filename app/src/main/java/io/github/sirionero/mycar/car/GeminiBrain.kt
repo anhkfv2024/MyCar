@@ -1349,8 +1349,8 @@ $ctxBlock
         if (vm.isFresh()) {
             appendLine("Speed: ${vm.speedKmh} km/h, Limit: ${vm.speedLimitKmh} km/h")
         }
-        val now = CarServices.media.now.value
-        if (now.title.isNotBlank()) {
+        val now = CarServices.mediaOrNull()?.now?.value
+        if (now != null && now.title.isNotBlank()) {
             appendLine("Now playing: ${now.title} - ${now.artist} (${if (now.playing) "playing" else "paused"})")
         }
         appendLine("Car screens: Home, Apps, Dashboard, Settings, Phone, Browser, Cinema, Weather, Media, ScreenSharing")

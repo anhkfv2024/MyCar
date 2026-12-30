@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.PaddingValues
 
 /**
@@ -117,11 +118,33 @@ fun visibleAreaFor(template: Template?, width: Int, height: Int, minPanePx: Int 
 
 @Composable
 private fun NavigationChrome(template: NavigationTemplate, modifier: Modifier) {
+    val context = LocalContext.current
+    val navigator = LocalCarNavigator.current
+    val frame by CarEnvironment.frame.collectAsState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val connection = templateConnection()
     val pan by connection.panMode.collectAsState()
     val awake = LocalMapControlsWake.current.awake
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    val runMapSearch: (String) -> Unit = { raw ->
+        val dest = raw.trim()
+        if (dest.isNotEmpty()) {
+            val pkg = connection.appPackage.orEmpty().lowercase()
+            val isMapsMod = pkg.contains("maps") &&
+                pkg != "app.organicmaps" &&
+                pkg != "com.mapswithme.maps.pro"
+            if (isMapsMod) {
+                scope.launch {
+                    LocationNavigator.navigateToQuery(context, navigator, frame, dest)
+                }
+            } else {
+                connection.navigateTo(dest)
+            }
+            query = ""
+            searching = false
+        }
+    }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
         if (!searching) {
             // On a narrow map (the player beside it, a large size) the card leaves the right edge to the
@@ -158,14 +181,6 @@ private fun NavigationChrome(template: NavigationTemplate, modifier: Modifier) {
                 TravelEstimateBar(it, Modifier.align(Alignment.BottomStart).padding(12.dp))
             }
         } else {
-            val submit = {
-                val dest = query.trim()
-                if (dest.isNotEmpty()) {
-                    connection.navigateTo(dest)
-                    query = ""
-                    searching = false
-                }
-            }
             Column(Modifier.fillMaxWidth().fillMaxHeight()) {
                 ChromeSurface(
                     Modifier.fillMaxWidth().padding(12.dp),
@@ -189,11 +204,7 @@ private fun NavigationChrome(template: NavigationTemplate, modifier: Modifier) {
                                     onPartial = { query = it },
                                     onResult = { spoken ->
                                         query = spoken
-                                        if (spoken.isNotBlank()) {
-                                            connection.navigateTo(spoken.trim())
-                                            query = ""
-                                            searching = false
-                                        }
+                                        runMapSearch(spoken)
                                     },
                                     onError = {},
                                 )
@@ -220,7 +231,7 @@ private fun NavigationChrome(template: NavigationTemplate, modifier: Modifier) {
                 CarKeyboard(
                     text = query,
                     onTextChange = { query = it },
-                    onSubmit = submit,
+                    onSubmit = { runMapSearch(query) },
                     onDismiss = { searching = false },
                 )
             }

@@ -1,13 +1,14 @@
-# myCar v1.2.21
+# myCar v1.2.22
 
-Khắc phục lỗi **Gemini `HTTP 429` do quota Google Search Free Tier** và **khóa vuốt `HorizontalPager` trên trang Bản đồ chính** để kéo/di chuyển bản đồ ổn định với mọi kiểu taskbar.
+Sửa lỗi **văng app khi bấm Kiểm tra kết nối Gemini** từ Cài đặt điện thoại, ẩn thanh **chấm chuyển trang** khi mở bàn phím tìm kiếm bản đồ, và bổ sung fallback tìm kiếm qua `LocationNavigator` cho bản đồ Google Maps mod (`microG Maps`).
 
 ## Thay đổi chính
-- **Gemini `HTTP 429` fallback (`GeminiBrain.kt`):**
-  - Khi bật `google_search` gặp `HTTP 429` (hoặc `400`), tự động thử lại không kèm `google_search` thay vì bỏ qua ngay.
-  - Mở rộng danh sách thử tự động lên 6 model (bao gồm `gemini-2.5-flash-lite`, `gemini-2.5-flash`, `gemini-flash-latest`) để tự chọn model còn quota.
-- **Khóa vuốt trang trên Bản đồ chính (`HomePager.kt`):**
-  - Đặt `userScrollEnabled = !changing && besideMap` cho `HorizontalPager` để khi đang ở trang Bản đồ chính (`PageLayout.MAP`), thao tác kéo ngang luôn đi thẳng vào bản đồ (kể cả khi dùng taskbar cố định).
+- **Sửa crash Test Gemini (`GeminiBrain.kt`):**
+  - Đổi `CarServices.media.now.value` sang `CarServices.mediaOrNull()?.now?.value` trong `buildContextBlock()` để nút **Kiểm tra kết nối Gemini** hoạt động an toàn ngay cả khi chưa mở màn hình xe (`CarServices.init()` chưa chạy).
+- **Ẩn `PageDots` khi mở bàn phím (`HomePager.kt`):**
+  - Theo dõi `CarKeyboardVisibility.state` để tự ẩn thanh chấm chuyển trang `▲ • • •`, không còn che phím dấu cách trên bàn phím tìm kiếm bản đồ.
+- **Fallback tìm kiếm Google Maps mod (`TemplateChrome.kt`):**
+  - Khi tìm điểm đến trên bản đồ Google Maps / `microG Maps` mod, tự chuyển hướng qua `LocationNavigator.navigateToQuery(...)` (hỗ trợ mở qua Shizuku VirtualDisplay khi bật Shizuku).
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.20` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.21` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
