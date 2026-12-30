@@ -587,8 +587,9 @@ object GeminiBrain {
     private const val FOLLOW_ON_MS = 5 * 60_000L
     private const val MAX_HISTORY_TURNS = 6
     private const val TOTAL_ASK_TIMEOUT_MS = 10_000L
-    private const val TIMEOUT_S = 10L
-    private const val MODEL_FETCH_TIMEOUT_S = 6L
+    private const val TEST_TIMEOUT_MS = 20_000L
+    private const val TIMEOUT_S = 20L
+    private const val MODEL_FETCH_TIMEOUT_S = 8L
     private const val TTS_TIMEOUT_S = 8L
     private const val GEMINI_TTS_VOICE = "Kore"
     private const val MEDIA_CONNECT_WAIT_MS = 2_500L
@@ -647,7 +648,7 @@ object GeminiBrain {
     val ready: Boolean get() = _enabled.value && _apiKey.value.isNotBlank()
 
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(5L, TimeUnit.SECONDS)
+        .connectTimeout(8L, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
         .callTimeout(TIMEOUT_S, TimeUnit.SECONDS)
         .build()
@@ -803,6 +804,13 @@ object GeminiBrain {
         if (key.isBlank()) {
             return TestResult(ok = false, error = appCtx.getString(R.string.gemini_test_no_key))
         }
+        val isVi = VoiceLanguages.current(appCtx) == VoiceLanguage.VI
+        if (!isOnline(appCtx)) {
+            return TestResult(
+                ok = false,
+                error = if (isVi) "Không có kết nối mạng" else "No internet connection",
+            )
+        }
         _testing.value = true
         val startMs = SystemClock.elapsedRealtime()
         return try {
@@ -820,7 +828,6 @@ object GeminiBrain {
             } else {
                 listOf(chosen, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest").distinct()
             }
-            val isVi = VoiceLanguages.current(appCtx) == VoiceLanguage.VI
             val testPrompt = if (isVi) {
                 "Giá xăng RON 95 hôm nay tại Việt Nam khoảng bao nhiêu? Trả lời ngắn gọn 1 câu."
             } else {
@@ -829,13 +836,27 @@ object GeminiBrain {
             val systemPrompt = buildSystemPrompt(appCtx, testPrompt, includeContext = false)
             var lastErr = modelErr.ifBlank { "No response" }
             for (candidate in candidates) {
-                val outcome = callCandidate(key, candidate, systemPrompt, testPrompt, withSearchTool = true)
+                val outcome = callCandidate(
+                    key,
+                    candidate,
+                    systemPrompt,
+                    testPrompt,
+                    withSearchTool = true,
+                    maxTimeoutMs = TEST_TIMEOUT_MS,
+                )
                 val finalOutcome = if (outcome is CallHttpError &&
                     (outcome.code == 400 || outcome.code == 429) &&
                     !outcome.detail.contains("API_KEY", ignoreCase = true)
                 ) {
                     MyCarLog.i("gemini-test: $candidate HTTP ${outcome.code} with google_search - retrying without search")
-                    callCandidate(key, candidate, systemPrompt, testPrompt, withSearchTool = false)
+                    callCandidate(
+                        key,
+                        candidate,
+                        systemPrompt,
+                        testPrompt,
+                        withSearchTool = false,
+                        maxTimeoutMs = TEST_TIMEOUT_MS,
+                    )
                 } else {
                     outcome
                 }
@@ -861,6 +882,7 @@ object GeminiBrain {
                     }
                     NETWORK_ERROR -> {
                         lastErr = _lastError.value.ifBlank { "Network error" }
+                        if (!isOnline(appCtx)) break
                     }
                 }
             }
@@ -1073,11 +1095,18 @@ object GeminiBrain {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val msg = e.javaClass.simpleName
+            val msg = friendlyNetworkError(e)
             _lastError.value = msg
-            MyCarLog.w("gemini: $candidate request failed ($msg)")
+            MyCarLog.w("gemini: $candidate request failed (${e.javaClass.simpleName})")
             NETWORK_ERROR
         }
+    }
+
+    private fun friendlyNetworkError(e: Exception): String = when (e) {
+        is java.io.InterruptedIOException -> "Timeout (quá thời gian chờ)"
+        is java.net.UnknownHostException -> "Không kết nối được máy chủ (DNS)"
+        is java.net.ConnectException -> "Không thể kết nối máy chủ"
+        else -> e.javaClass.simpleName
     }
 
     internal fun isReadyForSummary(): Boolean =
