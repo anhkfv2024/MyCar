@@ -1,13 +1,15 @@
-# myCar v1.2.34
+# myCar v1.2.35
 
-Thêm đủ **2 chế độ thu âm thanh xe qua Shizuku** (Android 12+, không cần root, **không hiện hộp thoại *"Share màn hình"***) lấy cảm hứng từ kiến trúc `ShellAudioService` của AARE.
+Hoàn thiện giao diện Shizuku, tăng tốc phản hồi trợ lý Gemini, thu gọn thanh nút nổi trong `WebMusicApp`, và hiển thị thông số kết nối thực tế ngay trong Cài đặt.
 
 ## Thay đổi chính
-- **2 mode thu âm thanh qua Shizuku (`IShizukuAudioService.aidl`, `ShizukuAudioService.kt`, `ShizukuAudioCapture.kt`):**
-  - **`REMOTE_SUBMIX`:** thu thẳng `MediaRecorder.AudioSource.REMOTE_SUBMIX` qua quyền `shell` (UID 2000) — thu cả nhạc lẫn giọng chỉ đường, tắt loa điện thoại, ổn định nhất trên Android 12+.
-  - **`AudioPolicy`:** đăng ký `AudioPolicy` qua reflection để bắt nhạc, game, chỉ đường và trợ lý; **tự lùi về `REMOTE_SUBMIX`** nếu ROM chặn API ẩn.
-- **Tự fallback an toàn (`CarAudio.kt`, `MyCarApplication.kt`):** ưu tiên Shizuku khi bật và đang chạy; nếu Shizuku chưa chạy hoặc lỗi thì tự lùi về `MediaProjection` cũ để không mất tiếng.
-- **Cài đặt trong `Cài đặt → Shizuku` (`ShizukuSettings.kt`):** mục **Thu âm thanh xe qua Shizuku** (3 lựa chọn: `Tắt` / `REMOTE_SUBMIX` / `AudioPolicy`), dịch đủ 10 ngôn ngữ (`strings_shizuku_audio.xml`).
+- **Giao diện & ghi chú Shizuku (`ShizukuSettings.kt`, `strings_shizuku.xml` 10 ngôn ngữ):**
+  - Đổi hàng nút `Cấp quyền âm thanh xe` / `Mở Shizuku` sang `FlowRow` để không bị ép chữ dọc.
+  - Cập nhật `shizuku_status_footer` nói rõ cần giữ Shizuku chạy sau mỗi lần khởi động lại khi dùng thu âm thanh xe qua Shizuku.
+- **Cooldown `429`/`404` cho Gemini (`GeminiBrain.kt`):** model lỗi `429` nghỉ 2 phút, `404` nghỉ 30 phút để tránh lặp lại 6 model lỗi mỗi lần hỏi.
+- **Hỗ trợ pipe `GUIDANCE` riêng trong `AudioPolicy` & trạng thái thực tế (`IShizukuAudioService.aidl`, `ShizukuAudioService.kt`, `ShizukuAudioCapture.kt`, `ShizukuSettings.kt`):** hiển thị chế độ Shizuku audio đang chạy thực tế (`AudioPolicy` / `REMOTE_SUBMIX` / `fallback`) và chỉ mở pipe thứ 2 khi có `guidanceConsumer`.
+- **Thu gọn nút Back/Lyrics trong `WebMusicApp` (`WebMusicApp.kt`):** ẩn thành tab `›` nhỏ gọn ở góc trên trái, tự thu lại sau 5 giây để không đè header NhacCuaTui / Zing MP3 ở `800×480`.
+- **Hiển thị thông số kết nối thực tế gần nhất (`WirelessQuality.kt`, `WirelessQualityRows.kt`, `MyCarRunner.kt`):** hiện độ phân giải, fps, bitrate cap, codec âm thanh và loại kết nối (`Wi-Fi`/`USB`) ngay dưới mục Bitrate video không dây.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.33` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.34` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
