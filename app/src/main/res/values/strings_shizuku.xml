@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">One-tap permissions and Android apps list</string>
     <string name="shizuku_status_title">Shizuku status</string>
-    <string name="shizuku_status_footer">Shizuku lets myCar grant adb-level permissions without a computer and list installed Android apps. You can turn debugging off after granting permissions.</string>
+    <string name="shizuku_status_footer">Shizuku lets myCar grant adb-level permissions without a computer, list Android apps, and capture car audio without the screen share prompt. Keep Shizuku running (restart it via wireless debugging or adb after a reboot) when using Shizuku car audio.</string>
     <string name="shizuku_status_not_installed">Shizuku is not installed</string>
     <string name="shizuku_status_not_running">Shizuku is not running</string>
     <string name="shizuku_status_needs_permission">Permission required</string>

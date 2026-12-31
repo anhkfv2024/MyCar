@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Permissions en un geste et liste d\'apps Android</string>
     <string name="shizuku_status_title">État de Shizuku</string>
-    <string name="shizuku_status_footer">Shizuku accorde des permissions adb sans PC et liste les apps Android. Le débogage peut être désactivé ensuite.</string>
+    <string name="shizuku_status_footer">Shizuku permet à myCar d\'accorder des permissions adb sans PC, de lister les apps Android et de capturer l\'audio voiture sans invite de partage d\'écran. Laissez Shizuku actif (relancez-le après un redémarrage) pour l\'audio via Shizuku.</string>
     <string name="shizuku_status_not_installed">Shizuku n\'est pas installé</string>
     <string name="shizuku_status_not_running">Shizuku n\'est pas actif</string>
     <string name="shizuku_status_needs_permission">Permission requise</string>

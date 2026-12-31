@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Cấp quyền 1 chạm và danh sách ứng dụng Android</string>
     <string name="shizuku_status_title">Trạng thái Shizuku</string>
-    <string name="shizuku_status_footer">Shizuku giúp myCar cấp quyền kiểu adb không cần máy tính và liệt kê ứng dụng Android. Sau khi cấp quyền bạn có thể tắt gỡ lỗi.</string>
+    <string name="shizuku_status_footer">Shizuku giúp myCar cấp quyền kiểu adb không cần máy tính, liệt kê ứng dụng Android và thu âm thanh xe không cần Share màn hình. Khi dùng Thu âm thanh xe qua Shizuku, hãy giữ Shizuku đang chạy (bật lại sau mỗi lần khởi động lại máy).</string>
     <string name="shizuku_status_not_installed">Chưa cài đặt Shizuku</string>
     <string name="shizuku_status_not_running">Shizuku chưa chạy</string>
     <string name="shizuku_status_needs_permission">Cần cấp quyền cho myCar</string>

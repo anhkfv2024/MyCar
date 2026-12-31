@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Άδειες με ένα πάτημα και λίστα εφαρμογών Android</string>
     <string name="shizuku_status_title">Κατάσταση Shizuku</string>
-    <string name="shizuku_status_footer">Το Shizuku δίνει άδειες adb χωρίς υπολογιστή και εμφανίζει τις εφαρμογές Android. Μπορείτε να απενεργοποιήσετε τον εντοπισμό σφαλμάτων μετά.</string>
+    <string name="shizuku_status_footer">Το Shizuku επιτρέπει στο myCar δικαιώματα adb χωρίς υπολογιστή, λίστα εφαρμογών Android και ήχο αυτοκινήτου χωρίς παράθυρο κοινής χρήσης οθόνης. Διατηρήστε το Shizuku ενεργό (επανεκκίνηση μετά από reboot) όταν χρησιμοποιείτε ήχο μέσω Shizuku.</string>
     <string name="shizuku_status_not_installed">Το Shizuku δεν είναι εγκατεστημένο</string>
     <string name="shizuku_status_not_running">Το Shizuku δεν εκτελείται</string>
     <string name="shizuku_status_needs_permission">Απαιτείται άδεια</string>

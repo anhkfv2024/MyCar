@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">一键授权与 Android 应用列表</string>
     <string name="shizuku_status_title">Shizuku 状态</string>
-    <string name="shizuku_status_footer">Shizuku 可无需电脑授予 adb 权限并列出 Android 应用，授权后可关闭调试。</string>
+    <string name="shizuku_status_footer">Shizuku 可让 myCar 无需电脑授予 adb 权限、列出 Android 应用，并在无弹窗的情况下采集车载音频。使用 Shizuku 采集音频时，请保持 Shizuku 运行（重启手机后需重新启动）。</string>
     <string name="shizuku_status_not_installed">未安装 Shizuku</string>
     <string name="shizuku_status_not_running">Shizuku 未运行</string>
     <string name="shizuku_status_needs_permission">需要授权</string>

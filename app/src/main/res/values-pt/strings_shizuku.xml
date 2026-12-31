@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Permissões num toque e lista de apps Android</string>
     <string name="shizuku_status_title">Estado do Shizuku</string>
-    <string name="shizuku_status_footer">O Shizuku concede permissões adb sem PC e lista apps Android. Pode desativar a depuração depois.</string>
+    <string name="shizuku_status_footer">O Shizuku permite ao myCar conceder permissões adb sem PC, listar apps Android e capturar áudio do carro sem aviso de compartilhar tela. Mantenha o Shizuku ativo (reinicie após reiniciar o telefone) ao usar áudio via Shizuku.</string>
     <string name="shizuku_status_not_installed">O Shizuku não está instalado</string>
     <string name="shizuku_status_not_running">O Shizuku não está em execução</string>
     <string name="shizuku_status_needs_permission">Permissão necessária</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Berechtigungen mit einem Tipp und Android-App-Liste</string>
     <string name="shizuku_status_title">Shizuku-Status</string>
-    <string name="shizuku_status_footer">Shizuku erteilt adb-Berechtigungen ohne PC und listet Android-Apps auf. Danach kann das Debugging wieder deaktiviert werden.</string>
+    <string name="shizuku_status_footer">Shizuku ermöglicht myCar adb-Berechtigungen ohne PC, eine Liste aller Android-Apps und Auto-Audio ohne Bildschirmfreigabe-Dialog. Lasse Shizuku laufen (nach Neustart neu starten), wenn du Auto-Audio über Shizuku nutzt.</string>
     <string name="shizuku_status_not_installed">Shizuku ist nicht installiert</string>
     <string name="shizuku_status_not_running">Shizuku läuft nicht</string>
     <string name="shizuku_status_needs_permission">Berechtigung erforderlich</string>

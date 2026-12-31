@@ -5,6 +5,8 @@ import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,6 +54,7 @@ import rikka.shizuku.Shizuku
  * - One-tap grant for PROJECT_MEDIA & WRITE_SECURE_SETTINGS (replaces adb)
  * - Searchable list of installed Android apps queried & launched via Shizuku
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ShizukuSettings() {
     val context = LocalContext.current
@@ -135,9 +138,10 @@ internal fun ShizukuSettings() {
             },
         )
         SettingsDivider()
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (status) {
                 ShizukuHelper.Status.NOT_INSTALLED -> Button(

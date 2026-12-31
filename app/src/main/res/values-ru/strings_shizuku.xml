@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_group_shizuku_detail">Права в одно касание и список приложений Android</string>
     <string name="shizuku_status_title">Статус Shizuku</string>
-    <string name="shizuku_status_footer">Shizuku выдаёт права adb без ПК и показывает список приложений Android. После этого отладку можно выключить.</string>
+    <string name="shizuku_status_footer">Shizuku позволяет myCar выдавать adb-разрешения без ПК, показывать список приложений Android и захватывать звук авто без запроса трансляции экрана. Держите Shizuku запущенным (перезапустите после перезагрузки) при захвате звука через Shizuku.</string>
     <string name="shizuku_status_not_installed">Shizuku не установлен</string>
     <string name="shizuku_status_not_running">Shizuku не запущен</string>
     <string name="shizuku_status_needs_permission">Требуется разрешение</string>
