@@ -113,8 +113,14 @@ object ServiceDiscovery {
      * and PCM pushed into the AAC sink was acked but played as silence. With no PCM sink, the
      * first media sink is the best there is.
      */
-    fun pickMediaSink(sinks: List<AudioService>): AudioService? {
+    fun pickMediaSink(sinks: List<AudioService>, preferAac: Boolean = false): AudioService? {
         val media = sinks.filter { it.streamType == STREAM_MEDIA }
+        if (preferAac) {
+            return media.firstOrNull { it.codecType == CODEC_AAC_LC }
+                ?: media.firstOrNull { it.codecType == CODEC_AAC_LC_ADTS }
+                ?: media.firstOrNull { it.codecType == CODEC_PCM }
+                ?: media.firstOrNull()
+        }
         return media.firstOrNull { it.codecType == CODEC_PCM } ?: media.firstOrNull()
     }
 

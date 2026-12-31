@@ -25,6 +25,8 @@ class VideoSource(
     private val mode: Mode = Mode.TEST_CARD,
     /** Over Wi-Fi: a fraction of the cable bitrate, so the link keeps up and sound isn't starved. */
     private val wireless: Boolean = false,
+    /** Upper bound (bps) for wireless encoding; defaults to [WIRELESS_MAX_BIT_RATE]. */
+    private val wirelessBitRateCap: Int = WIRELESS_MAX_BIT_RATE,
     private val onCodecConfig: (ByteArray) -> Unit,
     private val onFrame: (data: ByteArray, presentationTimeUs: Long, keyFrame: Boolean) -> Unit,
     /** The encoder died while running (Android took the codec back, or it broke); on its thread. */
@@ -51,7 +53,7 @@ class VideoSource(
     fun start() {
         val level = levelFor(width, height, frameRate)
         val bitRate = defaultBitRate(width, height, frameRate, level).let {
-            if (wireless) (it * WIRELESS_SHARE).toInt().coerceAtMost(WIRELESS_MAX_BIT_RATE) else it
+            if (wireless) (it * WIRELESS_SHARE).toInt().coerceAtMost(wirelessBitRateCap) else it
         }
         fun format(tuned: Boolean) = MediaFormat.createVideoFormat(MIME, width, height).apply {
             setInteger(

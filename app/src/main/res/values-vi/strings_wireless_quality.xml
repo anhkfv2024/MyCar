@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Độ phân giải không dây</string>
+    <string name="settings_wireless_res_max">Tối đa (mặc định xe, vd: 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Khuyên dùng)</string>
+    <string name="settings_wireless_res_480p">Nhẹ 480p (Mượt nhất)</string>
+    <string name="settings_wireless_bitrate_title">Bitrate video không dây</string>
+    <string name="settings_wireless_bitrate_auto">Tự động (tối đa 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Khuyên dùng)</string>
+    <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Mượt nhất)</string>
+    <string name="settings_wireless_quality_note">Áp dụng từ lần kết nối không dây tiếp theo. Kết nối cáp USB giữ nguyên.</string>
+    <string name="settings_audio_codec_title">Codec âm thanh xe</string>
+    <string name="settings_audio_codec_pcm">PCM (Tương thích cao nhất)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (Nhẹ hơn 8×, 192 kbps)</string>
+    <string name="settings_audio_codec_note">AAC-LC giúp giảm mạnh băng thông âm thanh không dây nếu xe hỗ trợ. Nếu mất tiếng, đổi lại về PCM.</string>
+</resources>

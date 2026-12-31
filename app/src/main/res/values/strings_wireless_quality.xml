@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Wireless resolution</string>
+    <string name="settings_wireless_res_max">Max (car default, e.g. 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Recommended)</string>
+    <string name="settings_wireless_res_480p">Light 480p (Smoothest)</string>
+    <string name="settings_wireless_bitrate_title">Wireless video bitrate</string>
+    <string name="settings_wireless_bitrate_auto">Auto (up to 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Recommended)</string>
+    <string name="settings_wireless_bitrate_2_5">2.5 Mbps (Smoothest)</string>
+    <string name="settings_wireless_quality_note">Applies on the next wireless connection. Wired connections stay unchanged.</string>
+    <string name="settings_audio_codec_title">Car audio codec</string>
+    <string name="settings_audio_codec_pcm">PCM (Best compatibility)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× lighter, 192 kbps)</string>
+    <string name="settings_audio_codec_note">AAC-LC cuts wireless audio bandwidth if your car advertises it. Switch back to PCM if audio is silent.</string>
+</resources>

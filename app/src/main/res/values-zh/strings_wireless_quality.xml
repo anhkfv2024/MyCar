@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">无线分辨率</string>
+    <string name="settings_wireless_res_max">最高（车机默认，如 1080p）</string>
+    <string name="settings_wireless_res_720p">HD 720p（推荐）</string>
+    <string name="settings_wireless_res_480p">轻量 480p（最流畅）</string>
+    <string name="settings_wireless_bitrate_title">无线视频码率</string>
+    <string name="settings_wireless_bitrate_auto">自动（最高 8 Mbps）</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps（推荐）</string>
+    <string name="settings_wireless_bitrate_2_5">2.5 Mbps（最流畅）</string>
+    <string name="settings_wireless_quality_note">将在下次无线连接时生效。有线连接不受影响。</string>
+    <string name="settings_audio_codec_title">车机音频编码</string>
+    <string name="settings_audio_codec_pcm">PCM（兼容性最好）</string>
+    <string name="settings_audio_codec_aac">AAC-LC（节省 8× 带宽，192 kbps）</string>
+    <string name="settings_audio_codec_note">若车机支持 AAC-LC，可大幅降低无线音频带宽。如无声音请切回 PCM。</string>
+</resources>

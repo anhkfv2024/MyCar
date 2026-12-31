@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Ασύρματη ανάλυση</string>
+    <string name="settings_wireless_res_max">Μέγιστη (προεπιλογή αυτοκινήτου, π.χ. 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Προτείνεται)</string>
+    <string name="settings_wireless_res_480p">Ελαφριά 480p (Πιο ομαλή)</string>
+    <string name="settings_wireless_bitrate_title">Ασύρματο bitrate βίντεο</string>
+    <string name="settings_wireless_bitrate_auto">Αυτόματο (έως 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Προτείνεται)</string>
+    <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Πιο ομαλό)</string>
+    <string name="settings_wireless_quality_note">Εφαρμόζεται στην επόμενη ασύρματη σύνδεση. Οι ενσύρματες συνδέσεις δεν αλλάζουν.</string>
+    <string name="settings_audio_codec_title">Codec ήχου αυτοκινήτου</string>
+    <string name="settings_audio_codec_pcm">PCM (Καλύτερη συμβατότητα)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× ελαφρύτερο, 192 kbps)</string>
+    <string name="settings_audio_codec_note">Το AAC-LC μειώνει το εύρος ζώνης ήχου αν το υποστηρίζει το αυτοκίνητο. Επιστρέψτε σε PCM αν δεν έχει ήχο.</string>
+</resources>

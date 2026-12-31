@@ -14,5 +14,6 @@ class MyCarApplication : Application() {
         Words.init(this)
         AppLanguage.applyToProcess(this)
         io.github.sirionero.mycar.vmfeed.VmFeedReceiver.register(this)
+        io.github.sirionero.mycar.wireless.WirelessQuality.init(this)
     }
 }

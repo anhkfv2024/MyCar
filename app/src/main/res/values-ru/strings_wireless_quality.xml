@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Разрешение без кабеля</string>
+    <string name="settings_wireless_res_max">Максимум (как в авто, напр. 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Рекомендуется)</string>
+    <string name="settings_wireless_res_480p">Лёгкое 480p (Самое плавное)</string>
+    <string name="settings_wireless_bitrate_title">Битрейт видео без кабеля</string>
+    <string name="settings_wireless_bitrate_auto">Авто (до 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Рекомендуется)</string>
+    <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Самое плавное)</string>
+    <string name="settings_wireless_quality_note">Применяется при следующем беспроводном подключении. По кабелю не меняется.</string>
+    <string name="settings_audio_codec_title">Аудиокодек авто</string>
+    <string name="settings_audio_codec_pcm">PCM (Лучшая совместимость)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (в 8× легче, 192 kbps)</string>
+    <string name="settings_audio_codec_note">AAC-LC снижает нагрузку на аудио, если авто его поддерживает. Если нет звука, верните PCM.</string>
+</resources>

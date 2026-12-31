@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Résolution sans fil</string>
+    <string name="settings_wireless_res_max">Maximale (voiture par défaut, ex. 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Recommandée)</string>
+    <string name="settings_wireless_res_480p">Légère 480p (Plus fluide)</string>
+    <string name="settings_wireless_bitrate_title">Débit vidéo sans fil</string>
+    <string name="settings_wireless_bitrate_auto">Automatique (jusqu\'à 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Recommandé)</string>
+    <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Plus fluide)</string>
+    <string name="settings_wireless_quality_note">S\'applique à la prochaine connexion sans fil. Les connexions par câble ne changent pas.</string>
+    <string name="settings_audio_codec_title">Codec audio voiture</string>
+    <string name="settings_audio_codec_pcm">PCM (Meilleure compatibilité)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× plus léger, 192 kbps)</string>
+    <string name="settings_audio_codec_note">AAC-LC réduit la bande passante audio si la voiture le prend en charge. Revenez à PCM sans son.</string>
+</resources>

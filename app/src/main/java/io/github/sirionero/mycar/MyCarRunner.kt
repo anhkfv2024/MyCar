@@ -784,7 +784,10 @@ class MyCarRunner(
                     sink.configs.joinToString(prefix = "[", postfix = "]") { "${it.sampleRate}Hz/${it.bits}bit/x${it.channels}" },
             )
         }
-        val media = ServiceDiscovery.pickMediaSink(sinks) ?: run {
+        val media = ServiceDiscovery.pickMediaSink(
+            sinks,
+            preferAac = io.github.sirionero.mycar.wireless.WirelessQuality.preferAac(),
+        ) ?: run {
             log.w("no media audio sink advertised - media apps will play on the phone only")
             SessionReport.audio(
                 "no MEDIA sink; head unit offered ${sinks.joinToString { it.streamName }.ifEmpty { "none" }}",
@@ -1299,7 +1302,18 @@ class MyCarRunner(
     private fun fitToScreen(offered: List<Int>): Int? {
         val choice = ScreenFit.choose(videoConfigs, offered, touchWidth, touchHeight)
         if (choice.upright) log.i("upright touchscreen: only upright pictures considered")
-        return choice.index
+        val defaultIndex = choice.index ?: return null
+        val resPref = io.github.sirionero.mycar.wireless.WirelessQuality.resolution.value
+        val picked = io.github.sirionero.mycar.wireless.WirelessQuality.chooseConfigIndex(
+            videoConfigs,
+            defaultIndex,
+            resPref,
+            wireless,
+        )
+        if (picked != defaultIndex) {
+            log.i("wireless resolution pref '${resPref.id}': config[$picked] instead of config[$defaultIndex]")
+        }
+        return picked
     }
 
     private fun startVideoSource() {
@@ -1343,6 +1357,10 @@ class MyCarRunner(
             frameRate = if (config.frameRate == 1 && !wireless) 60 else 30,
             mode = if (useProjection) VideoSource.Mode.SURFACE else VideoSource.Mode.TEST_CARD,
             wireless = wireless,
+            wirelessBitRateCap = io.github.sirionero.mycar.wireless.WirelessQuality.effectiveBitRateCap(
+                io.github.sirionero.mycar.wireless.WirelessQuality.bitRate.value,
+                VideoSource.WIRELESS_MAX_BIT_RATE,
+            ),
             onCodecConfig = { csd ->
                 // Kept first: the screen handed back sends the latest one.
                 lastCodecConfig = csd

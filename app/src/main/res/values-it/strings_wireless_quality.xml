@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_res_title">Risoluzione wireless</string>
+    <string name="settings_wireless_res_max">Massima (predefinita auto, es. 1080p)</string>
+    <string name="settings_wireless_res_720p">HD 720p (Consigliata)</string>
+    <string name="settings_wireless_res_480p">Leggera 480p (Più fluida)</string>
+    <string name="settings_wireless_bitrate_title">Bitrate video wireless</string>
+    <string name="settings_wireless_bitrate_auto">Automatico (fino a 8 Mbps)</string>
+    <string name="settings_wireless_bitrate_6">6 Mbps</string>
+    <string name="settings_wireless_bitrate_4">4 Mbps (Consigliato)</string>
+    <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Più fluido)</string>
+    <string name="settings_wireless_quality_note">Si applica alla prossima connessione wireless. Le connessioni via cavo non cambiano.</string>
+    <string name="settings_audio_codec_title">Codec audio auto</string>
+    <string name="settings_audio_codec_pcm">PCM (Massima compatibilità)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× più leggero, 192 kbps)</string>
+    <string name="settings_audio_codec_note">AAC-LC riduce la banda audio wireless se l\'auto lo supporta. Torna a PCM se non si sente audio.</string>
+</resources>

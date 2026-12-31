@@ -365,6 +365,7 @@ private fun ConnectionSection() {
         WirelessAutoRow()
         SettingsDivider()
         PhoneAddressRow()
+        WirelessQualityRows()
     }
 }
 
