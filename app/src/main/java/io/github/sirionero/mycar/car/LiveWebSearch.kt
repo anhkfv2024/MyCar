@@ -156,16 +156,18 @@ object LiveWebSearch {
         }.orEmpty()
     }
 
-    private fun clientFor(cappedMs: Long): OkHttpClient =
-        if (cappedMs != DEFAULT_TIMEOUT_MS) {
-            baseClient.newBuilder()
+    private fun clientFor(cappedMs: Long): OkHttpClient {
+        val bound = GeminiBrain.bindInternetClient(baseClient)
+        return if (cappedMs != DEFAULT_TIMEOUT_MS) {
+            bound.newBuilder()
                 .connectTimeout(cappedMs.coerceAtMost(4_000L), TimeUnit.MILLISECONDS)
                 .readTimeout(cappedMs, TimeUnit.MILLISECONDS)
                 .callTimeout(cappedMs, TimeUnit.MILLISECONDS)
                 .build()
         } else {
-            baseClient
+            bound
         }
+    }
 
     /** Pure-JVM JSON builder containing ONLY the query text and safe search flags. */
     internal fun buildTavilyRequestJson(query: String): String = buildString {

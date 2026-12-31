@@ -744,11 +744,63 @@ object GeminiBrain {
         AppSettings.putString(context.applicationContext, KEY_LAST_WORKING_MODEL, modelId)
     }
 
+    /**
+     * Returns a validated internet [Network] when the active network is missing or is an
+     * offline car Wi-Fi AP (e.g. wireless Android Auto head unit). Returns null when the
+     * default active network is already validated or no validated network exists.
+     */
+    @Suppress("DEPRECATION")
+    internal fun findAlternateInternetNetwork(context: Context?): android.net.Network? {
+        val ctx = context ?: app ?: return null
+        val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return null
+        val active = cm.activeNetwork
+        if (active != null) {
+            val activeCaps = cm.getNetworkCapabilities(active)
+            if (activeCaps != null &&
+                activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            ) {
+                return null
+            }
+        }
+        val candidates = runCatching { cm.allNetworks.toList() }.getOrDefault(emptyList())
+        var fallback: android.net.Network? = null
+        for (net in candidates) {
+            val caps = cm.getNetworkCapabilities(net) ?: continue
+            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
+            val validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            if (validated && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return net
+            if (validated && fallback == null) fallback = net
+        }
+        return fallback
+    }
+
+    internal fun bindInternetClient(base: OkHttpClient, context: Context? = app): OkHttpClient {
+        val net = findAlternateInternetNetwork(context) ?: return base
+        return base.newBuilder()
+            .socketFactory(net.socketFactory)
+            .dns { host -> net.getAllByName(host).toList() }
+            .build()
+    }
+
+    @Suppress("DEPRECATION")
     private fun isOnline(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
-        val net = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(net) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        if (findAlternateInternetNetwork(context) != null) return true
+        val active = cm.activeNetwork
+        if (active != null) {
+            val caps = cm.getNetworkCapabilities(active)
+            if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                return true
+            }
+        }
+        val networks = runCatching { cm.allNetworks.toList() }.getOrDefault(emptyList())
+        return networks.any { net ->
+            val caps = cm.getNetworkCapabilities(net) ?: return@any false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
+        }
     }
 
     fun setModel(context: Context, modelId: String) {
@@ -774,7 +826,7 @@ object GeminiBrain {
                     .header("x-goog-api-key", key)
                     .get()
                     .build()
-                modelHttpClient.newCall(request).execute().use { response ->
+                bindInternetClient(modelHttpClient, ctx).newCall(request).execute().use { response ->
                     val raw = response.body.string()
                     if (!response.isSuccessful) {
                         val detail = GeminiResponseParser.extractApiErrorMessage(raw).orEmpty()
@@ -1230,14 +1282,15 @@ object GeminiBrain {
         val bodyJson = buildRequestJson(systemPrompt, heard, withSearchTool, includeHistory)
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent"
         val cappedMs = maxTimeoutMs.coerceIn(500L, TIMEOUT_S * 1000L)
+        val baseBound = bindInternetClient(httpClient)
         val client = if (cappedMs < TIMEOUT_S * 1000L) {
-            httpClient.newBuilder()
+            baseBound.newBuilder()
                 .connectTimeout(cappedMs.coerceAtMost(5_000L), TimeUnit.MILLISECONDS)
                 .readTimeout(cappedMs, TimeUnit.MILLISECONDS)
                 .callTimeout(cappedMs, TimeUnit.MILLISECONDS)
                 .build()
         } else {
-            httpClient
+            baseBound
         }
         return try {
             withTimeoutOrNull(cappedMs + 100L) {
@@ -1341,7 +1394,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
                         .header("x-goog-api-key", key)
                         .post(bodyJson.toRequestBody(JSON_MEDIA))
                         .build()
-                    httpClient.newCall(request).execute().use { response ->
+                    bindInternetClient(httpClient).newCall(request).execute().use { response ->
                         if (!response.isSuccessful) {
                             MyCarLog.w("gemini-summary: $candidate HTTP ${response.code}")
                             return@withContext null
@@ -1394,7 +1447,7 @@ Output ONLY a raw JSON object: {"speech":"one-sentence summary","action":"none",
                         .header("x-goog-api-key", key)
                         .post(bodyJson.toRequestBody(JSON_MEDIA))
                         .build()
-                    ttsHttpClient.newCall(request).execute().use { response ->
+                    bindInternetClient(ttsHttpClient).newCall(request).execute().use { response ->
                         if (!response.isSuccessful) {
                             MyCarLog.w("gemini-tts: $ttsModel HTTP ${response.code}")
                             return@withContext null
