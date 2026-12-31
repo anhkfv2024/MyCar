@@ -49,6 +49,7 @@ object WirelessQuality {
     private const val KEY_RESOLUTION = "wireless_video_resolution"
     private const val KEY_BITRATE = "wireless_video_bitrate"
     private const val KEY_AUDIO_CODEC = "car_audio_codec_pref"
+    private const val KEY_LAST_SESSION = "wireless_last_session_info"
 
     private val _resolution = MutableStateFlow(Resolution.HD720)
     val resolution: StateFlow<Resolution> = _resolution.asStateFlow()
@@ -59,11 +60,22 @@ object WirelessQuality {
     private val _audioCodec = MutableStateFlow(AudioCodec.PCM)
     val audioCodec: StateFlow<AudioCodec> = _audioCodec.asStateFlow()
 
+    private val _lastSessionInfo = MutableStateFlow("")
+    val lastSessionInfo: StateFlow<String> = _lastSessionInfo.asStateFlow()
+
+    @Volatile private var appCtx: Context? = null
+
     fun init(context: Context) {
-        val app = context.applicationContext
+        val app = context.applicationContext.also { appCtx = it }
         _resolution.value = Resolution.byId(AppSettings.getString(app, KEY_RESOLUTION, Resolution.HD720.id))
         _bitRate.value = BitRate.byId(AppSettings.getString(app, KEY_BITRATE, BitRate.MBPS_4.id))
         _audioCodec.value = AudioCodec.byId(AppSettings.getString(app, KEY_AUDIO_CODEC, AudioCodec.PCM.id))
+        _lastSessionInfo.value = AppSettings.getString(app, KEY_LAST_SESSION, "")
+    }
+
+    fun recordSessionInfo(info: String) {
+        _lastSessionInfo.value = info
+        appCtx?.let { AppSettings.putString(it, KEY_LAST_SESSION, info) }
     }
 
     fun setResolution(context: Context, value: Resolution) {

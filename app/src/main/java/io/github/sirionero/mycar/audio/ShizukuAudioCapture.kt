@@ -50,6 +50,9 @@ object ShizukuAudioCapture {
     private val _mode = MutableStateFlow(Mode.OFF)
     val mode: StateFlow<Mode> = _mode.asStateFlow()
 
+    private val _activeStatus = MutableStateFlow("")
+    val activeStatus: StateFlow<String> = _activeStatus.asStateFlow()
+
     @Volatile private var appCtx: Context? = null
     @Volatile private var service: IShizukuAudioService? = null
     @Volatile private var boundConn: ServiceConnection? = null
@@ -129,7 +132,16 @@ object ShizukuAudioCapture {
             }
 
             val active = runCatching { stub.activeMode() }.getOrDefault(selected.id)
-            MyCarLog.i("audio: Shizuku capture started ($active) at ${rate}Hz x$channels")
+            var statusLabel = active
+            if (active == "audio_policy" && guidanceConsumer != null) {
+                val gFd = runCatching { stub.startGuidance(rate, 1) }.getOrNull()
+                if (gFd != null) {
+                    statusLabel = "audio_policy (MEDIA + GUIDANCE)"
+                    startGuidanceReader(gFd, rate)
+                }
+            }
+            _activeStatus.value = statusLabel
+            MyCarLog.i("audio: Shizuku capture started ($statusLabel) at ${rate}Hz x$channels")
             readFd = fd
             CarAudio.captureStarted()
             startReader(fd, rate, channels)
@@ -184,6 +196,45 @@ object ShizukuAudioCapture {
         thread.start()
     }
 
+    @Volatile private var guidanceFd: ParcelFileDescriptor? = null
+
+    private fun startGuidanceReader(fd: ParcelFileDescriptor, sampleRate: Int) {
+        guidanceFd = fd
+        val chunkBytes = (sampleRate / 50) * 2
+        Thread({
+            val buf = ByteArray(chunkBytes)
+            try {
+                FileInputStream(fd.fileDescriptor).use { input ->
+                    while (running && guidanceFd === fd) {
+                        val n = input.read(buf, 0, buf.size)
+                        if (n <= 0) break
+                        // Forward non-silent chunks to the car's GUIDANCE channel when available;
+                        // falls back silently to the media mix if no guidance sink is attached.
+                        var nonZero = false
+                        var i = 0
+                        while (i + 1 < n) {
+                            if (buf[i].toInt() != 0 || buf[i + 1].toInt() != 0) {
+                                nonZero = true
+                                break
+                            }
+                            i += 2
+                        }
+                        if (nonZero) {
+                            guidanceConsumer?.invoke(buf, n)
+                        }
+                    }
+                }
+            } catch (_: Throwable) {
+                // Pipe closed during stop().
+            } finally {
+                runCatching { fd.close() }
+                if (guidanceFd === fd) guidanceFd = null
+            }
+        }, "mycar-shizuku-guidance-in").start()
+    }
+
+    @Volatile var guidanceConsumer: ((ByteArray, Int) -> Unit)? = null
+
     fun stop() {
         running = false
         val fd = readFd
@@ -192,10 +243,17 @@ object ShizukuAudioCapture {
         if (fd != null) {
             runCatching { fd.close() }
         }
+        val gFd = guidanceFd
+        guidanceFd = null
+        if (gFd != null) {
+            runCatching { gFd.close() }
+        }
         val stub = service
         if (stub != null) {
+            runCatching { stub.stopGuidance() }
             runCatching { stub.stop() }
         }
+        _activeStatus.value = ""
     }
 
     private suspend fun bindService(context: Context): IShizukuAudioService? {

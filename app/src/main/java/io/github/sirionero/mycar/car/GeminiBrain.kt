@@ -661,6 +661,9 @@ object GeminiBrain {
 
     val ready: Boolean get() = _enabled.value && _apiKey.value.isNotBlank()
 
+    private const val COOLDOWN_429_MS = 2L * 60_000L
+    private const val COOLDOWN_404_MS = 30L * 60_000L
+
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(8L, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
@@ -681,6 +684,27 @@ object GeminiBrain {
 
     private val history = ArrayDeque<Pair<String, String>>()
     private var lastAt = 0L
+    private val modelCooldownUntilMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    private fun markModelCooldown(model: String, withSearch: Boolean, httpCode: Int) {
+        val duration = when (httpCode) {
+            429 -> COOLDOWN_429_MS
+            404 -> COOLDOWN_404_MS
+            else -> return
+        }
+        val key = if (withSearch) "$model:search" else "$model:chat"
+        modelCooldownUntilMs[key] = System.currentTimeMillis() + duration
+    }
+
+    private fun filterReadyModels(candidates: List<String>, withSearch: Boolean): List<String> {
+        val now = System.currentTimeMillis()
+        val ready = candidates.filter { model ->
+            val key = if (withSearch) "$model:search" else "$model:chat"
+            val until = modelCooldownUntilMs[key] ?: 0L
+            now >= until
+        }
+        return ready.ifEmpty { candidates }
+    }
 
     fun init(context: Context) {
         val ctx = context.applicationContext.also { app = it }
@@ -1079,7 +1103,7 @@ object GeminiBrain {
             }
         }
 
-        if (parsed == null) for (candidate in candidates) {
+        if (parsed == null) for (candidate in filterReadyModels(candidates, withSearch = true)) {
             val remaining = deadline - SystemClock.elapsedRealtime()
             if (remaining <= 400L) {
                 timedOut = true
@@ -1117,6 +1141,7 @@ object GeminiBrain {
                 }
                 is CallHttpError -> {
                     lastHttpError = outcome
+                    markModelCooldown(candidate, withSearch = true, httpCode = outcome.code)
                     val invalidKey = outcome.code == 401 || outcome.code == 403 ||
                         outcome.detail.contains("API_KEY", ignoreCase = true)
                     if (invalidKey) break

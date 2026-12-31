@@ -26,6 +26,7 @@ internal fun WirelessQualityRows() {
     val res by WirelessQuality.resolution.collectAsState()
     val bitrate by WirelessQuality.bitRate.collectAsState()
     val codec by WirelessQuality.audioCodec.collectAsState()
+    val lastSession by WirelessQuality.lastSessionInfo.collectAsState()
 
     var showRes by remember { mutableStateOf(false) }
     var showBitrate by remember { mutableStateOf(false) }
@@ -64,7 +65,7 @@ internal fun WirelessQualityRows() {
     SettingsRow(
         stringResource(R.string.settings_wireless_bitrate_title),
         Modifier.clickable { showBitrate = true },
-        subtitle = bitrateLabel(bitrate),
+        subtitle = if (lastSession.isNotBlank()) "${bitrateLabel(bitrate)}\n$lastSession" else bitrateLabel(bitrate),
         icon = Icons.Filled.Settings,
     )
     SettingsDivider()

@@ -179,17 +179,19 @@ internal fun ShizukuSettings() {
             }
         }
         val audioMode by io.github.sirionero.mycar.audio.ShizukuAudioCapture.mode.collectAsState()
+        val activeAudioStatus by io.github.sirionero.mycar.audio.ShizukuAudioCapture.activeStatus.collectAsState()
         var showAudioModePicker by remember { mutableStateOf(false) }
         val audioModeLabel = when (audioMode) {
             io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.OFF -> stringResource(R.string.shizuku_audio_mode_off)
             io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.REMOTE_SUBMIX -> stringResource(R.string.shizuku_audio_mode_submix)
             io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.AUDIO_POLICY -> stringResource(R.string.shizuku_audio_mode_policy)
         }
+        val subtitleText = if (activeAudioStatus.isNotBlank()) "$audioModeLabel\n• $activeAudioStatus" else audioModeLabel
         SettingsDivider()
         SettingsRow(
             stringResource(R.string.shizuku_audio_mode_title),
             Modifier.clickable { showAudioModePicker = true },
-            subtitle = audioModeLabel,
+            subtitle = subtitleText,
             icon = Icons.Filled.Settings,
         )
         if (showAudioModePicker) {

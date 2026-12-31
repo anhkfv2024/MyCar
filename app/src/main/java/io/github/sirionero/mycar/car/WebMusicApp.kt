@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,22 +136,62 @@ internal fun WebMusicScreen(service: WebMusicService) {
                 // The music's own page is never covered.
                 if (!videoAllowed) ParkedCover()
             } else {
+                var controlsExpanded by rememberSaveable(service.id) { mutableStateOf(false) }
+                LaunchedEffect(controlsExpanded) {
+                    if (controlsExpanded) {
+                        kotlinx.coroutines.delay(5_000L)
+                        controlsExpanded = false
+                    }
+                }
                 Row(
-                    Modifier.align(Alignment.TopStart),
+                    Modifier.align(Alignment.TopStart).padding(top = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BackButton(Modifier, onClick = navigator::back)
-                    DiscButton(
-                        description = stringResource(R.string.car_player_lyrics),
-                        active = showLyrics,
-                        onClick = { showLyrics = !showLyrics },
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.sym_lyrics),
-                            contentDescription = stringResource(R.string.car_player_lyrics),
-                            tint = if (showLyrics) MaterialTheme.colorScheme.primary else Color.White,
-                            modifier = Modifier.size(22.dp),
-                        )
+                    if (controlsExpanded) {
+                        BackButton(Modifier, onClick = navigator::back)
+                        DiscButton(
+                            description = stringResource(R.string.car_player_lyrics),
+                            active = showLyrics,
+                            onClick = { showLyrics = !showLyrics },
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.sym_lyrics),
+                                contentDescription = stringResource(R.string.car_player_lyrics),
+                                tint = if (showLyrics) MaterialTheme.colorScheme.primary else Color.White,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .size(width = 28.dp, height = 40.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp))
+                                .background(Color.Black.copy(alpha = 0.55f))
+                                .clickable { controlsExpanded = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
+                        Box(
+                            Modifier
+                                .size(width = 24.dp, height = 42.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp))
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .clickable { controlsExpanded = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.9f),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                     }
                 }
                 if (showLyrics) {

@@ -1350,17 +1350,24 @@ class MyCarRunner(
         }
 
         val useProjection = projection != null
+        val fps = if (config.frameRate == 1 && !wireless) 60 else 30
+        val capBps = io.github.sirionero.mycar.wireless.WirelessQuality.effectiveBitRateCap(
+            io.github.sirionero.mycar.wireless.WirelessQuality.bitRate.value,
+            VideoSource.WIRELESS_MAX_BIT_RATE,
+        )
+        val audioCodecName = audioLink?.let { if (io.github.sirionero.mycar.wireless.WirelessQuality.preferAac()) "AAC-LC" else "PCM" } ?: "—"
+        val linkLabel = if (wireless) "Wi-Fi" else "USB"
+        io.github.sirionero.mycar.wireless.WirelessQuality.recordSessionInfo(
+            "${width}×$height @ ${fps}fps · ${capBps / 1_000_000.0} Mbps · $audioCodecName ($linkLabel)",
+        )
         val source = VideoSource(
             width = width,
             height = height,
             // 60fps only over a cable: over Wi-Fi it doubles the data for little the driver sees.
-            frameRate = if (config.frameRate == 1 && !wireless) 60 else 30,
+            frameRate = fps,
             mode = if (useProjection) VideoSource.Mode.SURFACE else VideoSource.Mode.TEST_CARD,
             wireless = wireless,
-            wirelessBitRateCap = io.github.sirionero.mycar.wireless.WirelessQuality.effectiveBitRateCap(
-                io.github.sirionero.mycar.wireless.WirelessQuality.bitRate.value,
-                VideoSource.WIRELESS_MAX_BIT_RATE,
-            ),
+            wirelessBitRateCap = capBps,
             onCodecConfig = { csd ->
                 // Kept first: the screen handed back sends the latest one.
                 lastCodecConfig = csd

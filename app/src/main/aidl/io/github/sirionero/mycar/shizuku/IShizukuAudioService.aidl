@@ -13,4 +13,10 @@ interface IShizukuAudioService {
     void stop() = 2;
     String activeMode() = 3;
     String lastError() = 4;
+    /**
+     * Starts a separate AudioPolicy capture pipe for navigation guidance & assistant usages.
+     * Returns null if AudioPolicy is not active or the ROM rejects a second mix.
+     */
+    ParcelFileDescriptor startGuidance(int sampleRate, int channels) = 5;
+    void stopGuidance() = 6;
 }

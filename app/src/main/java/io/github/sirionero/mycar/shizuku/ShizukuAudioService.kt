@@ -41,11 +41,16 @@ class ShizukuAudioService @Keep constructor(
     @Volatile private var registeredPolicy: Any? = null
     @Volatile private var policyAudioManager: AudioManager? = null
     @Volatile private var pumpThread: Thread? = null
+    @Volatile private var guidanceRecord: AudioRecord? = null
+    @Volatile private var guidancePolicy: Any? = null
+    @Volatile private var guidanceAudioManager: AudioManager? = null
+    @Volatile private var guidancePumpThread: Thread? = null
     @Volatile private var activeModeName: String = ""
     @Volatile private var lastErr: String = ""
     private var policyThread: HandlerThread? = null
 
     override fun destroy() {
+        stopGuidance()
         stop()
         exitProcess(0)
     }
@@ -140,18 +145,88 @@ class ShizukuAudioService @Keep constructor(
         }
     }
 
-    @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission")
+    override fun startGuidance(sampleRate: Int, channels: Int): ParcelFileDescriptor? {
+        stopGuidance()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val baseCtx = context ?: systemContext() ?: return null
+        val shellCtx = ShellContext(baseCtx)
+        val chunkBytes = (sampleRate / 50) * channels * 2
+        val usages = intArrayOf(
+            AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
+            AudioAttributes.USAGE_ASSISTANT,
+        )
+        val opened = openAudioPolicy(shellCtx, sampleRate, channels, usages) ?: return null
+        val (record, policy, am) = opened
+        return try {
+            val (readFd, writeFd) = ParcelFileDescriptor.createPipe()
+            guidanceRecord = record
+            guidancePolicy = policy
+            guidanceAudioManager = am
+            guidancePumpThread = Thread({
+                pumpLoop(record, writeFd, chunkBytes) { guidanceRecord === record }
+                if (guidanceRecord === record) {
+                    stopGuidance()
+                }
+            }, "mycar-shizuku-guidance").apply { start() }
+            readFd
+        } catch (e: Throwable) {
+            Log.w(TAG, "guidance pipe failed", e)
+            runCatching { record.stop() }
+            runCatching { record.release() }
+            unregisterPolicy(am, policy)
+            null
+        }
+    }
+
+    @Synchronized
+    override fun stopGuidance() {
+        val r = guidanceRecord
+        guidanceRecord = null
+        guidancePumpThread = null
+        if (r != null) {
+            runCatching { r.stop() }
+            runCatching { r.release() }
+        }
+        val policy = guidancePolicy
+        val am = guidanceAudioManager
+        guidancePolicy = null
+        guidanceAudioManager = null
+        if (policy != null && am != null) {
+            unregisterPolicy(am, policy)
+        }
+    }
+
     private fun tryStartAudioPolicy(
         shellCtx: Context,
         sampleRate: Int,
         channels: Int,
-        chunkBytes: Int,
+        @Suppress("UNUSED_PARAMETER") chunkBytes: Int,
     ): AudioRecord? {
+        val usages = intArrayOf(
+            AudioAttributes.USAGE_MEDIA,
+            AudioAttributes.USAGE_GAME,
+            AudioAttributes.USAGE_UNKNOWN,
+            AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
+            AudioAttributes.USAGE_ASSISTANT,
+        )
+        val opened = openAudioPolicy(shellCtx, sampleRate, channels, usages) ?: return null
+        registeredPolicy = opened.second
+        policyAudioManager = opened.third
+        return opened.first
+    }
+
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission")
+    private fun openAudioPolicy(
+        shellCtx: Context,
+        sampleRate: Int,
+        channels: Int,
+        usages: IntArray,
+    ): Triple<AudioRecord, Any, AudioManager>? {
         var policy: Any? = null
         var am: AudioManager? = null
         return try {
             am = shellCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                ?: return failPolicy("AudioManager unavailable")
+                ?: return null.also { failPolicy("AudioManager unavailable") }
 
             val channelMask = if (channels == 2) AudioFormat.CHANNEL_IN_STEREO else AudioFormat.CHANNEL_IN_MONO
             val format = AudioFormat.Builder()
@@ -168,13 +243,6 @@ class ShizukuAudioService @Keep constructor(
                 "addRule",
                 AudioAttributes::class.java,
                 Int::class.javaPrimitiveType,
-            )
-            val usages = intArrayOf(
-                AudioAttributes.USAGE_MEDIA,
-                AudioAttributes.USAGE_GAME,
-                AudioAttributes.USAGE_UNKNOWN,
-                AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
-                AudioAttributes.USAGE_ASSISTANT,
             )
             for (u in usages) {
                 val attrs = AudioAttributes.Builder().setUsage(u).build()
@@ -200,29 +268,32 @@ class ShizukuAudioService @Keep constructor(
 
             val regResult = am.javaClass.getMethod("registerAudioPolicy", policyClass).invoke(am, policy) as? Int ?: -1
             if (regResult != 0) {
-                return failPolicy("registerAudioPolicy returned $regResult")
+                return null.also { failPolicy("registerAudioPolicy returned $regResult") }
             }
 
             val record = policyClass.getMethod("createAudioRecordSink", audioMixClass).invoke(policy, audioMix) as? AudioRecord
             if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
                 record?.release()
-                runCatching { am.javaClass.getMethod("unregisterAudioPolicyAsync", policyClass).invoke(am, policy) }
-                return failPolicy("createAudioRecordSink returned uninitialized AudioRecord")
+                unregisterPolicy(am, policy)
+                return null.also { failPolicy("createAudioRecordSink returned uninitialized AudioRecord") }
             }
 
             record.startRecording()
-            registeredPolicy = policy
-            policyAudioManager = am
-            record
+            Triple(record, policy, am)
         } catch (e: Throwable) {
             if (policy != null && am != null) {
-                runCatching {
-                    val policyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
-                    am.javaClass.getMethod("unregisterAudioPolicyAsync", policyClass).invoke(am, policy)
-                }
+                unregisterPolicy(am, policy)
             }
             val cause = e.cause ?: e
             failPolicy("AudioPolicy failed: ${cause.javaClass.simpleName}: ${cause.message}")
+            null
+        }
+    }
+
+    private fun unregisterPolicy(am: AudioManager, policy: Any) {
+        runCatching {
+            val policyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
+            am.javaClass.getMethod("unregisterAudioPolicyAsync", policyClass).invoke(am, policy)
         }
     }
 
@@ -238,11 +309,16 @@ class ShizukuAudioService @Keep constructor(
         return HandlerThread("mycar-shizuku-policy").apply { start() }.also { policyThread = it }.looper
     }
 
-    private fun pumpLoop(record: AudioRecord, writeFd: ParcelFileDescriptor, chunkBytes: Int) {
+    private fun pumpLoop(
+        record: AudioRecord,
+        writeFd: ParcelFileDescriptor,
+        chunkBytes: Int,
+        keepGoing: () -> Boolean = { activeRecord === record },
+    ) {
         val buf = ByteArray(chunkBytes)
         try {
             FileOutputStream(writeFd.fileDescriptor).use { out ->
-                while (activeRecord === record) {
+                while (keepGoing()) {
                     val n = record.read(buf, 0, buf.size)
                     if (n > 0) {
                         out.write(buf, 0, n)
