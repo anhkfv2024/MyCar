@@ -1,16 +1,14 @@
-# myCar v1.2.31
+# myCar v1.2.32
 
-Tự ẩn thanh Roger ở cạnh dưới khi mở ứng dụng (cho app dùng full chiều cao màn hình) và khắc phục lỗi trợ lý trả lời tiếng Anh khi hỏi âm lịch hoặc fallback Tavily.
+Thêm bộ 3 cài đặt tối ưu kết nối không dây trong **Cài đặt → Kết nối** để giảm lag/nghẽn bộ đệm ACK trên các đầu xe như Mitsubishi Xforce.
 
 ## Thay đổi chính
-- **Tự ẩn thanh Roger khi mở ứng dụng (`DockBubbles.kt`, `CarUi.kt`):**
-  - Khi mở hoặc chuyển sang ứng dụng (`navigator.current != CarScreen.Home`), thanh Roger tự thu gọn, trả lại **100% chiều cao** cho app (`packFoot = 0.dp`).
-  - Giữ nút mũi tên nhỏ mờ (`52×20 dp`) ở giữa cạnh dưới: chạm để mở thanh Roger (tự nhảy lên ngay phía trên thanh), chạm lại để thu gọn hoặc tự ẩn sau **6 giây**.
-- **Trả lời thẳng âm lịch hôm nay offline (`GeminiBrain.kt`):**
-  - Các câu hỏi *"Hôm nay âm lịch là ngày mấy"* được trả lời tức thì từ `LunarCalendar.today()` (100% tiếng Việt, không tốn quota, hoạt động cả khi offline).
-- **Lọc ngôn ngữ thông minh cho fallback Tavily (`LiveWebSearch.kt`, `GeminiBrain.kt`):**
-  - Không chặn cứng Tavily: vẫn giữ `tavily.answer` khi thực sự là tiếng Việt.
-  - Khi `tavily.answer` là tiếng Anh (kể cả có lẫn tên riêng tiếng Việt như `"Bính Ngọ"`, `"Hà Nội"`), ưu tiên trả các snippet tiếng Việt; thêm unit test trong `LiveWebSearchTest.kt`.
+- **Cài đặt mới trong `Cài đặt → Kết nối` (`WirelessQuality.kt`, `WirelessQualityRows.kt`):**
+  - **Độ phân giải không dây:** `HD 720p` (khuyên dùng mặc định) / `Tối đa 1080p` / `Nhẹ 480p` — giảm 2,25× số pixel đầu xe phải giải mã khi chạy không dây.
+  - **Bitrate video không dây:** `4 Mbps` (khuyên dùng mặc định) / `2,5 Mbps` / `6 Mbps` / `Tự động tới 8 Mbps`.
+  - **Codec âm thanh xe:** `PCM` (mặc định, tương thích mọi xe) / **`AAC-LC`** (192 kbps — nhẹ hơn **8×** so với PCM thô 1536 kbps nếu xe hỗ trợ).
+- **Tích hợp lõi:** `MyCarApplication.kt`, `MyCarRunner.kt`, `ServiceDiscovery.kt`, `VideoSource.kt`; dịch đủ 10 ngôn ngữ (`strings_wireless_quality.xml`) và unit test (`WirelessQualityTest.kt`).
+- Kết nối cáp USB giữ nguyên không đổi.
 
 ## Cập nhật
-- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.30` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
+- Ký bằng chữ ký `release` cố định: cài đè trực tiếp lên `v1.2.31` và các bản cũ hơn mà **giữ nguyên toàn bộ cài đặt**.
