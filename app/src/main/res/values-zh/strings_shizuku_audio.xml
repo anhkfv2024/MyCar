@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_audio_mode_title">通过 Shizuku 采集车载音频</string>
+    <string name="shizuku_audio_mode_off">关闭（使用 MediaProjection）</string>
+    <string name="shizuku_audio_mode_submix">REMOTE_SUBMIX（最稳定，无弹窗）</string>
+    <string name="shizuku_audio_mode_policy">AudioPolicy（失败时自动回退 REMOTE_SUBMIX）</string>
+    <string name="shizuku_audio_mode_note">在 Android 12+ 上通过 Shizuku shell 权限直接采集音乐和导航语音，无需屏幕共享确认弹窗。Shizuku 未运行时自动回退至 MediaProjection。</string>
+</resources>

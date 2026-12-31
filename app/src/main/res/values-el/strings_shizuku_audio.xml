@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_audio_mode_title">Ήχος αυτοκινήτου μέσω Shizuku</string>
+    <string name="shizuku_audio_mode_off">Ανενεργό (χρήση MediaProjection)</string>
+    <string name="shizuku_audio_mode_submix">REMOTE_SUBMIX (Πιο σταθερό, χωρίς ερώτηση)</string>
+    <string name="shizuku_audio_mode_policy">AudioPolicy (Επιστροφή σε REMOTE_SUBMIX)</string>
+    <string name="shizuku_audio_mode_note">Καταγράφει μουσική και φωνή πλοήγησης μέσω Shizuku shell σε Android 12+ χωρίς το παράθυρο κοινής χρήσης οθόνης. Επιστρέφει στο MediaProjection αν το Shizuku δεν τρέχει.</string>
+</resources>

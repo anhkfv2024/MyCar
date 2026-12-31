@@ -194,8 +194,16 @@ object CarAudio {
 
     private fun ask() {
         _capture.value = Capture.ASKING
-        // Android's yes kept from an earlier drive ("Remember my choice"): the capture starts on it,
-        // with no question, the phone locked or not ([captureStarted], or [keptGone] if it can't).
+        // 1. Shizuku shell-UID capture (AudioPolicy or REMOTE_SUBMIX): no "Share màn hình" dialog.
+        if (ShizukuAudioCapture.tryStart { fallbackAfterShizuku() }) return
+        // 2. Android's yes kept from an earlier drive ("Remember my choice").
+        if (AudioCaptureService.resumeKept()) return
+        // 3. Ask Android's MediaProjection consent dialog.
+        askAndroid()
+    }
+
+    private fun fallbackAfterShizuku() {
+        if (_capture.value != Capture.ASKING || !wanted) return
         if (AudioCaptureService.resumeKept()) return
         askAndroid()
     }
@@ -225,6 +233,7 @@ object CarAudio {
         wanted = false
         askedAgain = false
         _waitsForMyCar.value = false
+        ShizukuAudioCapture.stop()
         AudioCaptureService.driveEnded()
         _capture.value = Capture.OFF
         feed?.let {

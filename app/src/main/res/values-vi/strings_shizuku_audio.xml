@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_audio_mode_title">Thu âm thanh xe qua Shizuku</string>
+    <string name="shizuku_audio_mode_off">Tắt (dùng MediaProjection)</string>
+    <string name="shizuku_audio_mode_submix">REMOTE_SUBMIX (Ổn định nhất, không hỏi)</string>
+    <string name="shizuku_audio_mode_policy">AudioPolicy (Tự lùi về REMOTE_SUBMIX nếu bị chặn)</string>
+    <string name="shizuku_audio_mode_note">Thu cả nhạc lẫn giọng chỉ đường qua quyền shell của Shizuku (Android 12+) mà không hiện hộp thoại Share màn hình. Tự lùi về MediaProjection nếu Shizuku chưa chạy.</string>
+</resources>

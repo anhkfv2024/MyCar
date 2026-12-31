@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -172,6 +173,37 @@ internal fun ShizukuSettings() {
                     Text(stringResource(R.string.shizuku_open_app))
                 }
             }
+        }
+        val audioMode by io.github.sirionero.mycar.audio.ShizukuAudioCapture.mode.collectAsState()
+        var showAudioModePicker by remember { mutableStateOf(false) }
+        val audioModeLabel = when (audioMode) {
+            io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.OFF -> stringResource(R.string.shizuku_audio_mode_off)
+            io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.REMOTE_SUBMIX -> stringResource(R.string.shizuku_audio_mode_submix)
+            io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.AUDIO_POLICY -> stringResource(R.string.shizuku_audio_mode_policy)
+        }
+        SettingsDivider()
+        SettingsRow(
+            stringResource(R.string.shizuku_audio_mode_title),
+            Modifier.clickable { showAudioModePicker = true },
+            subtitle = audioModeLabel,
+            icon = Icons.Filled.Settings,
+        )
+        if (showAudioModePicker) {
+            PickDialog(
+                title = stringResource(R.string.shizuku_audio_mode_title),
+                options = listOf(
+                    Pick(io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.OFF, stringResource(R.string.shizuku_audio_mode_off)),
+                    Pick(io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.REMOTE_SUBMIX, stringResource(R.string.shizuku_audio_mode_submix)),
+                    Pick(io.github.sirionero.mycar.audio.ShizukuAudioCapture.Mode.AUDIO_POLICY, stringResource(R.string.shizuku_audio_mode_policy)),
+                ),
+                selected = audioMode,
+                onPick = {
+                    io.github.sirionero.mycar.audio.ShizukuAudioCapture.setMode(context, it)
+                    showAudioModePicker = false
+                },
+                onDismiss = { showAudioModePicker = false },
+                note = stringResource(R.string.shizuku_audio_mode_note),
+            )
         }
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_audio_mode_title">Auto-Audio über Shizuku</string>
+    <string name="shizuku_audio_mode_off">Aus (MediaProjection nutzen)</string>
+    <string name="shizuku_audio_mode_submix">REMOTE_SUBMIX (Am stabilsten, ohne Abfrage)</string>
+    <string name="shizuku_audio_mode_policy">AudioPolicy (Fallback auf REMOTE_SUBMIX)</string>
+    <string name="shizuku_audio_mode_note">Erfasst Musik und Navi-Ansagen über Shizuku-Shell unter Android 12+ ohne Bildschirmfreigabe-Dialog. Fällt auf MediaProjection zurück, wenn Shizuku nicht läuft.</string>
+</resources>

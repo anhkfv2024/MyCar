@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_audio_mode_title">Audio voiture via Shizuku</string>
+    <string name="shizuku_audio_mode_off">Désactivé (utiliser MediaProjection)</string>
+    <string name="shizuku_audio_mode_submix">REMOTE_SUBMIX (Plus stable, sans invite)</string>
+    <string name="shizuku_audio_mode_policy">AudioPolicy (Repli vers REMOTE_SUBMIX)</string>
+    <string name="shizuku_audio_mode_note">Capture musique et guidage via le shell Shizuku sur Android 12+ sans la boîte de partage d\'écran. Revient à MediaProjection si Shizuku ne tourne pas.</string>
+</resources>
