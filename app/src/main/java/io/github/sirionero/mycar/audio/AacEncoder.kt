@@ -13,12 +13,17 @@ import android.media.MediaFormat
  * AUDIO_AAC_LC_ADTS each unit gets the 7-byte ADTS header in front, so the car can find the
  * frame edges itself. The encoder's first output is its configuration, not audio, and is skipped.
  */
-internal class AacEncoder(private val sampleRate: Int, private val channels: Int, private val adts: Boolean) {
+internal class AacEncoder(
+    private val sampleRate: Int,
+    private val channels: Int,
+    private val adts: Boolean,
+    private val bitRate: Int = if (channels == 1) 96_000 else 192_000,
+) {
 
     private val codec: MediaCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).apply {
         val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sampleRate, channels).apply {
             setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-            setInteger(MediaFormat.KEY_BIT_RATE, if (channels == 1) 96_000 else 192_000)
+            setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16 * 1024)
         }
         configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)

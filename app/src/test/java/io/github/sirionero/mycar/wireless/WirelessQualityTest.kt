@@ -57,4 +57,13 @@ class WirelessQualityTest {
         val sinks = listOf(audioSink(id = 1, codec = ServiceDiscovery.CODEC_PCM))
         assertEquals(1, ServiceDiscovery.pickMediaSink(sinks, preferAac = true)?.serviceId)
     }
+
+    @Test
+    fun effectiveAacBitRateScalesMonoAndStereo() {
+        assertEquals(192_000, WirelessQuality.effectiveAacBitRate(2, WirelessQuality.AacBitRate.KBPS_192))
+        assertEquals(96_000, WirelessQuality.effectiveAacBitRate(1, WirelessQuality.AacBitRate.KBPS_192))
+        assertEquals(256_000, WirelessQuality.effectiveAacBitRate(2, WirelessQuality.AacBitRate.KBPS_256))
+        assertEquals(320_000, WirelessQuality.effectiveAacBitRate(2, WirelessQuality.AacBitRate.KBPS_320))
+        assertEquals(64_000, WirelessQuality.effectiveAacBitRate(1, WirelessQuality.AacBitRate.KBPS_128))
+    }
 }

@@ -37,6 +37,11 @@ class ShizukuAudioService @Keep constructor(
 
     constructor() : this(null)
 
+    init {
+        runCatching { org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("L") }
+            .onFailure { Log.w(TAG, "HiddenApiBypass failed: ${it.message}") }
+    }
+
     @Volatile private var activeRecord: AudioRecord? = null
     @Volatile private var registeredPolicy: Any? = null
     @Volatile private var policyAudioManager: AudioManager? = null

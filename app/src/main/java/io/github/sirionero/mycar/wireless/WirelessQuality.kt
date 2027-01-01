@@ -46,9 +46,22 @@ object WirelessQuality {
         }
     }
 
+    enum class AacBitRate(val id: String, val bps: Int) {
+        KBPS_128("128", 128_000),
+        KBPS_192("192", 192_000),
+        KBPS_256("256", 256_000),
+        KBPS_320("320", 320_000),
+        ;
+
+        companion object {
+            fun byId(id: String?): AacBitRate = entries.firstOrNull { it.id == id } ?: KBPS_192
+        }
+    }
+
     private const val KEY_RESOLUTION = "wireless_video_resolution"
     private const val KEY_BITRATE = "wireless_video_bitrate"
     private const val KEY_AUDIO_CODEC = "car_audio_codec_pref"
+    private const val KEY_AAC_BITRATE = "car_audio_aac_bitrate"
     private const val KEY_LAST_SESSION = "wireless_last_session_info"
 
     private val _resolution = MutableStateFlow(Resolution.HD720)
@@ -60,6 +73,9 @@ object WirelessQuality {
     private val _audioCodec = MutableStateFlow(AudioCodec.PCM)
     val audioCodec: StateFlow<AudioCodec> = _audioCodec.asStateFlow()
 
+    private val _aacBitRate = MutableStateFlow(AacBitRate.KBPS_192)
+    val aacBitRate: StateFlow<AacBitRate> = _aacBitRate.asStateFlow()
+
     private val _lastSessionInfo = MutableStateFlow("")
     val lastSessionInfo: StateFlow<String> = _lastSessionInfo.asStateFlow()
 
@@ -70,6 +86,7 @@ object WirelessQuality {
         _resolution.value = Resolution.byId(AppSettings.getString(app, KEY_RESOLUTION, Resolution.HD720.id))
         _bitRate.value = BitRate.byId(AppSettings.getString(app, KEY_BITRATE, BitRate.MBPS_4.id))
         _audioCodec.value = AudioCodec.byId(AppSettings.getString(app, KEY_AUDIO_CODEC, AudioCodec.PCM.id))
+        _aacBitRate.value = AacBitRate.byId(AppSettings.getString(app, KEY_AAC_BITRATE, AacBitRate.KBPS_192.id))
         _lastSessionInfo.value = AppSettings.getString(app, KEY_LAST_SESSION, "")
     }
 
@@ -92,6 +109,14 @@ object WirelessQuality {
         _audioCodec.value = value
         AppSettings.putString(context.applicationContext, KEY_AUDIO_CODEC, value.id)
     }
+
+    fun setAacBitRate(context: Context, value: AacBitRate) {
+        _aacBitRate.value = value
+        AppSettings.putString(context.applicationContext, KEY_AAC_BITRATE, value.id)
+    }
+
+    fun effectiveAacBitRate(channels: Int, pref: AacBitRate = _aacBitRate.value): Int =
+        if (channels == 1) (pref.bps / 2).coerceAtLeast(64_000) else pref.bps
 
     fun preferAac(): Boolean = _audioCodec.value == AudioCodec.AAC
 

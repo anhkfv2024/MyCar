@@ -71,7 +71,7 @@ object ShizukuAudioCapture {
                 if (running) {
                     MyCarLog.w("shizuku-audio: binder died during capture")
                     stop()
-                    CarAudio.captureStopped()
+                    CarAudio.onShizukuDied()
                 }
             }
         }

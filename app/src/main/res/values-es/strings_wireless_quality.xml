@@ -4,14 +4,24 @@
     <string name="settings_wireless_res_max">Máxima (coche por defecto, p. ej. 1080p)</string>
     <string name="settings_wireless_res_720p">HD 720p (Recomendada)</string>
     <string name="settings_wireless_res_480p">Ligera 480p (Más fluida)</string>
+    <string name="settings_wireless_res_hint">720p reduce los píxeles 2,25× frente a 1080p manteniendo nitidez.</string>
     <string name="settings_wireless_bitrate_title">Bitrate de vídeo inalámbrico</string>
     <string name="settings_wireless_bitrate_auto">Automático (hasta 8 Mbps)</string>
     <string name="settings_wireless_bitrate_6">6 Mbps</string>
     <string name="settings_wireless_bitrate_4">4 Mbps (Recomendado)</string>
     <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Más fluido)</string>
+    <string name="settings_wireless_bitrate_hint">Menor bitrate evita tirones en radios inalámbricas.</string>
     <string name="settings_wireless_quality_note">Se aplica en la próxima conexión inalámbrica. Las conexiones por cable no cambian.</string>
     <string name="settings_audio_codec_title">Códec de audio del coche</string>
     <string name="settings_audio_codec_pcm">PCM (Máxima compatibilidad)</string>
-    <string name="settings_audio_codec_aac">AAC-LC (8× más ligero, 192 kbps)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× más ligero)</string>
+    <string name="settings_audio_codec_hint">AAC-LC reduce mucho el ancho de banda si el coche lo admite.</string>
     <string name="settings_audio_codec_note">AAC-LC reduce el ancho de banda de audio si el coche lo admite. Vuelve a PCM si no hay sonido.</string>
+    <string name="settings_aac_bitrate_title">Bitrate de audio AAC-LC</string>
+    <string name="settings_aac_bitrate_128">128 kbps (Más ligero)</string>
+    <string name="settings_aac_bitrate_192">192 kbps (Recomendado)</string>
+    <string name="settings_aac_bitrate_256">256 kbps (Alta calidad)</string>
+    <string name="settings_aac_bitrate_320">320 kbps (Máxima calidad)</string>
+    <string name="settings_aac_bitrate_hint">Más alto = sonido más lleno; 256–320 kbps sigue siendo 5× más ligero que PCM.</string>
+    <string name="settings_aac_bitrate_note">Solo se usa con AAC-LC. Se aplica en la próxima conexión.</string>
 </resources>

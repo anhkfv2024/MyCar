@@ -4,14 +4,24 @@
     <string name="settings_wireless_res_max">Max (car default, e.g. 1080p)</string>
     <string name="settings_wireless_res_720p">HD 720p (Recommended)</string>
     <string name="settings_wireless_res_480p">Light 480p (Smoothest)</string>
+    <string name="settings_wireless_res_hint">720p cuts pixels 2.25× vs 1080p while staying sharp.</string>
     <string name="settings_wireless_bitrate_title">Wireless video bitrate</string>
     <string name="settings_wireless_bitrate_auto">Auto (up to 8 Mbps)</string>
     <string name="settings_wireless_bitrate_6">6 Mbps</string>
     <string name="settings_wireless_bitrate_4">4 Mbps (Recommended)</string>
     <string name="settings_wireless_bitrate_2_5">2.5 Mbps (Smoothest)</string>
+    <string name="settings_wireless_bitrate_hint">Lower bitrate prevents frame stalls on wireless head units.</string>
     <string name="settings_wireless_quality_note">Applies on the next wireless connection. Wired connections stay unchanged.</string>
     <string name="settings_audio_codec_title">Car audio codec</string>
     <string name="settings_audio_codec_pcm">PCM (Best compatibility)</string>
-    <string name="settings_audio_codec_aac">AAC-LC (8× lighter, 192 kbps)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× lighter)</string>
+    <string name="settings_audio_codec_hint">AAC-LC cuts audio bandwidth sharply if your car supports it.</string>
     <string name="settings_audio_codec_note">AAC-LC cuts wireless audio bandwidth if your car advertises it. Switch back to PCM if audio is silent.</string>
+    <string name="settings_aac_bitrate_title">AAC-LC audio bitrate</string>
+    <string name="settings_aac_bitrate_128">128 kbps (Lightest)</string>
+    <string name="settings_aac_bitrate_192">192 kbps (Recommended)</string>
+    <string name="settings_aac_bitrate_256">256 kbps (High quality)</string>
+    <string name="settings_aac_bitrate_320">320 kbps (Max quality)</string>
+    <string name="settings_aac_bitrate_hint">Higher = fuller sound; 256–320 kbps is still 5× lighter than PCM.</string>
+    <string name="settings_aac_bitrate_note">Used only when the car streams audio over AAC-LC. Applies on the next connection.</string>
 </resources>

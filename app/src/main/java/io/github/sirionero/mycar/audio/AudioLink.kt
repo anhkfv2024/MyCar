@@ -449,7 +449,14 @@ class AudioLink(
         padMs = 0
         pendingPadMs = 0
         if (aacSink && aac == null) {
-            aac = runCatching { AacEncoder(sampleRate, channels, adts = service.codecType == ServiceDiscovery.CODEC_AAC_LC_ADTS) }
+            aac = runCatching {
+                AacEncoder(
+                    sampleRate,
+                    channels,
+                    adts = service.codecType == ServiceDiscovery.CODEC_AAC_LC_ADTS,
+                    bitRate = io.github.sirionero.mycar.wireless.WirelessQuality.effectiveAacBitRate(channels),
+                )
+            }
                 .onSuccess { MyCarLog.i("$tag: the car takes ${service.codecName} only - encoding to AAC") }
                 .onFailure { MyCarLog.e("$tag: couldn't start the AAC encoder - no stream", it) }
                 .getOrNull()

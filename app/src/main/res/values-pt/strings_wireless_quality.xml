@@ -4,14 +4,24 @@
     <string name="settings_wireless_res_max">Máxima (padrão do carro, ex. 1080p)</string>
     <string name="settings_wireless_res_720p">HD 720p (Recomendada)</string>
     <string name="settings_wireless_res_480p">Leve 480p (Mais fluida)</string>
+    <string name="settings_wireless_res_hint">720p reduz os pixels em 2,25× vs 1080p mantendo boa nitidez.</string>
     <string name="settings_wireless_bitrate_title">Taxa de bits de vídeo sem fio</string>
     <string name="settings_wireless_bitrate_auto">Automático (até 8 Mbps)</string>
     <string name="settings_wireless_bitrate_6">6 Mbps</string>
     <string name="settings_wireless_bitrate_4">4 Mbps (Recomendado)</string>
     <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Mais fluido)</string>
+    <string name="settings_wireless_bitrate_hint">Menor bitrate evita travamentos em multimídias sem fio.</string>
     <string name="settings_wireless_quality_note">Aplica-se na próxima conexão sem fio. Conexões por cabo permanecem iguais.</string>
     <string name="settings_audio_codec_title">Codec de áudio do carro</string>
     <string name="settings_audio_codec_pcm">PCM (Maior compatibilidade)</string>
-    <string name="settings_audio_codec_aac">AAC-LC (8× mais leve, 192 kbps)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (8× mais leve)</string>
+    <string name="settings_audio_codec_hint">AAC-LC reduz muito a banda de áudio se o carro suportar.</string>
     <string name="settings_audio_codec_note">AAC-LC reduz a largura de banda de áudio se o carro suportar. Volte para PCM se ficar mudo.</string>
+    <string name="settings_aac_bitrate_title">Taxa de bits de áudio AAC-LC</string>
+    <string name="settings_aac_bitrate_128">128 kbps (Mais leve)</string>
+    <string name="settings_aac_bitrate_192">192 kbps (Recomendado)</string>
+    <string name="settings_aac_bitrate_256">256 kbps (Alta qualidade)</string>
+    <string name="settings_aac_bitrate_320">320 kbps (Qualidade máxima)</string>
+    <string name="settings_aac_bitrate_hint">Maior = som mais encorpado; 256–320 kbps ainda é 5× mais leve que PCM.</string>
+    <string name="settings_aac_bitrate_note">Usado apenas quando o carro transmite áudio via AAC-LC.</string>
 </resources>

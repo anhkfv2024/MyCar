@@ -4,14 +4,24 @@
     <string name="settings_wireless_res_max">Максимум (как в авто, напр. 1080p)</string>
     <string name="settings_wireless_res_720p">HD 720p (Рекомендуется)</string>
     <string name="settings_wireless_res_480p">Лёгкое 480p (Самое плавное)</string>
+    <string name="settings_wireless_res_hint">720p снижает число пикселей в 2,25× по сравнению с 1080p.</string>
     <string name="settings_wireless_bitrate_title">Битрейт видео без кабеля</string>
     <string name="settings_wireless_bitrate_auto">Авто (до 8 Mbps)</string>
     <string name="settings_wireless_bitrate_6">6 Mbps</string>
     <string name="settings_wireless_bitrate_4">4 Mbps (Рекомендуется)</string>
     <string name="settings_wireless_bitrate_2_5">2,5 Mbps (Самое плавное)</string>
+    <string name="settings_wireless_bitrate_hint">Меньший битрейт убирает зависания картинки на беспроводных ГУ.</string>
     <string name="settings_wireless_quality_note">Применяется при следующем беспроводном подключении. По кабелю не меняется.</string>
     <string name="settings_audio_codec_title">Аудиокодек авто</string>
     <string name="settings_audio_codec_pcm">PCM (Лучшая совместимость)</string>
-    <string name="settings_audio_codec_aac">AAC-LC (в 8× легче, 192 kbps)</string>
+    <string name="settings_audio_codec_aac">AAC-LC (в 8× легче)</string>
+    <string name="settings_audio_codec_hint">AAC-LC сильно снижает нагрузку на аудио, если авто поддерживает.</string>
     <string name="settings_audio_codec_note">AAC-LC снижает нагрузку на аудио, если авто его поддерживает. Если нет звука, верните PCM.</string>
+    <string name="settings_aac_bitrate_title">Битрейт звука AAC-LC</string>
+    <string name="settings_aac_bitrate_128">128 kbps (Самый лёгкий)</string>
+    <string name="settings_aac_bitrate_192">192 kbps (Рекомендуется)</string>
+    <string name="settings_aac_bitrate_256">256 kbps (Высокое качество)</string>
+    <string name="settings_aac_bitrate_320">320 kbps (Максимум)</string>
+    <string name="settings_aac_bitrate_hint">Выше = плотнее звук; 256–320 kbps всё равно в 5× легче PCM.</string>
+    <string name="settings_aac_bitrate_note">Используется только с кодеком AAC-LC при следующем подключении.</string>
 </resources>

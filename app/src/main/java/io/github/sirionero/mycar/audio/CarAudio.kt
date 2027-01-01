@@ -225,6 +225,14 @@ object CarAudio {
         askAndroid()
     }
 
+    /** Shizuku died while streaming: fall back to MediaProjection (kept token or dialog) so audio resumes. */
+    internal fun onShizukuDied() {
+        if (!wanted) return
+        MyCarLog.w("audio: Shizuku died mid-drive - falling back to MediaProjection")
+        _capture.value = Capture.ASKING
+        fallbackAfterShizuku()
+    }
+
     /**
      * The car went away, or the sound moved to Bluetooth. Everything is torn down; the next connection
      * starts the capture again on Android's yes if it's kept ("Remember my choice"), or asks again.
