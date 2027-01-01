@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_card_title">Điều khiển xe</string>
+    <string name="remote_card_subtitle">Dành cho người ngồi sau</string>
+    <string name="remote_search_hint">Tìm bài, video hoặc dán link YouTube…</string>
+    <string name="remote_search_cinema">Tìm Cinema</string>
+    <string name="remote_search_web">Tìm web</string>
+    <string name="remote_nothing_playing">Chưa phát bài nào</string>
+    <string name="remote_playing_on_car">Đang phát trên xe</string>
+    <string name="remote_tab_map">Bản đồ</string>
+    <string name="remote_tab_music">Nhạc</string>
+    <string name="remote_tab_cinema">Cinema</string>
+    <string name="remote_tab_apps">Ứng dụng</string>
+    <string name="remote_voice_button">Bật trợ lý giọng nói</string>
+</resources>

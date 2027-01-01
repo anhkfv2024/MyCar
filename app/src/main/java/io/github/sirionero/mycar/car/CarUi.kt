@@ -359,6 +359,18 @@ fun CarUi() {
                 val screen = navigator.current
                 // A page's dropdown belongs to the screen it was opened on.
                 LaunchedEffect(screen) { WebSelect.cancel() }
+                LaunchedEffect(navigator) {
+                    CarRemoteBridge.actions.collect { action ->
+                        when (action) {
+                            CarRemoteBridge.Action.OpenHome -> navigator.home()
+                            CarRemoteBridge.Action.OpenMusic -> navigator.media()
+                            CarRemoteBridge.Action.OpenCinema -> BuiltInApps.Cinema.open(navigator)
+                            CarRemoteBridge.Action.OpenApps -> navigator.apps()
+                            CarRemoteBridge.Action.StartVoice -> CarAssistant.start()
+                            is CarRemoteBridge.Action.OpenWeb -> BrowserRequests.open(navigator, action.url)
+                        }
+                    }
+                }
                 val safetyWarningSeen by CarSettings.hasSeenSafetyWarning.collectAsState()
                 Box(Modifier.fillMaxSize().padding(pad)) {
                 val dockPlace by DockSetting.place.collectAsState()

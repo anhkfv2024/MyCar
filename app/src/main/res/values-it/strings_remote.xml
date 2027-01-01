@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_card_title">Telecomando auto</string>
+    <string name="remote_card_subtitle">Per i passeggeri</string>
+    <string name="remote_search_hint">Cerca brani, video o incolla link YouTube…</string>
+    <string name="remote_search_cinema">Cinema</string>
+    <string name="remote_search_web">Web</string>
+    <string name="remote_nothing_playing">Nulla in riproduzione</string>
+    <string name="remote_playing_on_car">In riproduzione in auto</string>
+    <string name="remote_tab_map">Mappa</string>
+    <string name="remote_tab_music">Musica</string>
+    <string name="remote_tab_cinema">Cinema</string>
+    <string name="remote_tab_apps">App</string>
+    <string name="remote_voice_button">Avvia assistente vocale</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_card_title">车载遥控</string>
+    <string name="remote_card_subtitle">供后排乘客操作</string>
+    <string name="remote_search_hint">搜索歌曲、视频或粘贴 YouTube 链接…</string>
+    <string name="remote_search_cinema">搜影院</string>
+    <string name="remote_search_web">搜网页</string>
+    <string name="remote_nothing_playing">当前未播放</string>
+    <string name="remote_playing_on_car">正在车机播放</string>
+    <string name="remote_tab_map">地图</string>
+    <string name="remote_tab_music">音乐</string>
+    <string name="remote_tab_cinema">影院</string>
+    <string name="remote_tab_apps">应用</string>
+    <string name="remote_voice_button">启动语音助手</string>
+</resources>

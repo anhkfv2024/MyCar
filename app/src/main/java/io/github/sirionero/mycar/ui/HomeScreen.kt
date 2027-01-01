@@ -124,6 +124,10 @@ fun HomeScreen(
                     ChargingNoCarCard()
                     if (live) BluetoothMissingCard()
                     if (live) AudioDeniedCard()
+                    if (live) {
+                        Spacer(Modifier.height(16.dp))
+                        CarRemoteCard()
+                    }
                     GameOnCarCard()
                     PhoneAddressCard()
                     VoiceDownloadCard()

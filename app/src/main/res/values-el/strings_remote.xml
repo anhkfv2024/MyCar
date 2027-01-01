@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_card_title">Τηλεχειριστήριο αυτοκινήτου</string>
+    <string name="remote_card_subtitle">Για επιβάτες</string>
+    <string name="remote_search_hint">Αναζήτηση τραγουδιών, βίντεο ή σύνδεσμος YouTube…</string>
+    <string name="remote_search_cinema">Cinema</string>
+    <string name="remote_search_web">Web</string>
+    <string name="remote_nothing_playing">Δεν παίζει τίποτα</string>
+    <string name="remote_playing_on_car">Παίζει στο αυτοκίνητο</string>
+    <string name="remote_tab_map">Χάρτης</string>
+    <string name="remote_tab_music">Μουσική</string>
+    <string name="remote_tab_cinema">Cinema</string>
+    <string name="remote_tab_apps">Εφαρμογές</string>
+    <string name="remote_voice_button">Έναρξη φωνητικού βοηθού</string>
+</resources>

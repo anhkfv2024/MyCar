@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_card_title">Пульт для авто</string>
+    <string name="remote_card_subtitle">Для пассажиров</string>
+    <string name="remote_search_hint">Поиск песен, видео или ссылка YouTube…</string>
+    <string name="remote_search_cinema">Cinema</string>
+    <string name="remote_search_web">Веб</string>
+    <string name="remote_nothing_playing">Ничего не играет</string>
+    <string name="remote_playing_on_car">Играет в авто</string>
+    <string name="remote_tab_map">Карта</string>
+    <string name="remote_tab_music">Музыка</string>
+    <string name="remote_tab_cinema">Cinema</string>
+    <string name="remote_tab_apps">Приложения</string>
+    <string name="remote_voice_button">Запустить голосовой помощник</string>
+</resources>
